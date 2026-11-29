@@ -51,3 +51,4 @@ check_collisions	collisions_sunk_plate
 check_stackup	stackup_chain
 check_metal_strength	metal_fatigue_bolt_weld
 check_relations	relations_declared
+check_metal_dfm	metal_dfm

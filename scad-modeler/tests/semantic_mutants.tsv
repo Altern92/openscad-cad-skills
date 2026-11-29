@@ -176,3 +176,19 @@ relations_perpendicular_as_parallel	check_relations	        dev = ang if typ == 
 relations_symmetric_not_mirrored	check_relations	        mir.vertices = mir.vertices - 2 * np.outer((mir.vertices - p) @ n, n)	        mir.vertices = mir.vertices	relations_declared
 collisions_no_broadphase	check_collisions	np.maximum(b0 - a1, a0 - b1))) > reach:	np.maximum(b0 - a1, a0 - b1))) > float("inf"):	scale_broadphase
 collisions_broadphase_no_margin	check_collisions	np.maximum(b0 - a1, a0 - b1))) > reach:	np.maximum(b0 - a1, a0 - b1))) > 0.0:	scale_broadphase
+dfm_corner_ignored	check_metal_dfm	    if corner[0] > NOISE_MM:	    if corner[0] > 1e9:	metal_dfm
+dfm_corner_not_swept	check_metal_dfm	        swept = need.buffer(-R, quad_segs=64).buffer(R, quad_segs=64)	        swept = need	metal_dfm
+dfm_pocket_reach_doubled	check_metal_dfm	    if pocket[0] > reach + 1e-9:	    if pocket[0] > 2 * reach + 1e-9:	metal_dfm
+dfm_hole_ratio_doubled	check_metal_dfm	        if depth > ratio * h["d"] + 1e-9:	        if depth > 2 * ratio * h["d"] + 1e-9:	metal_dfm
+dfm_hole_depth_first_level_only	check_metal_dfm	                    h["bottom"] = lo	                    pass	metal_dfm
+dfm_hole_ratio_default_10	check_metal_dfm	HOLE_RATIO, HOLE_TO_BEND_T, K_MAX = 4.0, 4.0, 0.5	HOLE_RATIO, HOLE_TO_BEND_T, K_MAX = 10.0, 4.0, 0.5	metal_dfm
+dfm_pocket_as_hole	check_metal_dfm	            if not c.interiors and dev < CIRC_DEV * r:	            if not c.interiors:	metal_dfm
+dfm_tool_defaulted	check_metal_dfm	    R, reach = num(p, "tool_radius_mm"), num(p, "tool_length_mm")	    R, reach = num(p, "tool_radius_mm", 1), num(p, "tool_length_mm", 100)	metal_dfm
+dfm_bend_radius_slack	check_metal_dfm	        if r < rmin - 1e-9:	        if r < rmin - 1:	metal_dfm
+dfm_min_bend_defaulted	check_metal_dfm	num(p, "min_bend_radius_mm"), num(p, "width_mm")	num(p, "min_bend_radius_mm", 1), num(p, "width_mm")	metal_dfm
+dfm_flat_no_k_term	check_metal_dfm	        ba = math.pi * a / 180 * (r + k * t)	        ba = math.pi * a / 180 * r	metal_dfm
+dfm_k_unbounded	check_metal_dfm	    if k > K_MAX:	    if k > 1:	metal_dfm
+dfm_hole_bend_ignored	check_metal_dfm	            if g < nt * t - 1e-9:	            if g < 0:	metal_dfm
+dfm_hole_bend_from_centre	check_metal_dfm	        gaps = [(max(z0 - (hx + d / 2), (hx - d / 2) - z1), i)	        gaps = [(max(z0 - hx, hx - z1), i)	metal_dfm
+dfm_hole_d_halved	check_metal_dfm	        if d < t - 1e-9:	        if d < t / 2 - 1e-9:	metal_dfm
+dfm_dxf_bend_at_tangent	check_metal_dfm	        msp.add_line(((z0 + z1) / 2, 0), ((z0 + z1) / 2, width)	        msp.add_line((z0, 0), (z0, width)	metal_dfm

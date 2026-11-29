@@ -125,7 +125,7 @@ prepares and checks, it does not sign off.
   formulas cannot cover: peak stress, safety factor, deflection. Oracle: textbook cases where the
   closed form is known (cantilever, plate with a hole: Kt from Peterson), mesh-convergence check
   required before a result counts.
-- [ ] **P52 Metal DFM.** Rules per process with cited numbers: CNC (tool reach, inside-corner radius
+- [x] **P52 Metal DFM.** ✅ 2026-11-29 (partial): `check_metal_dfm.py` (gate `dfm`, `dfm.json`): CNC inside corner radius vs tool radius (mesh sections + opening), pocket depth vs tool reach, hole depth/d (Hubs 4x); sheet min bend radius (required), hole-to-bend 4t and hole d >= t (Protolabs), K-factor flat length, DXF R12 flat pattern; fixture `metal_dfm`. **Open:** welding (access, joint types), undercuts / multi-setup, minimum flange, bend relief, hole-to-edge. **Was:** Rules per process with cited numbers: CNC (tool reach, inside-corner radius
   ≥ tool radius, hole depth/diameter), sheet metal (minimum bend radius, K-factor flat pattern,
   hole-to-bend distance), welding (access, joint types). DXF flat patterns for laser/waterjet.
 - [x] **P53 Fatigue.** ✅ 2026-11-29: `check_metal_strength.py` `fatigue` (Marin, Kf from user Kt/q, Goodman/Gerber/ASME + yield; aluminium needs Sf at N cycles), fixture `metal_fatigue_bolt_weld`. Limit: infinite life for steel, Peterson charts read by the user. **Was:** Marin factors and Goodman/Gerber lines for steel and aluminium shafts and
