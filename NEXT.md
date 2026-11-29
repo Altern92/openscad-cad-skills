@@ -128,12 +128,12 @@ prepares and checks, it does not sign off.
 - [ ] **P52 Metal DFM.** Rules per process with cited numbers: CNC (tool reach, inside-corner radius
   ≥ tool radius, hole depth/diameter), sheet metal (minimum bend radius, K-factor flat pattern,
   hole-to-bend distance), welding (access, joint types). DXF flat patterns for laser/waterjet.
-- [ ] **P53 Fatigue.** Marin factors and Goodman/Gerber lines for steel and aluminium shafts and
+- [x] **P53 Fatigue.** ✅ 2026-11-29: `check_metal_strength.py` `fatigue` (Marin, Kf from user Kt/q, Goodman/Gerber/ASME + yield; aluminium needs Sf at N cycles), fixture `metal_fatigue_bolt_weld`. Limit: infinite life for steel, Peterson charts read by the user. **Was:** Marin factors and Goodman/Gerber lines for steel and aluminium shafts and
   brackets (Shigley ch. 6); stress concentration factors from Peterson. Oracle: Shigley worked
   examples (numbers only, cited).
-- [ ] **P54 Bolted joints.** Preload, joint stiffness, separation and fatigue of bolts (VDI 2230 /
+- [x] **P54 Bolted joints.** ✅ 2026-11-29: `bolted_joint` (At, kb, frustum km, C, Fi, n0/nL/np/nf Goodman), gate `metal`. Limit: one member material, bolt Se user-supplied (no Table 8-17 copy). **Was:** Preload, joint stiffness, separation and fatigue of bolts (VDI 2230 /
   Shigley ch. 8), on top of today's thread-engagement checks.
-- [ ] **P55 Welds.** Fillet and butt weld throat stress under combined loads (Shigley ch. 9).
+- [x] **P55 Welds.** ✅ 2026-11-29: `weld` (fillet 0.707 h / butt throat, line group primary + secondary + bending shear vs 0.30 FEXX or allow_mpa). Limit: no weld fatigue, HAZ, directional increase. **Was:** Fillet and butt weld throat stress under combined loads (Shigley ch. 9).
 - [ ] **P56 Metal standard-parts library.** ISO/DIN bolts, nuts, washers, bearings (6000/6200
   series), shafts with keyways (DIN 6885), aluminium extrusion profiles, steel sections (IPE, RHS),
   with dimensions from the standards; unknown values assert, never default.

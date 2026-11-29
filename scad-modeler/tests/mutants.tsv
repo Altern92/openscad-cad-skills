@@ -49,3 +49,4 @@ check_printability	printability_stair_step
 check_printability	printability_support_volume
 check_collisions	collisions_sunk_plate
 check_stackup	stackup_chain
+check_metal_strength	metal_fatigue_bolt_weld

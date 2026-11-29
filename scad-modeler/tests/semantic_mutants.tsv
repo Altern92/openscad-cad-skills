@@ -156,3 +156,13 @@ printability_flat_as_arc	check_printability	spread > 10)	spread >= 0)	printabili
 oracle_missed_exit0	slicer_oracle	    return 3 if missed else 0	    return 0	slicer_oracle_stub
 oracle_support_not_enabled	slicer_oracle	{"enable_support": "1"}	{}	slicer_oracle_stub
 oracle_stricter_as_agree	slicer_oracle	verdict = "AGREE" if ours == theirs else	verdict = "AGREE" if ours or ours == theirs else	slicer_oracle_stub
+metal_marin_ka_dropped	check_metal_strength	    se = ka * kb * kc * kd * ke * se0	    se = kb * kc * kd * ke * se0	metal_fatigue_bolt_weld
+metal_goodman_sy_not_sut	check_metal_strength	    goodman = 1 / (sa / se + s / sut)	    goodman = 1 / (sa / se + s / sy)	metal_fatigue_bolt_weld
+metal_kt_not_kf	check_metal_strength	    return 1.0 if kt == 1 else 1 + num(c, q_key) * (kt - 1)	    return kt	metal_fatigue_bolt_weld
+metal_al_assumes_endurance	check_metal_strength	    if mat == "aluminium" or "Sf_mpa" in c:	    if "Sf_mpa" in c:	metal_fatigue_bolt_weld
+metal_separation_no_joint_constant	check_metal_strength	    n0 = fi / (P * (1 - C))	    n0 = fi / P	metal_fatigue_bolt_weld
+metal_bolt_fatigue_no_joint_constant	check_metal_strength	    sa = C * (P - pmin) / (2 * at)	    sa = (P - pmin) / (2 * at)	metal_fatigue_bolt_weld
+metal_preload_factor_wrong	check_metal_strength	{"reusable": 0.75,	{"reusable": 0.90,	metal_fatigue_bolt_weld
+metal_throat_0707_dropped	check_metal_strength	{"fillet": 0.707 * h, "butt": h}	{"fillet": h, "butt": h}	metal_fatigue_bolt_weld
+metal_secondary_shear_ignored	check_metal_strength	            vx, vy = fx / A - T * ry / J, fy / A + T * rx / J	            vx, vy = fx / A, fy / A	metal_fatigue_bolt_weld
+metal_weld_bending_ignored	check_metal_strength	            vz = fz / A + (	            vz = fz / A + 0 * (	metal_fatigue_bolt_weld
