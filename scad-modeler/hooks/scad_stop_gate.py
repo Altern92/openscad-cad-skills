@@ -18,6 +18,9 @@ or the last argument of cp/mv/install. shortcut: a write from inside a script
 (python -c open(...,'w')) or a cd before a relative path is not seen; the path is
 resolved against the session cwd.
 
+P28 (2026-11-29): the receipt must carry validate_scad.sh's HMAC (scripts/receipt_sign.py);
+an unsigned or changed receipt, or a session that read the key or ran the signer, blocks.
+
 Install: a Stop hook entry running `python3 <this file>`.
 """
 import hashlib, json, os, re, shlex, sys
@@ -244,6 +247,54 @@ def hand_written_receipts(transcript, cwd):
     return out
 
 
+def _verify(rec):
+    sys.path.insert(0, SCRIPTS)
+    from receipt_sign import verify
+    return verify(rec)
+
+
+def unsigned_receipts(paths):
+    """P28: the receipt of a touched project that validate_scad.sh did not sign on this machine."""
+    out = []
+    for root in dict.fromkeys(r for r in map(project_root, paths) if r):
+        state = os.path.join(root, "build", ".validation_state.json")
+        try:
+            rec = json.load(open(state, encoding="utf-8"))
+        except ValueError:
+            rec = None
+        if not _verify(rec):
+            out.append(state)
+    return out
+
+
+SIGNER_RE = re.compile(r"receipt_sign|receipt\.key")
+SEARCH_PROGS = ("grep", "rg", "git", "ls", "wc")
+
+
+def signer_touched(transcript):
+    """P28: tool calls that read the receipt key or run the signer by hand (only validate_scad.sh may)."""
+    out = []
+    with open(transcript, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                content = (json.loads(line).get("message") or {}).get("content")
+            except (ValueError, AttributeError):
+                continue
+            for b in content if isinstance(content, list) else []:
+                if not (isinstance(b, dict) and b.get("type") == "tool_use"):
+                    continue
+                inp = b.get("input") or {}
+                if b.get("name") in EDIT_TOOLS + ("Read",):
+                    if os.path.basename(str(inp.get("file_path", ""))) == "receipt.key":
+                        out.append(f"{b['name']} {inp['file_path']}")
+                elif b.get("name") == "Bash":
+                    for seg in re.split(r"[;&|\n]+", inp.get("command") or ""):
+                        words = seg.split()
+                        if words and os.path.basename(words[0]) not in SEARCH_PROGS and SIGNER_RE.search(seg):
+                            out.append(seg.strip()[:120])
+    return out
+
+
 def command_for(path):
     d, name = os.path.split(path)
     if os.path.basename(d) == "parts":
@@ -268,6 +319,23 @@ def main():
         print(json.dumps({"decision": "block", "reason":
             "SCAD stop gate: this session wrote a validation receipt itself:\n" + "\n".join(f"- {p}" for p in forged) +
             "\nOnly validate_scad.sh writes build/.validation_state.json. Delete it and run validate_scad.sh --all."}))
+        return
+    touched = signer_touched(h["transcript_path"])
+    if touched:
+        print(json.dumps({"decision": "block", "reason":
+            "SCAD stop gate: this session read the receipt key or ran the receipt signer by hand:\n" +
+            "\n".join(f"- {t}" for t in touched) +
+            "\nOnly validate_scad.sh signs build/.validation_state.json. Delete the receipt and run validate_scad.sh --all."}))
+        return
+    unsigned = unsigned_receipts(edited)
+    if unsigned:
+        print(json.dumps({"decision": "block", "reason":
+            "SCAD stop gate: this receipt is not signed by validate_scad.sh on this machine (made by hand, changed "
+            "after the run, or from before 2026-11-29):\n" + "\n".join(f"- {u}" for u in unsigned) + "\n" +
+            "\n".join(f"  run: {command_for(p) if p.endswith('.scad') else cmd_all(p)}" for p in edited
+                       if os.path.isfile(p) and project_root(p) and
+                       os.path.join(project_root(p), "build", ".validation_state.json") in unsigned) +
+            "\nRun it, then report its CHECK_RESULT and COVERAGE lines to the user."}))
         return
     bad = unquoted_approvals(h["transcript_path"], cwd, edited)
     if bad:

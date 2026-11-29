@@ -149,7 +149,10 @@ Priority order: P30 → P38 → P35 → P31 → P32 → P36 → P37 → P39 → 
     ≥ 0.4, so it cannot catch it; a tolerated small interference may FAIL its window. Needs a
     tighter depth (e.g. along the contact normal) and an exact-value fixture.
   - ~~`$fn/$fa/$fs` into `limits.lock`~~ ✅ 2026-11-28: top-level values locked (smaller $fn / larger $fa, $fs =
-    loosened; a new one is compared with OpenSCAD's defaults 0/12/2). Left: HMAC receipts; hook installation from `install.sh`.
+    loosened; a new one is compared with OpenSCAD's defaults 0/12/2). Hook installation ✅ 2026-11-28:
+    `install.sh --register-hook` (once, backup, refuses broken JSON; `test_install` 7/7). HMAC receipts ✅ 2026-11-29: `validate_scad.sh` signs the receipt
+    (`receipt_sign.py`, per-machine key); the stop gate blocks an unsigned or changed receipt and a session that reads
+    the key or runs the signer (fixture `stop_gate`, mutant `receipt_verify_always_true`). Limit: same-user key file.
   - ~~Second external audit~~ ✅ 2026-11-28 (fresh agent, every case reproduced): 10 false PASS, 0 false FAIL.
     All 10 fixed 2026-11-28, each with a red fixture first and a semantic mutant (KILLED):
     A1 `motion_sweep` tooth-zone face overlap (`example_gear_reduction`); A2 layer support propagation
@@ -157,7 +160,8 @@ Priority order: P30 → P38 → P35 → P31 → P32 → P36 → P37 → P39 → 
     (`behavior_gates`); A5 roundness <= hexagon (`features_slot_fail`); A6 ray-cast path + optional `diameter`
     ring (`bore_reachability_skin_fail`); A7 every depth + 360-ray wall (`strength_gates`); A8 bare block +
     exact part name (`attachment_bare_fail`); A9 exact sub-feature names, A10 empty solo render = FAIL
-    (`subfeature_names_exact`). Limits: A2 accepts cantilevers <= 2.5 mm as bridges; A6 without `diameter`
+    (`subfeature_names_exact`). A2 cantilever limit fixed 2026-11-28 (a bridge must be carried on two opposite
+    sides; 2.4 mm cantilever on 60° ridges now FAILs, mutant `printability_cantilever_as_bridge`). Limits: A6 without `diameter`
     is centreline only (NOTE printed); A8 a part with a feature elsewhere but not at the point still passes.
     Original findings:
     - A1 gear pair stacked axially (0 face overlap) passes `--all`: centre distance ignores axial position.
@@ -176,13 +180,14 @@ Priority order: P30 → P38 → P35 → P31 → P32 → P36 → P37 → P39 → 
   - ~~Purchased-parts library~~ ✅ 2026-11-28: `references/purchased_parts.scad` (MG996R 40.7×19.7×42.9,
     INJORA 80 mm shock 80/62/18, RC4WD Z-S0398); unpublished dims (◇) have no default and assert; envelopes
     circumscribed (the fixture caught inscribed cylinders 5 % small). Fixture `purchased_parts_lib`.
-    Left: measure servo tabs, shock OD, Z-S0398 and its swing angle (maintainer, real parts).
+    Real-part measurements (servo tabs, shock OD, Z-S0398 swing) are the maintainer's own work, not tracked here.
   - ~~Joint angle from geometry, not from `echo`~~ ✅ 2026-11-28: Kabsch rotation per body from the dof pose
     (revolute turn, or `angle.axis` tilt); lower bound FAILs an echo that understates the turn; echo optional
     for revolute / axis. Fixture `kinematics_gates` (6 new cases), 4 mutants.
   - ~~Joint real stops~~ ✅ 2026-11-28: `motion_sweep.py` `"stops"` sweeps past each named end of `range_deg`
     and FAILs when the parts do not meet within `within_deg`; prints the real stop. Fixture `motion_stops`,
-    2 mutants. Also removed a doubled Hint line. Left: stops for `check_behavior.py` poses (pose grid, not sweep).
+    2 mutants. Also removed a doubled Hint line. `check_behavior.py` stops ✅ 2026-11-28: `"stops": [{"pose": ..}]`
+    must bring two non-joint bodies within 0.05 mm (fixture `behavior_gates`, mutant `behavior_stop_any_distance`).
 - [ ] **P25 rest (protected laws).** `limits.lock` for the RC projects (needs the maintainer's
   quote); property-based tests (Hypothesis / CrossHair), TLA+ model, Sigstore receipts, mutmut
   trial — all optional, try only if a real false PASS shows the need.
@@ -196,6 +201,10 @@ Priority order: P30 → P38 → P35 → P31 → P32 → P36 → P37 → P39 → 
   `.claude-plugin/make_icon.py`). Only needed when submitting to the official plugin catalogue.
 - [x] **Donation button** ✅ 2026-11-27: Ko-fi (`.github/FUNDING.yml` `ko_fi: altern92`, README § Support).
   Left: GitHub Sponsors (maintainer signs up; then add `github: Altern92` to FUNDING.yml).
+- [ ] **Flaky full-suite runs (seen 2026-11-28/29).** Three of four full runs failed once each, each in a different place:
+  `pipeline_catches_three_defects` under the fail_hints shims; `metamorphic_checks`, where the insert worst-depth was a tie, now
+  rounded in `check_strength.py`; and a `collisions_sunk_plate` baseline, where the depth was 10.500 in 12 of 12 repeats. None reproduces alone. The semantic runner now
+  prints the tail of a red baseline; read it the next time one appears. 2026-11-29: not load: the three fixtures ran 12 times each, two copies at once (6-way parallel), 36/36 green; each fixture works in its own mktemp dir, run_all is sequential.
 - [ ] **Exit-code unification** — deliberately not done: `validate_scad.sh` and fixtures rely on
   the current codes (6 checkers return 1, 6 return 3). Only together with a `check_*.py` v2 and
   a compatibility layer.

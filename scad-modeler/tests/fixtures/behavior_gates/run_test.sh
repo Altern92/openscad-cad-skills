@@ -55,6 +55,12 @@ edit 'd["ground"]["at"] = {"A": 0}; d["ground"]["z"] = -8'; run v.json; [ "$rc" 
 # AC-10 mass centre outside the support (a 5x5 foot under one corner of the 40x40 base)
 run "$G" -D FOOT=5; [ "$rc" -eq 3 ] || die "AC-10: exit $rc"
 grep -q <<< "$out" "mass centre.*outside" || die "AC-10: not reported"
+# stops (2026-11-28): a pose past the end of the range where two non-joint bodies must meet
+edit 'd["stops"] = [{"pose": {"A": 45}, "why": "the column stops the arm"}]'; run v.json; [ "$rc" -eq 0 ] || die "stops: real stop rejected (exit $rc)"
+grep -q <<< "$out" "stop at A=45: arm <-> column meet" || die "stops: real stop not printed"
+edit 'd["stops"] = [{"pose": {"A": -45}, "why": "claimed stop"}]'; run v.json; [ "$rc" -eq 3 ] || die "stops: missing stop passed (exit $rc)"
+grep -q <<< "$out" "FAIL moves: nothing stops the motion at A=-45" || die "stops: missing stop not named"
+edit 'd["stops"] = [{"pose": {"B": 1}, "why": "x"}]'; run v.json; [ "$rc" -eq 4 ] || die "stops: unknown pose key not a usage error (exit $rc)"
 # AC-11 usage errors
 edit 'd["joints"][0]["a"] = "nope"'; run v.json; [ "$rc" -eq 4 ] || die "AC-11 unknown body: exit $rc"
 echo '{' > bad.json; run bad.json; [ "$rc" -eq 4 ] || die "AC-11 bad json: exit $rc"

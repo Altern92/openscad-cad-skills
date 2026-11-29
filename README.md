@@ -283,6 +283,9 @@ verdict does not block; it blocks at most once per stop. Add to `~/.claude/setti
   "command": "python3 /path/to/scad-modeler/hooks/scad_stop_gate.py", "timeout": 10}]}]}
 ```
 
+Or let the installer add it: `bash install.sh --register-hook` (adds it once, keeps your other hooks,
+saves a `.bak.<time>` copy, refuses a settings file that is not valid JSON).
+
 `SCAD_STOP_GATE=0` turns it off for one session.
 
 ## Repository layout

@@ -115,7 +115,7 @@ def check_insert(f, spec, m):
     # audit A7 (2026-11-28): the median of the 5 depths let 2 bad ones through (a Ø6 top over 42 % of the insert);
     # every depth must be in the window, the worst one is reported
     ds = [2 * hole_radius(m, s + t * ax, ax, D1 / 2 + W + 1.0) for t in depths]
-    k = int(np.argmax([max(D3 - 0.05 - x, x - D3 - 0.35) for x in ds]))
+    k = int(np.argmax([round(max(D3 - 0.05 - x, x - D3 - 0.35), 2) for x in ds]))   # rounded: ties -> shallowest, stable under a rigid move
     d = ds[k] if not all(D3 - 0.05 <= x <= D3 + 0.35 for x in ds) else float(np.median(ds))
     if not (D3 - 0.05 <= d <= D3 + 0.35):
         out.append(f"hole Ø{d:.2f} at depth {depths[k] - t0:.1f} mm of the insert outside [{D3 - 0.05:.2f}, {D3 + 0.35:.2f}] (datasheet {D3}, knurl OD {D1})"

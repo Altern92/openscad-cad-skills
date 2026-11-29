@@ -123,4 +123,7 @@ strength_insert_median	check_strength	d = ds[k] if not all(D3 - 0.05 <= x <= D3 
 strength_slit_unseen	check_strength	if gap and gap[2] < 0.1:	if False:	strength_gates
 attachment_bare_ok	check_attachment	failed = (not has_material) or too_thin or bare	failed = (not has_material) or too_thin	attachment_bare_fail
 subfeature_exempt_substring	check_subfeature_overlap	if (n1 == a and n2 == b) or (n1 == b and n2 == a):	if (n1 in path_a and n2 in path_b) or (n1 in path_b and n2 in path_a):	subfeature_names_exact
-printability_layer_support_off	check_printability	if free.area >= MIN_REGION_MM2 and (worst is None or free.area > worst[0]):	if False:	printability_layer_support
+printability_layer_support_off	check_printability	if free_a >= MIN_REGION_MM2 and (worst is None or free_a > worst[0]):	if False:	printability_layer_support
+printability_cantilever_as_bridge	check_printability	if bad == 0:	if True:	printability_layer_support
+behavior_stop_any_distance	check_behavior	if best and best[0] <= STOP_TOUCH_MM:	if best:	behavior_gates
+receipt_verify_always_true	receipt_sign	return hmac.compare_digest(str(rec.get("hmac", "")), _mac(rec, key))	return True	stop_gate

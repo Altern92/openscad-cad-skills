@@ -27,7 +27,10 @@ def main(scripts, fixtures, tsv):
     green, bad = {}, 0
     for mid, checker, find, repl, fx in rows:
         if fx not in green:
-            green[fx] = run_fixture(scripts, fixtures, fx)[0] == 0
+            rc, out = run_fixture(scripts, fixtures, fx)
+            green[fx] = rc == 0
+            if rc:   # a flaky baseline must leave evidence (2026-11-29: one red run, not reproducible)
+                print(f"baseline {fx} exit {rc}:\n" + "\n".join(out.strip().splitlines()[-15:]))
         p = os.path.join(scripts, checker + ".py")
         src = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
         if src.count(find) != 1:

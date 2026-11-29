@@ -336,6 +336,9 @@ the parts themselves stop the motion. Past each named end of `range_deg` the swe
 up to `within_deg`; the parts must touch (<= 0.05 mm) or interfere there, else FAIL "nothing stops ...".
 The real stop angle is printed. Without `stops` nothing beyond the range is checked (a servo-limited
 range is software, not a stop). Limit: stops are sampled at the motion's step.
+`check_behavior.py` has the same idea for its pose grid: `"stops": [{"pose": {"A": 45}, "why": ".."}]` renders
+that pose (on top of the dof pose) and FAILs `moves` "nothing stops the motion at A=45" unless two bodies that
+are not a joint pair are within 0.05 mm; the meeting pair is printed.
 
 Gear axes (P29/P32): a `gear_mesh` contact with `"module"` (plus optional `"pressure_angle"`,
 `"profile_shift"`, `"helical"`) has its parallel-axis distance checked against BOSL2 `gear_dist()`.
@@ -450,6 +453,13 @@ length: span ≤ 5 mm passes, longer is `BRIDGE SPAN` FAIL (coarse extent, `shor
 turns a PASS into a FAIL); and one `WARN: BED CONTACT` line for sharp (≤ 100°) plate-face corners on
 footprints with a side ≥ 50 mm — a warning only, exit code unchanged. The 100°, 50 mm, 80 %, 1 mm², 5° and
 1° values are our own/text-to-cad's, marked unverified.
+
+Layer support (audit A2, 2026-11-28): when the face check finds no overhang region, the part is sliced
+every `--layer` mm and support is propagated upward as a slicer prints: a layer is held where it lies
+within layer·tan(overhang) of the held layer below, or where it is carried on two opposite sides by held
+material within 5 mm (a bridge; 8 directions sampled). Anything else is `UNSUPPORTED LAYER` (FAIL). This
+catches undersides made of facets too small for the face check (egg-crate pockets, 60° ridges under a
+short cantilever) and ledges held by a lip that itself hangs in air.
 
 P38 rest (2026-11-27, three lines that never change the exit code): `WARN: KNIFE EDGE` for convex edges whose
 interior dihedral is under 45° (per mesh edge, location and length listed; a concave groove is not a knife);
@@ -651,6 +661,13 @@ says estimate / ◇ / PATIKRINTI prints `OPEN QUESTION`: ask or measure, then re
 stop hook blocks the session end when a touched project's declaration changed after that run. Only an
 `--all` receipt defines a project (a single-file run in a scratch dir does not); an `--all` receipt
 from before P25 has no `declarations`, so the hook then flags only the root `*.json` the session wrote.
+Since 2026-11-29 (P28) every receipt carries an HMAC-SHA256 signature made with a per-machine key
+(`$SCAD_RECEIPT_KEY`, else `~/.config/scad-modeler/receipt.key`, created 0600 on the first run;
+`scripts/receipt_sign.py`). The stop hook blocks when a touched project's receipt is unsigned, signed with
+another key or changed after signing (a receipt made by a script, or one from before P28: re-run
+`validate_scad.sh`), and when the session read the key or ran `receipt_sign` by hand. Limit: the key is a
+file of the same user, so this raises the bar, it is not a security boundary; a script file that imports
+the signer is not seen.
 
 **Tests of the tests (P25).** `tests/mutants.tsv`: each checker's fixture must fail when the checker
 is silenced (exit 0) and when it rejects everything (exit 1, positive witness, column 3).

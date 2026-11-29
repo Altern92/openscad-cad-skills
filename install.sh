@@ -5,20 +5,21 @@
 #   git clone https://github.com/Altern92/openscad-cad-skills.git && bash openscad-cad-skills/install.sh
 #   curl -fsSL https://raw.githubusercontent.com/Altern92/openscad-cad-skills/main/install.sh | bash
 #
-# Usage: install.sh [--dev] [--manual-only] [--no-test] [TARGET]   (TARGET default ~/.claude/skills)
+# Usage: install.sh [--dev] [--manual-only] [--no-test] [--register-hook] [TARGET]   (TARGET default ~/.claude/skills)
 #   --dev          allow uncommitted / unpushed changes (development only; prints a WARNING)
 #   --manual-only  add `disable-model-invocation: true` to openscad-cad and scad-modeler SKILL.md
 #   --no-test      skip the installed regression suite
+#   --register-hook  add the scad-modeler Stop gate to ${SCAD_SETTINGS:-~/.claude/settings.json} (once; backup kept)
 # Run from outside a clone (e.g. piped from curl), it clones/updates ${SCAD_SKILLS_SRC:-~/.local/share/openscad-cad-skills}.
 # Why GitHub only: 2026-11-13 a second local copy (SSD GenKit) was synced over newer code and rolled a fix back
 # (INC-2026-11-13-09).
 set -euo pipefail
 REPO="${SCAD_SKILLS_REPO:-https://github.com/Altern92/openscad-cad-skills.git}"
-DEV=0; MANUAL=0; TEST=1; TARGET=""
+DEV=0; MANUAL=0; TEST=1; HOOK=0; TARGET=""
 for a in "$@"; do
     case "$a" in
-        --dev) DEV=1 ;; --manual-only) MANUAL=1 ;; --no-test) TEST=0 ;;
-        -h|--help) sed -n '2,14p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        --dev) DEV=1 ;; --manual-only) MANUAL=1 ;; --no-test) TEST=0 ;; --register-hook) HOOK=1 ;;
+        -h|--help) sed -n '2,15p' "${BASH_SOURCE[0]}"; exit 0 ;;
         -*) echo "ERROR: unknown option $a" >&2; exit 2 ;;
         *) TARGET="$a" ;;
     esac
@@ -80,12 +81,36 @@ git -C "$SRC" rev-parse --short HEAD > "$TARGET/scad-modeler/INSTALLED_COMMIT"  
 mkdir -p "$TARGET/references" && cp "$SRC/references/retrieval.md" "$TARGET/references/retrieval.md"   # skills read ../references/retrieval.md
 echo "installed $(git -C "$SRC" rev-parse --short HEAD) from $REPO into $TARGET"
 
+if [ "$HOOK" -eq 1 ]; then
+    python3 - "${SCAD_SETTINGS:-$HOME/.claude/settings.json}" "python3 $TARGET/scad-modeler/hooks/scad_stop_gate.py" <<'PY' || exit 1
+import json, os, shutil, sys, time
+path, cmd = sys.argv[1], sys.argv[2]
+try:
+    d = json.load(open(path)) if os.path.exists(path) else {}
+except ValueError as e:
+    sys.exit(f"ERROR: {path} is not valid JSON ({e}); not touching it -- register the Stop hook by hand (README -> Stop gate)")
+stop = d.setdefault("hooks", {}).setdefault("Stop", [])
+if any("scad_stop_gate" in h.get("command", "") for e in stop for h in e.get("hooks", [])):
+    print(f"Stop gate already registered in {path}")
+    sys.exit(0)
+if os.path.exists(path):
+    shutil.copy2(path, f"{path}.bak.{time.strftime('%Y%m%d%H%M%S')}")
+stop.append({"hooks": [{"type": "command", "command": cmd, "timeout": 10}]})
+os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+tmp = path + ".tmp"
+with open(tmp, "w") as f:
+    json.dump(d, f, indent=2)
+os.replace(tmp, path)
+print(f"registered the Stop gate in {path}")
+PY
+fi
+
 # P26 / AC-12: the Stop gate only guards a session when Claude Code runs it. Say so when nothing registers it.
 # cat first: BSD grep exits 2 when any listed file is missing, even after a match
 if ! { cat "$HOME/.claude/settings.json" "$HOME/.claude/settings.local.json" .claude/settings.json \
         .claude/settings.local.json 2>/dev/null || true; } | grep -qE 'scad_stop_gate|scad-stop-gate'; then
     echo "WARNING: no Claude Code settings file registers the scad-modeler Stop hook, so a session can end without validating." >&2
-    echo "         Add a Stop hook running: python3 $TARGET/scad-modeler/hooks/scad_stop_gate.py (README -> Stop gate)." >&2
+    echo "         Add a Stop hook running: python3 $TARGET/scad-modeler/hooks/scad_stop_gate.py (README -> Stop gate), or rerun with --register-hook." >&2
 fi
 
 # 4. Prove it works where it was installed (includes the GenKit suite).

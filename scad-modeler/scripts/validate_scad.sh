@@ -1408,6 +1408,10 @@ s["limits_locked"] = os.path.isfile("limits.lock") or bool(was)
 tmp = p + ".tmp"; json.dump(s, open(tmp, "w"), separators=(",", ":")); os.replace(tmp, p)
 PYEOF
     fi
+    # P28 HMAC receipt: the stop gate trusts only a receipt signed with this machine's key (receipt_sign.py).
+    if [ -f "$state" ] && ! python3 "$SCRIPT_DIR/receipt_sign.py" sign "$state" 2>/dev/null; then
+        echo "WARNING: could not sign $state (key: \${SCAD_RECEIPT_KEY:-~/.config/scad-modeler/receipt.key}); the stop gate will treat it as unsigned." >&2
+    fi
 fi
 
 echo

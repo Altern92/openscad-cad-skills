@@ -22,6 +22,21 @@ bash "$t/work/install.sh" --no-test --manual-only "$t/m" >/dev/null 2>&1 && grep
     && grep -q "^disable-model-invocation: true" "$t/m/scad-modeler/SKILL.md" \
     || fail "--manual-only did not mark openscad-cad"
 
+# --register-hook (2026-11-28): adds the Stop gate once, keeps other hooks, refuses a broken settings file
+S="$t/settings.json"; echo '{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo other"}]}]}, "x": 1}' > "$S"
+SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 || fail "--register-hook: install failed"
+SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 || fail "--register-hook: second run failed"
+python3 - "$S" "$t/h" <<'PY' || fail "--register-hook: wrong settings: $(cat "$S")"
+import json, sys
+d = json.load(open(sys.argv[1])); cmds = [h["command"] for e in d["hooks"]["Stop"] for h in e["hooks"]]
+assert d["x"] == 1 and "echo other" in cmds, cmds
+assert sum("scad_stop_gate.py" in c for c in cmds) == 1, cmds
+assert any(sys.argv[2] + "/scad-modeler/hooks/scad_stop_gate.py" in c for c in cmds), cmds
+PY
+echo '{broken' > "$S"
+SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 && fail "--register-hook: broken settings accepted"
+[ "$(cat "$S")" = '{broken' ] || fail "--register-hook: broken settings overwritten"
+
 echo "# dirty" >> "$t/work/scad-modeler/SKILL.md"
 bash "$t/work/install.sh" --no-test "$t/b" >/dev/null 2>&1 && fail "dirty tree: install did not refuse"
 [ -e "$t/b" ] && fail "dirty tree: target was written"
@@ -36,4 +51,4 @@ bash "$t/work/install.sh" --no-test "$t/c" >/dev/null 2>&1 && fail "unpushed com
 SCAD_SKILLS_SRC="$t/managed" bash -s -- --no-test "$t/p" < "$t/work/install.sh" >/dev/null 2>&1 || fail "piped install failed"
 [ -f "$t/p/scad-modeler/kit/lib.scad" ] && [ -d "$t/managed/.git" ] || fail "piped install did not clone from the repo URL"
 grep -q '# dirty' "$t/p/scad-modeler/SKILL.md" && fail "piped install took the local tree, not origin/main"
-echo "test_install: 6/6 OK"
+echo "test_install: 7/7 OK"

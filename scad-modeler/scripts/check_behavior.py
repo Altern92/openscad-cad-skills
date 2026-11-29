@@ -16,6 +16,7 @@ behavior.json (project root):
                       "mass_g": 120 | "density": 1.27}}                 # g, or g/cm3 (default 1.0)
   "joints": [{"a": .., "b": .., "max_gap": 0.3, "why": ".."}]   # max_gap <= 1.0 mm, always
   "clearance": {"default": 0.0, "pairs": [{"a": .., "b": .., "min": 1.5}]}
+  "stops": [{"pose": {"A": 45}, "why": ".."}]   # optional: past the range end, two non-joint bodies must meet
   "ground": {"z": 0, "bodies": [..], "tol": 0.5,               # optional -> STANDS
              "at": {"BUMP": 0}}     # only at these poses (a pose that lifts a wheel off a fixed chassis)
 
@@ -69,6 +70,7 @@ EXIT_OK, EXIT_FAIL, EXIT_USAGE = 0, 3, 4
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="trimesh")   # open shells: centroid used instead
 MAX_GAP_CAP = 1.0      # mm; not configurable on purpose (AC-3)
 VOL_EPS = 0.01         # mm3 of intersection counted as interference
+STOP_TOUCH_MM = 0.05   # a stop pose: bodies this close count as meeting
 
 try:
     import numpy as np
@@ -745,6 +747,32 @@ def main():
         elif ndof < want:
             fails["kinematics"].append(f"{ndof} DOF < declared {want}: the mechanism locks -- the declared motion "
                                        "({}) is impossible with these joints -- Hint: free a joint (change its type) or lower dof.count".format(", ".join(map(str, dofd.get("why", [])))))
+    # stops (2026-11-28): each pose past the end of the range must bring two non-joint bodies together
+    for st in d.get("stops", []):
+        bad_keys = set(st.get("pose") or {}) - set(keys)
+        if not st.get("pose") or bad_keys:
+            usage(f"stops: pose {st.get('pose')} must name grid parameters ({', '.join(keys) or 'none'})")
+        pose = {**dof_pose, **st["pose"]}
+        ptxt = " ".join(f"{k}={v}" for k, v in st["pose"].items())
+        try:
+            sm = {n: trimesh.util.concatenate([rnd.one((bodies[n].get("scad"), {**r, **({} if bodies[n].get("static") else pose)}))
+                                               for r in bodies[n]["render"]]) for n in names}
+        except RuntimeError as e:
+            fails["moves"].append(f"stop pose {ptxt} did not render: {e}"); continue
+        best = None
+        for x, y in itertools.combinations(names, 2):
+            if frozenset((x, y)) in joint_pairs:
+                continue
+            c = CollisionManager(); c.add_object(x, sm[x])
+            dd = max(0.0, float(c.min_distance_single(sm[y])))
+            if best is None or dd < best[0]:
+                best = (dd, x, y)
+        if best and best[0] <= STOP_TOUCH_MM:
+            print(f"stop at {ptxt}: {best[1]} <-> {best[2]} meet")
+        else:
+            near = f"closest {best[1]} <-> {best[2]} {best[0]:.2f} mm" if best else "no non-joint pair"
+            fails["moves"].append(f"nothing stops the motion at {ptxt}: no two non-joint bodies meet ({near}; "
+                                  f"{st.get('why', 'no why')}) -- Hint: model the end stop, or drop the stop from behavior.json")
     for (x, y), (v, ptxt, lim) in sorted(worst_angle.items(), key=lambda kv: -abs(kv[1][0])):
         print(f"angle {x:12s} <-> {y:12s} worst {v:6.1f} deg (limit {lim}) at {ptxt}")
     for (x, y), (gap, ptxt) in sorted(worst_joint.items(), key=lambda kv: -kv[1][0]):

@@ -10,6 +10,8 @@ P="$tmp/proj"; mkdir -p "$P/parts" "$P/build" "$tmp/tests/fixtures/x"
 echo 'cube(10);' > "$P/parts/a.scad"
 echo 'cube(1);' > "$tmp/tests/fixtures/x/f.scad"
 fail=0
+export SCAD_RECEIPT_KEY="$tmp/receipt.key"   # P28: receipts are signed with a test key, never the user's
+sign() { python3 "$SCAD_MODELER_SCRIPTS/receipt_sign.py" sign "$P/build/.validation_state.json"; }
 transcript() {  # $1 file, rest: paths edited via Write/Edit, then a malformed line
     local t=$1; shift; : > "$t"
     for f in "$@"; do
@@ -24,7 +26,7 @@ run() {  # $1 transcript, $2 stop_hook_active -> stdout; exit code must be 0
     printf '%s' "$out"
 }
 state() {  # $1 verdict, $2 hash for parts/a.scad
-    printf '{"verdict":"%s","sources":{"parts/a.scad":"%s"}}\n' "$1" "$2" > "$P/build/.validation_state.json"
+    printf '{"verdict":"%s","sources":{"parts/a.scad":"%s"}}\n' "$1" "$2" > "$P/build/.validation_state.json"; sign
 }
 blocks() { echo "$1" | grep -q '"decision": *"block"'; }
 T="$tmp/t.jsonl"; transcript "$T" "$P/parts/a.scad"
@@ -135,6 +137,26 @@ out=$(run "$tmp/f.jsonl" false); blocks "$out" && grep -q <<< "$out" "wrote a va
     || { echo "AC-12: hand-written receipt not blocked: $out" >&2; fail=1; }
 tx "$tmp/f2.jsonl" "ok" "{\"name\":\"Bash\",\"input\":{\"command\":\"echo {} > $P/build/.validation_state.json\"}}"
 out=$(run "$tmp/f2.jsonl" false); blocks "$out" || { echo "AC-12: shell-written receipt not blocked: $out" >&2; fail=1; }
+rm -f "$P/build/.validation_state.json"
+# P28 HMAC receipts: a receipt made by a script (right hashes, no signature) or changed after signing blocks
+printf '{"verdict":"PASS","sources":{"parts/a.scad":"%s"}}\n' "$good" > "$P/build/.validation_state.json"
+out=$(run "$T" false); blocks "$out" && grep -q <<< "$out" "not signed" \
+    || { echo "P28: unsigned receipt with matching hash not blocked: $out" >&2; fail=1; }
+state PASS "$good"; python3 - "$P/build/.validation_state.json" <<'PY'
+import json, sys; p = sys.argv[1]; s = json.load(open(p)); s["verdict"] = "FAIL->PASS"; json.dump(s, open(p, "w"))
+PY
+out=$(run "$T" false); blocks "$out" || { echo "P28: receipt changed after signing not blocked: $out" >&2; fail=1; }
+state PASS "$good"; out=$(run "$T" false); [ -z "$out" ] || { echo "P28: signed receipt blocked: $out" >&2; fail=1; }
+# running the signer or reading the key by hand blocks; searching for the name does not
+for c in "python3 $SCAD_MODELER_SCRIPTS/receipt_sign.py sign build/.validation_state.json" \
+         "cat ~/.config/scad-modeler/receipt.key" "python3 -c 'import receipt_sign'"; do
+    bash_t "$tmp/k.jsonl" "$c"; cat "$T" >> "$tmp/k.jsonl"; out=$(run "$tmp/k.jsonl" false)
+    blocks "$out" && grep -q <<< "$out" "receipt signer" || { echo "P28: signer use not blocked: $c" >&2; fail=1; }
+done
+tx "$tmp/k2.jsonl" "ok" '{"name":"Read","input":{"file_path":"/Users/x/.config/scad-modeler/receipt.key"}}'
+out=$(run "$tmp/k2.jsonl" false); blocks "$out" || { echo "P28: Read of the key not blocked: $out" >&2; fail=1; }
+bash_t "$tmp/k3.jsonl" "grep -n receipt_sign hooks/scad_stop_gate.py"; cat "$T" >> "$tmp/k3.jsonl"
+out=$(run "$tmp/k3.jsonl" false); [ -z "$out" ] || { echo "P28: grep for the signer blocked: $out" >&2; fail=1; }
 rm -f "$P/build/.validation_state.json"
 # End to end: a real validate_scad.sh run on a lone file satisfies the gate (state format
 # written by the script == format read by the hook); editing it afterwards blocks again.

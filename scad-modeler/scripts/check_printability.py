@@ -238,14 +238,31 @@ def check_overhang(mesh, build_axis, overhang_deg, baseplate_eps):
     return out
 
 
+def _two_sided(C, held, n_dirs=8, max_pts=150):
+    """Sample points of C; a point is bridged when, along some direction, held material lies on both
+    sides within BRIDGE_MAX_MM in total. Returns (bridged points, unbridged points)."""
+    import numpy as np
+    from shapely.geometry import LineString, Point
+    x0, y0, x1, y1 = C.bounds
+    step = max(0.3, math.sqrt(C.area / max_pts))
+    pts = [Point(x, y) for x in np.arange(x0 + step / 2, x1, step) for y in np.arange(y0 + step / 2, y1, step)]
+    pts = [p for p in pts if C.contains(p)] or [C.representative_point()]
+    H = held.buffer(0.01)
+    def hit(p, dx, dy):
+        seg = LineString([(p.x, p.y), (p.x + dx * BRIDGE_MAX_MM, p.y + dy * BRIDGE_MAX_MM)]).intersection(H)
+        return p.distance(seg) if not seg.is_empty else math.inf
+    dirs = [(math.cos(a), math.sin(a)) for a in np.linspace(0, math.pi, n_dirs, endpoint=False)]
+    ok = sum(any(hit(p, dx, dy) + hit(p, -dx, -dy) <= BRIDGE_MAX_MM for dx, dy in dirs) for p in pts)
+    return ok, len(pts) - ok
+
+
 def check_layer_support(mesh, build_axis, overhang_deg, layer):
     """Audit A2 (2026-11-28): support propagated layer by layer, as a slicer prints. A layer's material is
     supported where it lies within layer*tan(overhang) of the supported material one layer below (the plate
-    supports the first layer); material within BRIDGE_MAX/2 of it counts as bridged. Returns the largest
+    supports the first layer); material carried on two opposite sides within BRIDGE_MAX counts as bridged. Returns the largest
     unsupported area of any layer as (area mm2, height, (x, y)), or None. Face normals alone passed an
     egg-crate underside (each flat under the region floor) and a ledge held by a lip that hangs in air.
-    shortcut: the bridge allowance also accepts a cantilever up to BRIDGE_MAX/2 long; upgrade to a
-    two-sided carried test per region if a short cantilever must fail."""
+    A bridge must be carried on two opposite sides (_two_sided); a short cantilever is no longer accepted."""
     import numpy as np
     import trimesh
     from shapely.ops import unary_union
@@ -270,12 +287,23 @@ def check_layer_support(mesh, build_axis, overhang_deg, layer):
                 continue
             sup = P.buffer(-1e9)   # nothing below: empty supported set
         held = P.intersection(sup.buffer(grow))
-        bridged = P.difference(held).intersection(sup.buffer(BRIDGE_MAX_MM / 2))
-        free = P.difference(held).difference(bridged)
-        if free.area >= MIN_REGION_MM2 and (worst is None or free.area > worst[0]):
-            c = free.centroid
-            worst = (float(free.area), float(z), (c.x, c.y))
-        sup = held.union(bridged)
+        bridged, free_a, free_pts = [], 0.0, []
+        rest = P.difference(held)
+        for C in getattr(rest, "geoms", [rest]):
+            if C.is_empty or C.area < 1e-6:
+                continue
+            ok, bad = _two_sided(C, held)
+            if ok == 0 and bad == 0:
+                continue
+            if bad == 0:
+                bridged.append(C)
+            else:
+                free_a += C.area * bad / (ok + bad)
+                free_pts.append(C.representative_point())
+        if free_a >= MIN_REGION_MM2 and (worst is None or free_a > worst[0]):
+            c = free_pts[0]
+            worst = (float(free_a), float(z), (c.x, c.y))
+        sup = unary_union([held] + bridged)
     return worst
 
 
@@ -573,7 +601,7 @@ def main():
             a, z, (x, y) = ls
             failures.append(f"UNSUPPORTED LAYER: {a:.1f} mm^2 of the layer at height {z:.2f} (near {x:.1f}, {y:.1f} in "
                             f"build coordinates) is neither on the plate nor within {args.overhang_deg:.0f} deg / "
-                            f"{BRIDGE_MAX_MM / 2:g} mm of supported material below -- it starts printing in air (face "
+                            f"a {BRIDGE_MAX_MM:g} mm bridge carried on two sides -- it starts printing in air (face "
                             "normals missed it). Hint: add support, a 45 deg slope from the part below, or reorient.")
 
     if ov["total_down_area"] and ov["faces"].any():
