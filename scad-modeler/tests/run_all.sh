@@ -20,6 +20,8 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export SCAD_MODELER_SCRIPTS="$SCRIPT_DIR/../scripts"
+# fixtures call openscad directly: scripts/bin/openscad reruns OpenSCAD 2026.10's startup crash (flaky reds)
+export PATH="$SCAD_MODELER_SCRIPTS/bin:$PATH"
 
 # Same interpreter and env gate as validate_scad.sh (P1, 2026-11-01): without the
 # mesh libraries this suite reported 32 "failed" checkers that were all one missing module.

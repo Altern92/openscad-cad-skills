@@ -60,6 +60,9 @@ for c in 'd["joints"][0]["angle"]["max_deg"] = 25|behavior.json|max_deg' \
     expect 3 "loosened" "$word"
 done
 CASE="loosen BBOX_TOL"; mk; cp "$tmp/l" limits.lock; sed -i '' 's/BBOX_TOL: 0.01/BBOX_TOL: 0.5/' parts/a.scad; expect 3 "loosened" "EXPECTED_BBOX_TOL"
+CASE="new VOLUME_TOL"; mk; cp "$tmp/l" limits.lock; printf '// EXPECTED_VOLUME_TOL: 2%%\n' >> parts/a.scad; expect 3 "looser than the approved default" "EXPECTED_VOLUME_TOL"
+CASE="loosen VOLUME_TOL"; mk; printf '// EXPECTED_VOLUME_TOL: 0.1%%\n' >> parts/a.scad; run approve --quote "taip, tinka tie limitai" >/dev/null
+    sed -i '' 's/VOLUME_TOL: 0.1%/VOLUME_TOL: 3%/' parts/a.scad; expect 3 "loosened" "EXPECTED_VOLUME_TOL"
 CASE="new opt-out"; mk; cp "$tmp/l" limits.lock; printf '// NO_JOINT: lazy\n' >> parts/a.scad; expect 3 "loosened" "NO_JOINT"
 # P26 / AC-13 (Fable audit e6): opt-outs the gates honour but the lock missed
 CASE="bare PREVIEW_FILE"; mk; cp "$tmp/l" limits.lock; printf '// PREVIEW_FILE\n' >> parts/a.scad; expect 3 "loosened" "PREVIEW_FILE"

@@ -68,6 +68,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from markers import unparsed  # noqa: E402
+import volume_formula  # noqa: E402
 from scad_tessellation import (  # noqa: E402
     NUMERIC_FLOOR_MM,
     bbox_error_bound,
@@ -179,7 +180,8 @@ def main():
                   f"declaration with literal numbers, e.g. // EXPECTED_BBOX: [40, 20, 10]")
         return EXIT_MISMATCH
     expected = parse_expected_from_scad(args.scad)
-    if expected is None:
+    vol_decl = re.search(r"^\s*//\s*EXPECTED_(VOLUME|MASS)\b", open(args.scad, encoding="utf-8", errors="replace").read(), re.M)
+    if expected is None and not vol_decl:
         print(f"WARNING: no '// EXPECTED_BBOX: [x, y, z]' line in {args.scad}; skipping.")
         return EXIT_OK
 
@@ -191,6 +193,14 @@ def main():
     if mesh.is_empty:
         print(f"ERROR: STL is empty or invalid: {args.stl}", file=sys.stderr)
         sys.exit(EXIT_USAGE)
+
+    # P42: volume / mass declarations (volume_formula.py) run with or without a bbox
+    vfn, vfa, vfs, _ = resolve_special_vars(args.scad, args.fn, args.fa, args.fs)
+    _, vol_lines, vol_failed = volume_formula.check(args.scad, abs(float(mesh.volume)), vfn, vfa, vfs)
+    for line in vol_lines:
+        print(line)
+    if expected is None:
+        return EXIT_MISMATCH if vol_failed else EXIT_OK
 
     actual = mesh.bounds[1] - mesh.bounds[0]
 
@@ -268,6 +278,8 @@ def main():
         print("  Hint: fix the model or the EXPECTED_BBOX declaration -- do not widen the")
         print("  tolerance to make this pass. Use --abs-tol only for a part whose")
         print("  declared bbox is deliberately a rounded nominal.")
+        return EXIT_MISMATCH
+    if vol_failed:
         return EXIT_MISMATCH
 
     tol_str = ", ".join(f"{t:.4f}" for t in tolerances)

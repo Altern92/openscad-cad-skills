@@ -36,6 +36,8 @@ OPENSCAD=${OPENSCAD:-openscad}
 BUILD_DIR=${BUILD_DIR:-build}
 BACKEND=${BACKEND:-Manifold}
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# every openscad call (here and in the checkers) goes through scripts/bin/openscad: it reruns a startup crash
+export PATH="$SCRIPT_DIR/bin:$PATH"
 MODE=${1:---all}
 # Every `python3` below now means the interpreter that has the mesh libraries (P1, 2026-11-01).
 . "$SCRIPT_DIR/resolve_python.sh"
@@ -262,7 +264,7 @@ validate_file() {
     # `// EXPECTED_BBOX: [x, y, z]` -- catches a part that renders fine and
     # *looks* right but is subtly the wrong size (wrong -D override, a units
     # slip, a parameter that didn't thread through correctly).
-    if [ "$is_preview" -eq 0 ] && grep -q '^[[:space:]]*//[[:space:]]*EXPECTED_BBOX[[:space:]]*:' "$scad"; then
+    if [ "$is_preview" -eq 0 ] && grep -Eq '^[[:space:]]*//[[:space:]]*EXPECTED_(BBOX|VOLUME|MASS)[[:space:]]*:' "$scad"; then
         DIM_DECLARED=$((DIM_DECLARED + 1))
         if ! python3 "$SCRIPT_DIR/check_dimensions.py" --stl "$stl" --scad "$scad"; then
             this_failed=1

@@ -125,6 +125,11 @@ Priority order: P30 → P38 → P35 → P31 → P32 → P36 → P37 → P39 → 
   blind hole runs ≥ 2 pitches past the screw tip; a bolt sticks out ≥ 2 pitches past its nut.
   Extends wave 2's bottoming-out FAIL (today 0.3 mm margin) with the 2P margin as WARN; oracle from
   the book's M10×1.25 example (10 mm plate → hole 18 deep).
+- [x] **P42 Volume / mass gate (CSWA-style)** ✅ 2026-11-29: `// EXPECTED_VOLUME: <formula>` and
+  `// EXPECTED_MASS: <g> @ <g/cm3>` in `check_dimensions.py` (`volume_formula.py`); circle/cyl/cone/sphere give
+  OpenSCAD's exact facet volume (equal to the mesh to 1e-16), PI needs a locked `EXPECTED_VOLUME_TOL`.
+  Fixture `dimensions_volume` (14 cases incl. code injection), 6 mutants, `limits_lock` 2 cases.
+  Next idea: CSWA sample parts as a drawing → model → mass benchmark (answers are published; needs P37-style permission).
 - [ ] **P33 STEP export (later, only if users ask).** Would need a second CAD kernel (CadQuery /
   build123d) beside OpenSCAD: large job and long-term maintenance. Today output is STL/DXF.
 - **P34 Not planned:** organic/freeform surfaces at commercial quality and full FEA. Funded
@@ -201,10 +206,10 @@ Priority order: P30 → P38 → P35 → P31 → P32 → P36 → P37 → P39 → 
   `.claude-plugin/make_icon.py`). Only needed when submitting to the official plugin catalogue.
 - [x] **Donation button** ✅ 2026-11-27: Ko-fi (`.github/FUNDING.yml` `ko_fi: altern92`, README § Support).
   Left: GitHub Sponsors (maintainer signs up; then add `github: Altern92` to FUNDING.yml).
-- [ ] **Flaky full-suite runs (seen 2026-11-28/29).** Three of four full runs failed once each, each in a different place:
+- [x] **Flaky full-suite runs (seen 2026-11-28/29)** ✅ 2026-11-29 (likely cause, shim in place; watch the next runs). Three of four full runs failed once each, each in a different place:
   `pipeline_catches_three_defects` under the fail_hints shims; `metamorphic_checks`, where the insert worst-depth was a tie, now
   rounded in `check_strength.py`; and a `collisions_sunk_plate` baseline, where the depth was 10.500 in 12 of 12 repeats. None reproduces alone. The semantic runner now
-  prints the tail of a red baseline; read it the next time one appears. 2026-11-29: not load: the three fixtures ran 12 times each, two copies at once (6-way parallel), 36/36 green; each fixture works in its own mktemp dir, run_all is sequential.
+  prints the tail of a red baseline; read it the next time one appears. 2026-11-29: not load: the three fixtures ran 12 times each, two copies at once (6-way parallel), 36/36 green; each fixture works in its own mktemp dir, run_all is sequential. **Likely root cause found 2026-11-29:** OpenSCAD 2026.10.11 itself segfaults at startup now and then (6 crash reports in ~/Library/Logs/DiagnosticReports, 2026-11-28 18:33 to 11-29 08:16, all during suite runs, all one signature: main thread `localization_init` -> `setlocale` while Qt 6.8's `SandboxChecker` thread runs `SecStaticCodeCheckValidity` -> `snprintf` -> `localeconv_l` reads a NULL locale, EXC_BAD_ACCESS at 0x48, ~0.1 s after launch). A crashed render = a red fixture that never reproduces. Fix: `scripts/bin/openscad` reruns a run that died of a signal within 1 s (3 runs at most); validate_scad.sh and tests/run_all.sh put it first in PATH (fixture `openscad_shim`, incl. a crash-once validate run). Left: report upstream (OpenSCAD / Qt) with one crash report.
 - [ ] **Exit-code unification** — deliberately not done: `validate_scad.sh` and fixtures rely on
   the current codes (6 checkers return 1, 6 return 3). Only together with a `check_*.py` v2 and
   a compatibility layer.

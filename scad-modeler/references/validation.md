@@ -203,6 +203,32 @@ too loose and would pass a part that was genuinely the wrong size. Pass
 `--abs-tol/--rel-tol` to opt back into a flat tolerance for a part whose
 declared bbox is deliberately a rounded nominal. No `EXPECTED_BBOX` = skipped.
 
+**OpenSCAD startup crash (2026-11-29).** OpenSCAD 2026.10.11 on macOS sometimes segfaults ~0.1 s after
+launch (a race between `setlocale` and Qt's sandbox check thread; crash reports in
+`~/Library/Logs/DiagnosticReports/OpenSCAD-*.ips`). `validate_scad.sh` puts `scripts/bin` first in PATH, so every
+render goes through `scripts/bin/openscad`, which reruns a run that died of a signal within 1 s (3 runs at most)
+and prints `openscad shim: ... run N of 3` to stderr. A normal error or a later crash is returned unchanged.
+
+**Volume and mass (P42, 2026-11-29).** The way CAD courses check a part drawn from a print (CSWA asks for
+its mass): one number that a wrong hole, a missing pocket or a wrong wall changes even when the bbox is
+right. Write the formula from the drawing's own numbers:
+
+```openscad
+// EXPECTED_VOLUME: 40*30*10 - cyl(3, 10) - 20*10*4   // mm3
+// EXPECTED_MASS: 14.88 @ 1.24                         // g at g/cm3 (solid; infill not modelled)
+```
+
+Allowed: numbers, `+ - * / ^ ( )`, `PI`, `sqrt`, `sin/cos/tan` (degrees), and `circle(r[, n])`,
+`cyl(r, h[, n])`, `cone(r1, r2, h[, n])`, `sphere(r[, n])`. These four are the exact volume of OpenSCAD's
+own facets: circle = inscribed n-gon `n/2 r² sin(2π/n)`, cone = frustum `h/3 (A1 + A2 + √(A1 A2))` with n of
+the larger radius, sphere = `(n+1)//2` rings at polar angles `π(i+½)/rings`, summed as frustums. n defaults
+to the fragments for r under the file's `$fn/$fa/$fs`; pass it when the primitive sets its own `$fn`.
+Measured on OpenSCAD 2026.10 meshes: equal to 1e-16 (odd n and `$fa/$fs` included), so the tolerance is
+float noise, `max(1e-5 V, 0.001 mm3)`. `PI` is an ideal circle the mesh never has: it needs
+`// EXPECTED_VOLUME_TOL: <p>%` (locked in `limits.lock`, a new or bigger one is loosened). A mass with k
+decimals gets ±0.5·10⁻ᵏ g. The formula is parsed from a whitelist (ast), never run as code; an unknown
+name is a FAIL. `validate_scad.sh` runs it from `check_dimensions.py` with or without `EXPECTED_BBOX`.
+
 A `minkowski() { ...; sphere(...); }` fillet adds its own term on top of that
 bound: `2*r*(1-cos(pi/n))` at the **sphere's** radius and facet count, from
 `scad_tessellation.minkowski_sphere_deficit()`. The radius resolves when it is
@@ -649,7 +675,7 @@ PASS. `check_limits.py check` lists every limit and which way is looser:
 - `loads.json`: `safety`, `|force_N|` (smaller = looser);
 - `joints.json`: interference range (wider), `min_clearance_mm` (smaller);
 - `attachments.json`: `min_material_mm` (smaller);
-- part files: `EXPECTED_BBOX_TOL` (bigger), and `NO_*` / `MARGIN_EXCLUDES_OK` / `PREVIEW_FILE` (presence).
+- part files: `EXPECTED_BBOX_TOL` and `EXPECTED_VOLUME_TOL` (bigger), and `NO_*` / `MARGIN_EXCLUDES_OK` / `PREVIEW_FILE` (presence).
 
 Show the list to the user. After their yes, run `check_limits.py approve --quote "<their words>"`;
 the stop hook blocks a lock (however it was written) whose quote is not one whole message, or one whole line of one, that the user typed (at least 8 characters; injected context does not count). After that, a loosened or removed limit or a

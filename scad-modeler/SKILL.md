@@ -138,6 +138,8 @@ one). `python3 scripts/doctor.py` confirms BOSL2 is really installed.
 // EXPECTED_BBOX_TOL: 0.01                    // optional tightening-only tol (mm or [x,y,z])
 // EXPECTED_THROUGH_HOLES: 4                   // required (or // NO_THROUGH_HOLES_CHECK: <why>)
 // EXPECTED_HOLE: [0, 0, 5.5, "Z", 5.2]       // x, y, z, axis, across-flats Ø, per specified bore
+// EXPECTED_VOLUME: 40*30*10 - cyl(3, 10)     // optional mm3 formula; cyl/cone/sphere/circle = exact facets
+// EXPECTED_MASS: 14.88 @ 1.24                // optional solid grams at g/cm3 (drawing / CSWA answer)
 // EXPECTED_BODIES: 2                          // only if genuinely multi-shell
 // SENSITIVE_TO: wall                          // re-render with wall x1.5; unchanged = hard-coded
 // PREVIEW_FILE: <why>                         // a file showing variants side by side, not one part

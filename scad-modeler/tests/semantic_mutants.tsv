@@ -127,3 +127,9 @@ printability_layer_support_off	check_printability	if free_a >= MIN_REGION_MM2 an
 printability_cantilever_as_bridge	check_printability	if bad == 0:	if True:	printability_layer_support
 behavior_stop_any_distance	check_behavior	if best and best[0] <= STOP_TOUCH_MM:	if best:	behavior_gates
 receipt_verify_always_true	receipt_sign	return hmac.compare_digest(str(rec.get("hmac", "")), _mac(rec, key))	return True	stop_gate
+volume_tol_loose	volume_formula	max(REL_TOL * abs(want), ABS_TOL)	max(0.05 * abs(want), ABS_TOL)	dimensions_volume
+volume_pi_without_tol	volume_formula	if re.search(r"\bPI\b", expr) and tol_pct is None:	if False:	dimensions_volume
+volume_ideal_circle	volume_formula	return n / 2.0 * r * r * math.sin(2 * math.pi / n)	return math.pi * r * r	dimensions_volume
+volume_sphere_rings	volume_formula	rings = (n + 1) // 2	rings = n // 2	dimensions_volume
+mass_decimals_ignored	volume_formula	tol = max(0.5 * 10 ** -len(dec), mass * REL_TOL)	tol = 0.5	dimensions_volume
+dimensions_volume_unwired	check_dimensions	        return EXIT_MISMATCH if vol_failed else EXIT_OK	        return EXIT_OK	dimensions_volume

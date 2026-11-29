@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# openscad shim (2026-11-29): OpenSCAD 2026.10.11 on macOS segfaults ~0.1 s after launch now and then --
+# a startup race in OpenSCAD/Qt (main thread setlocale vs Qt's SandboxChecker thread in localeconv_l),
+# not our input. A run that dies of a signal within 1 s is rerun, up to 3 runs in all; any other exit,
+# and a crash after 1 s (a real render bug, output may be half written), is returned unchanged.
+# validate_scad.sh and tests/run_all.sh put this directory first in PATH.
+# openscad-shim-marker (the search below skips files holding this word)
+# shortcut: input piped on stdin is consumed by the first run; no caller of the skill pipes into openscad.
+self=$(cd "$(dirname "$0")" && pwd)
+real=${OPENSCAD_REAL:-}
+if [ -z "$real" ]; then
+    IFS=:
+    for d in $PATH; do
+        [ "$(cd "$d" 2>/dev/null && pwd)" = "$self" ] && continue
+        [ -x "$d/openscad" ] || continue
+        # another copy of this shim (the mutant runner copies the skill) is not the real binary:
+        # 2026-11-29 two copies called each other until fork failed
+        grep -q "openscad-shim-marker" "$d/openscad" 2>/dev/null && continue
+        real="$d/openscad"; break
+    done
+    unset IFS
+fi
+export OPENSCAD_REAL="$real"   # nested shims (validate -> checker -> openscad) reuse it, never search again
+[ -n "$real" ] || { echo "openscad shim: no openscad in PATH besides $self" >&2; exit 127; }
+for run in 1 2 3; do
+    start=$SECONDS
+    "$real" "$@"; rc=$?
+    if [ "$rc" -lt 128 ] || [ "$rc" -gt 159 ] || [ $((SECONDS - start)) -gt 1 ]; then
+        exit "$rc"
+    fi
+    echo "openscad shim: OpenSCAD died of signal $((rc - 128)) at startup (known OpenSCAD 2026.10 race), run $run of 3" >&2
+done
+exit "$rc"

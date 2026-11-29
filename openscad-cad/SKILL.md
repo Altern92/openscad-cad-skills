@@ -114,7 +114,12 @@ bash .../scad-modeler/scripts/validate_scad.sh part.scad
 // EXPECTED_BBOX: [40, 20, 15]
 // EXPECTED_THROUGH_HOLES: 1
 // EXPECTED_HOLE: [0, 0, 5, "Z", 8.0]     // optional: x, y, z, axis, diameter
+// EXPECTED_VOLUME: 40*20*15 - cyl(4, 15)  // optional mm3 formula from the drawing's numbers (exact facets)
+// EXPECTED_MASS: 12.3 @ 1.24              // optional: grams at g/cm3, e.g. the drawing's / exam's mass
 ```
+
+- Part from a drawing: write `EXPECTED_VOLUME` as a formula from the drawing's own numbers (box minus each
+  hole and pocket). A wrong hole or a missing pocket changes the volume while the bbox stays right.
 
 - Measuring an STL yourself: `.../scad-modeler/scripts/stl_extent.py`, never an inline parser.
 - Printability (advisory, judge each finding):
