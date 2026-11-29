@@ -51,6 +51,22 @@ ANALYTIC CASES in loads.json["cases"] with "type" (no mesh needed; "force_N" is 
          ground ends; FAIL when the working length reaches it = coil bind); F = k (L0 - L);
          tau = K 8 F D / (pi d^3) with Wahl K = (4C - 1) / (4C - 4) + 0.615 / C, C = D / d, at the working length.
          No buckling, fatigue or set; the wire's allowable shear comes from its datasheet (max_shear_mpa).
+  "snap": {"length_mm" L, "thickness_mm" h, "width_mm" b, "deflection_mm" y, "E_mpa", "max_strain" (datasheet;
+         absent = WARN), "lead_angle_deg" + "friction" (together), "max_mate_force_N", "beam_axis", "print_up",
+         "material"} cantilever snap arm (P43; Bayer MaterialScience "Snap-Fit Joints for Plastics", constant
+         rectangular section): eps = 1.5 y h / L^2, deflection force P = b h^2 E eps / (6 L), mating force
+         W = P (mu + tan a) / (1 - mu tan a). Arm within 30 deg of print_up bends across the layers: allowed strain
+         x z_mpa / xy_mpa (ours, derived; datasheet strain is for in-layer bending).
+  "column": {"part", "from", "to", "force_N" (axial compression), "K" (2 free-fixed, 1 pinned, 0.7 fixed-pinned,
+         0.5 fixed-fixed), "E_mpa", "print_up", "material", "safety", "reach"} buckling (P44; Shigley ch. 4): the
+         mesh is cut every 1 mm between the ends (one piece, as for beams); weakest station = smallest principal
+         I_min, with its A. lambda = K L / sqrt(I/A), lambda_c = sqrt(2 pi^2 E / sy), sy = Z strength when the
+         axis is within 30 deg of print_up else X-Y. Euler pi^2 E I / (K L)^2 when lambda >= lambda_c, else Johnson
+         A (sy - sy^2 lambda^2 / (4 pi^2 E)). Solid section assumed (infill lowers I; the output says so).
+  "thermal": {"material", "env_temp_c", "margin_c" (default 0)} operating temperature (P46): FAIL when
+         env_temp_c > hdt_c - margin_c, hdt_c = the material's heat deflection temperature at 0.45 MPa (ISO 75) from
+         its datasheet (references/materials.json). A material without hdt_c is NOT CHECKED (WARN), never guessed.
+         HDT is a short-term test under 0.45 MPa: a part loaded harder or for long creeps below it; pick margin_c.
 Not FEA: no stress concentration, fatigue or creep; torsion only in the "shaft" case.
 
 Usage: python3 check_strength.py --project-dir . [--fasteners fasteners.json] [--loads loads.json]
@@ -196,6 +212,32 @@ def section_props(poly):
     return A, np.array([cx, cy]), Sxx, Syy, Sxy
 
 
+def stations(m, S, P, nst, reach):
+    """Yield (index, point, section piece or None, to3) at nst cuts between S and P (plane normal S -> P)."""
+    from shapely.geometry import Point
+    n = (P - S) / np.linalg.norm(P - S)
+    # P26 / AC-8 (Fable audit e9): stations ran 5-95 %, so the root -- where the moment peaks -- was never cut
+    # and a bar stopping 4.5 mm short of both ends passed. Now 0.2 mm inside each end.
+    span = float(np.linalg.norm(P - S)); inset = min(0.2 / span, 0.05)
+    for k, u in enumerate(np.linspace(inset, 1 - inset, nst)):
+        p = S + u * (P - S)
+        sec = m.section(plane_origin=p, plane_normal=n)
+        piece, to3 = None, None
+        if sec is not None:
+            planar, to3 = sec.to_2D(normal=n)
+            p2 = (np.linalg.inv(to3) @ np.r_[p, 1])[:2]
+            # one piece only (P26 / AC-8): the one the support-load line runs through, else the nearest within
+            # reach. Unioning every piece in reach made an unloaded sibling prong carry the load (356 -> 5 MPa).
+            cand = []
+            for poly in planar.polygons_full:
+                c3 = (to3 @ np.r_[poly.centroid.x, poly.centroid.y, 0, 1])[:3]
+                if np.linalg.norm(np.cross(c3 - S, n)) <= reach:
+                    cand.append((poly.distance(Point(p2)), poly))
+            if cand:
+                piece = min(cand, key=lambda t: t[0])[1]
+        yield k, p, piece, to3
+
+
 def check_load(case, m, mats):
     S, P = np.array(case["support"], float), np.array(case["at"], float)
     F = np.array(case["force_N"], float)
@@ -211,29 +253,11 @@ def check_load(case, m, mats):
     shear, shear_given = shear_allow(case, mat, sf)
     V = np.linalg.norm(F - (F @ n) * n)
     nst = max(10, int(np.ceil(np.linalg.norm(P - S) / STATION_MM - 1e-6)))   # 50.0000001 mm is 50 stations
-    # P26 / AC-8 (Fable audit e9): stations ran 5-95 %, so the root -- where the moment peaks -- was never cut
-    # and a bar stopping 4.5 mm short of both ends passed. Now 0.2 mm inside each end.
-    span = float(np.linalg.norm(P - S)); inset = min(0.2 / span, 0.05)
-    from shapely.geometry import Point
-    for k, u in enumerate(np.linspace(inset, 1 - inset, nst)):
-        p = S + u * (P - S)
-        sec = m.section(plane_origin=p, plane_normal=n)
-        polys = []
-        if sec is not None:
-            planar, to3 = sec.to_2D(normal=n)
-            p2 = (np.linalg.inv(to3) @ np.r_[p, 1])[:2]
-            # one piece only (P26 / AC-8): the one the support-load line runs through, else the nearest within
-            # reach. Unioning every piece in reach made an unloaded sibling prong carry the load (356 -> 5 MPa).
-            cand = []
-            for poly in planar.polygons_full:
-                c3 = (to3 @ np.r_[poly.centroid.x, poly.centroid.y, 0, 1])[:3]
-                if np.linalg.norm(np.cross(c3 - S, n)) <= reach:
-                    cand.append((poly.distance(Point(p2)), poly))
-            if cand:
-                polys = [min(cand, key=lambda t: t[0])[1]]
-        if not polys:
+    for k, p, poly, to3 in stations(m, S, P, nst, reach):
+        if poly is None:
             gaps.append(p)
             continue
+        polys = [poly]
         A, c2, Sxx, Syy, Sxy = section_props(polys[0])
         c3 = (to3 @ np.r_[c2[0], c2[1], 0, 1])[:3]
         Mv = np.cross(P - c3, F)
@@ -359,6 +383,88 @@ def check_spring(c):
     return k, F1, F2, L1, L2, Ls, tau, wahl, lim, out, warns
 
 
+def unit(v):
+    v = np.array(v, float)
+    return v / np.linalg.norm(v)
+
+
+def check_snap(c, mats):
+    L, h, b, y, E = (float(c[k]) for k in ("length_mm", "thickness_mm", "width_mm", "deflection_mm", "E_mpa"))
+    if min(L, h, b, y, E) <= 0 or ("lead_angle_deg" in c) != ("friction" in c):
+        usage(f"case {c.get('name')}: length, thickness, width, deflection and E_mpa must be > 0; "
+              "lead_angle_deg and friction go together")
+    eps = 1.5 * y * h / L ** 2                     # Bayer, constant rectangular cantilever
+    P = b * h ** 2 * E * eps / (6 * L)
+    W = None
+    if "lead_angle_deg" in c:
+        t, mu = np.tan(np.radians(float(c["lead_angle_deg"]))), float(c["friction"])
+        W = P * (mu + t) / (1 - mu * t)
+    upright = abs(float(unit(c.get("beam_axis", [1, 0, 0])) @ unit(c.get("print_up", [0, 0, 1])))) >= np.cos(np.radians(LAYER_DEG))
+    allow, out, warns = None, [], []
+    if c.get("max_strain") is not None:
+        allow = float(c["max_strain"])
+        if upright:   # ours: datasheet strain is for in-layer bending; scale by the Z / X-Y strength ratio
+            mat = material(c, mats); allow *= mat["z_mpa"] / mat["xy_mpa"]
+        if eps > allow:
+            out.append(f"strain {eps:.4f} > {allow:.4f} -- Hint: a longer or thinner arm, less undercut, or print the "
+                       "arm lying flat so it bends within the layers")
+    else:
+        warns.append("no max_strain: the strain is printed but not judged -- Hint: add the material's allowable "
+                     "strain from its datasheet")
+    if W is not None and c.get("max_mate_force_N") is not None and W > float(c["max_mate_force_N"]):
+        out.append(f"mate force {W:.2f} N > max_mate_force_N {float(c['max_mate_force_N']):g} -- Hint: a smaller "
+                   "lead-in angle, a longer arm or less undercut")
+    return eps, allow, upright, P, W, out, warns
+
+
+def check_column(c, m, mats):
+    S, T, F = np.array(c["from"], float), np.array(c["to"], float), float(c["force_N"])
+    K, E, sf, reach = float(c["K"]), float(c["E_mpa"]), float(c.get("safety", 2.0)), float(c.get("reach", 30.0))
+    L = float(np.linalg.norm(T - S))
+    if min(K, E, F, L) <= 0:
+        usage(f"case {c.get('name')}: K, E_mpa, force_N and the from-to length must be > 0")
+    mat = material(c, mats)
+    upright = abs(float(unit(T - S) @ unit(c.get("print_up", [0, 0, 1])))) >= np.cos(np.radians(LAYER_DEG))
+    sy = mat["z_mpa"] if upright else mat["xy_mpa"]
+    nst = max(10, int(np.ceil(L / STATION_MM - 1e-6)))
+    weak, gaps = None, 0
+    for _, p, poly, _ in stations(m, S, T, nst, reach):
+        if poly is None:
+            gaps += 1
+            continue
+        A, _, Sxx, Syy, Sxy = section_props(poly)
+        Imin = (Sxx + Syy) / 2 - np.hypot((Sxx - Syy) / 2, Sxy)   # smaller principal second moment
+        if weak is None or Imin < weak[0]:
+            weak = (Imin, A)
+    out = []
+    if gaps:
+        out.append(f"no material at {gaps}/{nst} station(s) -- the part does not connect the column ends -- Hint: "
+                   "join the part from end to end, or correct from/to in loads.json")
+    if weak is None:
+        return L, None, None, None, None, None, None, sf, F, out
+    I, A = weak
+    lam, lc = K * L / np.sqrt(I / A), np.sqrt(2 * np.pi ** 2 * E / sy)
+    euler = lam >= lc
+    P = np.pi ** 2 * E * I / (K * L) ** 2 if euler else A * (sy - sy ** 2 * lam ** 2 / (4 * np.pi ** 2 * E))
+    if F > P / sf:
+        out.append(f"force {F:g} N > {'Euler' if euler else 'Johnson'} {P:.1f} N / safety {sf:g} -- Hint: a thicker "
+                   "section (P grows with I), a shorter column, or stiffer end fixing (smaller K)")
+    return L, I, A, lam, lc, euler, P, sf, F, out
+
+
+def check_thermal(c, mats):
+    mat, T, margin = material(c, mats), float(c["env_temp_c"]), float(c.get("margin_c", 0.0))
+    if margin < 0:
+        usage(f"case {c.get('name')}: margin_c must be >= 0")
+    hdt = mat.get("hdt_c")
+    if hdt is None:
+        return T, None, margin, [], [f"{c.get('material')} has no hdt_c in materials.json: temperature NOT CHECKED -- Hint: "
+                                     "add the datasheet heat deflection temperature (ISO 75, 0.45 MPa)"]
+    out = [] if T <= hdt - margin else [f"env {T:g} C > HDT {hdt:g} C - margin {margin:g} C -- the part softens and creeps "
+                                         "-- Hint: a higher-HDT material (PETG, ASA, PC), or keep it away from the heat source"]
+    return T, hdt, margin, out, []
+
+
 def material(c, mats):
     m = mats.get(c.get("material", "PETG Basic"))
     if m is None:
@@ -391,7 +497,7 @@ def main():
         print("STRENGTH: nothing declared (no fasteners with \"insert\", no loads.json)")
         return EXIT_NONE
     stls = a.stls or sorted(glob.glob("build/positioned/*.stl"))
-    if not stls and (fs or any(not c.get("type") for c in cases)):
+    if not stls and (fs or any(c.get("type") in (None, "column") for c in cases)):
         print("FAIL strength: no positioned STLs (build/positioned) -- nothing could be measured -- Hint: run validate_scad.sh --all to build the positioned STLs first")
         return EXIT_FAIL
     meshes = {os.path.basename(p)[:-4]: trimesh.load(p, force="mesh") for p in stls}
@@ -430,13 +536,27 @@ def main():
                 k, F1, F2, L1, L2, Ls, tau, wahl, lim, out, warns = check_spring(c)
                 head = (f"spring {nm}: k {k:.3f} N/mm, F {F1:.2f} N at {L1:g}, {F2:.2f} N at {L2:g}, solid {Ls:.2f} mm, "
                         f"tau {tau:.1f} MPa (Wahl {wahl:.3f}" + (f", allow {float(lim):g})" if lim is not None else ")"))
+            elif typ == "snap":
+                eps, allow, upright, P, W, out, warns = check_snap(c, mats)
+                lim = f"allow {allow:.4f}{', Z: bends across layers' if upright else ''}" if allow is not None else "not judged: no max_strain"
+                head = f"snap {nm}: strain {eps:.4f} ({lim}), force {P:.2f} N" + (f", mate {W:.2f} N" if W is not None else "")
+            elif typ == "column":
+                m = find_mesh(meshes, c["part"], f"load {nm}: part")
+                L, I, A, lam, lc, euler, P, sf, F, out = check_column(c, m, mats)
+                head = (f"column {nm} on {c['part']}: L {L:.1f}, " + ("no section" if I is None else
+                        f"I_min {I:.2f} mm4, A {A:.2f} mm2, lambda {lam:.1f} (crit {lc:.1f}), "
+                        f"{'Euler' if euler else 'Johnson'} P {P:.1f} N, allow {P / sf:.1f} N, force {F:g} N "
+                        "(solid section assumed: infill lowers I)"))
+            elif typ == "thermal":
+                T, hdt, margin, out, warns = check_thermal(c, mats)
+                head = f"thermal {nm}: {c.get('material')} at {T:g} C (" + (f"HDT {hdt:g} C at 0.45 MPa, margin {margin:g} C)" if hdt is not None else "no HDT)")
             elif typ is None:
                 m = find_mesh(meshes, c["part"], f"load {nm}: part")
                 worst, allow, z_dir, out, warns, tau, sallow = check_load(c, m, mats)
                 w = f"{worst[0]:.1f} MPa (allow {allow:.1f}, {'Z' if z_dir else 'X-Y'})" if worst else "no section"
                 head = f"load {nm} on {c['part']}: {w}, shear {tau:.1f} MPa (allow {sallow:.1f})"
             else:
-                usage(f"case {nm}: unknown type {typ!r} (screw_pullout, press_fit, shaft, spring, or none = beam)")
+                usage(f"case {nm}: unknown type {typ!r} (screw_pullout, press_fit, shaft, spring, snap, column, thermal, or none = beam)")
         except KeyError as e:
             usage(f"case {nm}: missing field {e}")
         print(f"{'FAIL' if out else 'WARN' if warns else 'OK  '} {head}")

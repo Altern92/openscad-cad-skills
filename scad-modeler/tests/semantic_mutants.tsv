@@ -8,7 +8,7 @@ fasteners_no_head	check_fasteners	empty(t, hd / 2, "head blocked", "move or cut 
 limits_no_min	check_limits	or (dr == "min" and v < v0 - 1e-9)	 	limits_lock
 geometry_no_cap	check_joint_graph	        elif gap > MAX_GAP_MM:	        elif gap > 1e9:	contact_geometry
 fasteners_no_seat	check_fasteners	            not any(m.contains(ring(s + 0.3 * ax, ax, seat_r)).any() for m in meshes.values()):	            False:	fasteners_empty_space
-strength_union	check_strength	                polys = [min(cand, key=lambda t: t[0])[1]]	                polys = [__import__("shapely.ops").ops.unary_union([c[1] for c in cand])]	strength_single_piece
+strength_union	check_strength	                piece = min(cand, key=lambda t: t[0])[1]	                piece = __import__("shapely.ops").ops.unary_union([c[1] for c in cand])	strength_single_piece
 fasteners_no_purchased	check_fasteners	stls = list(stls) + pst	stls = list(stls)	fasteners_purchased
 motion_desc_range	motion_sweep	lo, hi = sorted(float(x) for x in motion.get("range_deg", [0.0, 360.0]))   # P27 / AC-3: [0, -90] is [-90, 0]	lo, hi = (float(x) for x in motion.get("range_deg", [0.0, 360.0]))	p27_motion
 fasteners_instances_replace	check_fasteners	stls = sorted(set(stls) | set(ist))	stls = ist	p27_fasteners
@@ -138,3 +138,21 @@ shaft_no_bending	check_strength	vm = float(np.sqrt(sigma ** 2 + 3 * tau ** 2))	v
 shaft_layers_ignored	check_strength	allow = (mat["z_mpa"] if upright else mat["xy_mpa"]) / sf	allow = mat["xy_mpa"] / sf	strength_shaft_spring
 spring_no_wahl	check_strength	wahl = (4 * C - 1) / (4 * C - 4) + 0.615 / C	wahl = 1.0	strength_shaft_spring
 spring_coil_bind_off	check_strength	if L2 <= Ls:	if False:	strength_shaft_spring
+snap_no_strain_check	check_strength	        if eps > allow:	        if False:	strength_snap_column
+snap_mate_friction_ignored	check_strength	W = P * (mu + t) / (1 - mu * t)	W = P * t	strength_snap_column
+snap_layers_ignored	check_strength	        if upright:   # ours	        if False:   # ours	strength_snap_column
+column_euler_always	check_strength	    euler = lam >= lc	    euler = True	strength_snap_column
+column_k_ignored	check_strength	    lam, lc = K * L /	    lam, lc = L /	strength_snap_column
+column_max_I	check_strength	(Sxx + Syy) / 2 - np.hypot	(Sxx + Syy) / 2 + np.hypot	strength_snap_column
+stackup_tol_max_not_sum	check_stackup	        tsum += t	        tsum = max(tsum, t)	stackup_chain
+stackup_sign_ignored	check_stackup	        gap += ln["sign"] * mid	        gap += abs(ln["sign"]) * mid if ln["sign"] < 0 else mid	stackup_chain
+stackup_iso_no_shift	check_stackup	    return nom + (lo + hi) / 2, (hi - lo) / 2	    return nom, (hi - lo) / 2	stackup_chain
+stackup_rss_always	check_stackup	    judged = (lo_w, hi_w) if method == "worst" else (lo_r, hi_r)	    judged = (lo_r, hi_r)	stackup_chain
+stackup_max_unchecked	check_stackup	    if gmax is not None and judged[1] > float(gmax) + EPS:	    if False:	stackup_chain
+thermal_margin_ignored	check_strength	if T <= hdt - margin else	if T <= hdt else	strength_thermal
+thermal_no_hdt_silent	check_strength	        return T, None, margin, [], [f"	        return T, None, margin, [], [] and [f"	strength_thermal
+printability_arc_hint_off	check_printability	" if ov.get("arcs") else ""))	" if False else ""))	printability_horizontal_hole
+printability_flat_as_arc	check_printability	spread > 10)	spread >= 0)	printability_horizontal_hole
+oracle_missed_exit0	slicer_oracle	    return 3 if missed else 0	    return 0	slicer_oracle_stub
+oracle_support_not_enabled	slicer_oracle	{"enable_support": "1"}	{}	slicer_oracle_stub
+oracle_stricter_as_agree	slicer_oracle	verdict = "AGREE" if ours == theirs else	verdict = "AGREE" if ours or ours == theirs else	slicer_oracle_stub

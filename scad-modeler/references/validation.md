@@ -87,7 +87,8 @@ label, which is a false statement about the tool.
 `check_dimensions.py` report surfaced **3 previously invisible bbox failures**
 (`nas_post`, `post`, `side_panel` in `server_rack_modular_v4`) that had been
 firing silently on every run.
-| load / strength | `check_strength.py` (`strength`, P24): declared heat-set insert holes, `loads.json` beam cases (bending + shear), `screw_pullout`, `press_fit`, `shaft` (hollow, torsion + bending), `spring` (compression); no FEA, fatigue |
+| load / strength | `check_strength.py` (`strength`, P24): declared heat-set insert holes, `loads.json` beam cases (bending + shear), `screw_pullout`, `press_fit`, `shaft` (hollow, torsion + bending), `spring` (compression), `snap` (cantilever strain + mating force), `column` (Euler/Johnson buckling), `thermal` (HDT); no FEA, fatigue |
+| tolerance stack-up | `check_stackup.py` (`stackup`, P45): `stackup.json` chains, worst case and RSS gap against `min_gap_mm` / `max_gap_mm`; sizes declared, not measured |
 
 ---
 
@@ -469,6 +470,23 @@ ray-cast local thickness for walls):
 python3 scripts/check_printability.py --stl build/part.stl
 ```
 
+**Horizontal holes (P47, 2026-11-29):** a round bore lying in the bed plane FAILs the overhang rule (its roof is
+steeper than 45°); when the overhang regions curve round one horizontal axis the FAIL says so and suggests a 45°
+teardrop or diamond top (hull of the circle and a point r·√2 above its centre), which passes. Fixture
+`printability_horizontal_hole`. Measured with Bambu Studio 02.09 (X1C, 0.20 Standard, PLA Basic, tree support
+30°): Ø4 0 s, Ø8 54 s, Ø12 78 s of support, teardrop Ø12 0 s, so our 45° rule is stricter than the slicer on
+small holes (Ø4 FAILs here, prints there). The threshold is not relaxed without a primary source.
+
+**Slicer as a second opinion (P48, `slicer_oracle.py`, optional, not a gate):** slices each STL with Bambu
+Studio's CLI (system profiles flattened along `inherits`, support on) and compares the support it prints with the
+overhang verdict: AGREE, MISSED (slicer supports what we passed: exit 3, a possible false PASS) or STRICTER (we
+FAIL what the slicer prints unsupported: note only). `SLICER_BIN` / `SLICER_PROFILES` override the app paths; no
+slicer = SKIP. Fixture `slicer_oracle_stub` (stub slicer, so it runs in CI).
+
+```bash
+python3 scripts/slicer_oracle.py build/part.stl [--machine NAME --process NAME --filament NAME]
+```
+
 P38 rules (2026-11-27; thresholds and their source URLs are code comments in the script; ideas from
 text-to-cad, MIT, re-written, no code copied): build volume along `--build-axis` (with `--bed X Y Z` an
 oversize part FAILs and says when a 90° turn fits; without it the default 256³ is unverified, so only
@@ -629,7 +647,20 @@ internal-thread stripping area A = π·n·Le·D·[1/(2n) + 0.57735·(D − En)] 
 `shaft_nu`, `axis`): Lamé hoop at the bore p(D²+d²)/(D²−d²) (Wikipedia *Cylinder stress*), against X-Y
 strength when `axis` is within 30° of `print_up`, else Z. Shear allowance = `shear_mpa`/safety from a
 datasheet (FAIL); without it 0.6·min(X-Y, Z)/safety ◇ (WARN only). `shear_mpa`, `interference_mm` and a
-scalar `force_N` are protected limits. Not modelled: hollow shafts, creep / stress relaxation.
+scalar `force_N` are protected limits. Not modelled: creep / stress relaxation.
+`snap` (P43; `length_mm` L, `thickness_mm` h, `width_mm` b, `deflection_mm` y, `E_mpa`, `max_strain`, `lead_angle_deg` +
+`friction`, `max_mate_force_N`, `beam_axis`): Bayer MaterialScience *Snap-Fit Joints for Plastics*, constant rectangular
+arm: ε = 1.5·y·h/L², deflection force P = b·h²·E·ε/(6L), mating force W = P·(μ + tanα)/(1 − μ·tanα). `max_strain`
+from a datasheet FAILs, without it WARN (printed, not judged). An arm within 30° of `print_up` bends across the layers:
+allowed strain × z/xy strength (ours, derived). `column` (P44; `part`, `from`, `to`, `force_N`, `K`, `E_mpa`): the mesh
+is cut every 1 mm between the ends (one piece, as for beams); the weakest station (smallest principal I_min, with its A)
+decides. λ = K·L/√(I/A), λc = √(2π²E/σy) (σy = Z strength when the axis is within 30° of `print_up`, else X-Y); Euler
+π²·E·I/(K·L)² for λ ≥ λc, else Johnson A·(σy − σy²·λ²/(4π²E)) (Shigley ch. 4). Solid section assumed (infill
+lowers I; printed). Fixture `strength_snap_column`.
+`thermal` (P46; `material`, `env_temp_c`, `margin_c` default 0): FAIL when env_temp_c > hdt_c − margin_c, with hdt_c the
+heat deflection temperature at 0.45 MPa (ISO 75) from the datasheet in `materials.json` (Bambu TDS V2.0: PLA Basic
+57 °C, PETG Basic 69 °C, read 2026-11-29); a material without hdt_c is NOT CHECKED (WARN). HDT is a short-term
+test: a part loaded harder or for long creeps below it, so choose margin_c. Fixture `strength_thermal`.
 
 **Screw engagement and contact planes (`check_fasteners.py`, wave 2 H):** per screw, engagement = `length - bite_from`.
 `"into_material": "aluminium"` FAILs below 2 d (Tameson thread-engagement chart, 2.0-2.5 d); default `plastic` only WARNs
@@ -645,6 +676,17 @@ ending less than 2 pitches past the tip WARNs (§6-13: tapped depth >= engaged l
 (§6-11) is not checked: fasteners.json has no nut position.
 
 ---
+
+## Tolerance stack-up (`check_stackup.py`, gate `stackup`, P45, added 2026-11-29)
+
+`stackup.json` `{"chains": [{"name", "links": [{"name", "nominal_mm", "sign": ±1, one of "tol_mm" | "dev_mm": [lo, hi] |
+"iso": "H7"}], "min_gap_mm" (0), "max_gap_mm", "method": "worst" | "rss"}]}`. Gap = Σ sign·size; each link counts at its
+mid size (nominal + (lo + hi)/2) with half band t = (hi − lo)/2. Worst case mid ∓ Σt, RSS mid ∓ √Σt² (ASME Y14.5 / Drake,
+*Dimensioning and Tolerancing Handbook*). `worst` FAILs when the worst-case gap leaves [min, max]; `rss` FAILs on the RSS
+gap and WARNs when only the worst case leaves it. ISO classes come from the `check_fits.py` table (H7/g6 at 20 mm gives
+0.007 .. 0.041, the ISO clearance range). Printed links take the tolerance measured on today's coupon
+(`printer_profile.json`), never a guessed default. Sizes are declared, not measured on the mesh. No stackup.json = SKIP.
+Fixture `stackup_chain` (incl. the `validate_scad.sh --all` wiring).
 
 ## Fits and untoleranced contacts (`check_fits.py`, gate `fits`, P32/P36, added 2026-11-27)
 

@@ -88,6 +88,11 @@ check always fails."
 | `printability_bridge` | P38: flat ceiling carried both sides FAILs above 5 mm, passes at 4 mm; a one-sided shelf stays an UNSUPPORTED OVERHANG |
 | `printability_bed_warp` | P38: sharp corners on the plate face print `WARN: BED CONTACT` (exit stays 0); a rounded footprint prints none |
 | `strength_formulas` | `check_strength.py` wave 2 (AC-E1..E4): screw thread strip-out, Lamé press-fit hoop stress (X-Y vs Z by axis) and beam transverse shear each agree with the hand number in the fixture header, FAIL over the limit, and a derived (0.6 x tensile) shear limit only WARNs |
+| `strength_snap_column` | `check_strength.py` P43/P44: snap arm strain 1.5yh/L², deflection and mating force, datasheet strain FAIL vs none WARN, layer ratio for an upright arm; column Euler/Johnson on mesh sections (I_min from a 4x8 strut), K factor, gap FAIL; usage errors exit 4 |
+| `stackup_chain` | `check_stackup.py` P45: worst case and RSS gaps against min/max, ISO H7/g6 at 20 mm = 0.007..0.041, asymmetric deviations, method rss WARN vs worst FAIL, no file SKIP, usage exit 4, `validate_scad.sh --all` wiring |
+| `strength_thermal` | `check_strength.py` P46: env temperature vs datasheet HDT (0.45 MPa): PLA 57 / PETG 69 °C, margin, FAIL above; a material without hdt_c WARNs NOT CHECKED; negative margin exit 4 |
+| `printability_horizontal_hole` | `check_printability.py` P47: round horizontal Ø4/Ø12 holes FAIL and the FAIL names the hole roof + teardrop; a 45° teardrop PASSes; a flat 20° underside FAILs without the hole hint |
+| `slicer_oracle_stub` | `slicer_oracle.py` P48 with a stub slicer: STRICTER / AGREE / MISSED (exit 3) / no slicer SKIP (exit 2); profile `inherits` flattened with support on |
 | `printability_knife_edge` | P38 (AC-I1): a 30° convex wedge edge prints `WARN: KNIFE EDGE` (exit stays 0); a cube with a sharp concave V groove prints none |
 | `printability_stair_step` | P38 (AC-I2): a 10° up-facing ramp prints `INFO: STAIR STEPPING` with step width layer/tan(angle) (`--layer`); flat top + 45° chamfer prints none |
 | `printability_support_volume` | P38 (AC-I3): `INFO: SUPPORT VOLUME` matches hand-computed mushroom columns (6283 mm³ to the plate, 5027 mm³ down to a pad below); a cube prints none |

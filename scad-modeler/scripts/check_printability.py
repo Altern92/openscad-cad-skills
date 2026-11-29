@@ -182,6 +182,17 @@ def _bridge_span(mesh, faces, up):
     return float(min(spans)) if spans else None
 
 
+def _horizontal_arc(n):
+    """True when a region's normals curve round one horizontal axis (P47): the roof of a horizontal round hole
+    or an arch, where a 45 deg teardrop / diamond top removes the overhang. A flat slope has one normal (no curve)."""
+    import numpy as np
+    w, v = np.linalg.eigh(n.T @ n)
+    ax = v[:, 0]                                   # direction the normals are all perpendicular to
+    spread = np.degrees(np.arccos(np.clip(n @ n[np.argmin(n @ n[0])], -1, 1)).max()) if len(n) > 1 else 0.0
+    # no horizontality test: overhang normals point down, so a common perpendicular axis is horizontal anyway
+    return bool(np.abs(n @ ax).max() < np.sin(np.radians(3)) and spread > 10)
+
+
 def check_overhang(mesh, build_axis, overhang_deg, baseplate_eps):
     """Flag downward faces within overhang_deg of pointing straight down
     (theta < 90 - overhang_deg - FACET_TOL_DEG, theta = angle between the
@@ -209,7 +220,7 @@ def check_overhang(mesh, build_axis, overhang_deg, baseplate_eps):
 
     cos_theta = normals.dot(-up)
     downward = (cos_theta > 0) & ~on_baseplate
-    out = dict(total_down_area=0.0, worst_angle=None, regions=[], bridges=[], small=0)
+    out = dict(total_down_area=0.0, worst_angle=None, regions=[], bridges=[], small=0, arcs=0)
     if not np.any(downward):
         return out
     theta = np.degrees(np.arccos(np.clip(cos_theta, -1.0, 1.0)))
@@ -235,6 +246,7 @@ def check_overhang(mesh, build_axis, overhang_deg, baseplate_eps):
         else:
             out["regions"].append((a, centre(c)))
             out["faces"][c] = True
+            out["arcs"] += _horizontal_arc(normals[c])
     return out
 
 
@@ -593,7 +605,10 @@ def main():
                 f"steeper than {args.overhang_deg:.0f} deg from vertical "
                 f"(build axis {build_axis}) "
                 f"-- will need support material or a different print orientation. Hint: change the "
-                f"print orientation, or add a chamfer/45 deg slope on the overhanging faces.")
+                f"print orientation, or add a chamfer/45 deg slope on the overhanging faces."
+                + (f" {ov['arcs']} region(s) curve round a horizontal axis (a horizontal hole or arch roof): give it "
+                   f"a 45 deg teardrop or diamond top (patterns.scad has no helper yet; a hull of the circle and a "
+                   f"point r*sqrt(2) above its centre)." if ov.get("arcs") else ""))
 
     if args.overhang_deg < 90.0 and not sum(a for a, _ in ov["regions"]):
         ls = check_layer_support(mesh, build_axis, args.overhang_deg, args.layer)

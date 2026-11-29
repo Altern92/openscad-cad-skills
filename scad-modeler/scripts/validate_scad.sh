@@ -1071,6 +1071,20 @@ sys.exit(0 if motion else 1)
         echo "CHECK_RESULT strength=FAIL"
         log_check "strength" 1 "check_strength.py (via validate_scad.sh)" "FAIL (exit $str_rc)"
     fi
+    # P45: tolerance chains (stackup.json) leave a gap in [min, max] at worst case / RSS
+    _su_out=$(python3 "$SCRIPT_DIR/check_stackup.py" --project-dir . 2>&1); _su_rc=$?
+    echo "$_su_out"
+    if [ $_su_rc -eq 2 ]; then
+        echo "CHECK_RESULT stackup=SKIP"
+        log_check "stackup" 0 "check_stackup.py" "SKIP: no stackup.json"
+    elif [ $_su_rc -eq 0 ]; then
+        echo "CHECK_RESULT stackup=PASS"
+        log_check "stackup" 0 "check_stackup.py" "PASS"
+    else
+        echo "CHECK_RESULT stackup=FAIL"
+        OVERALL_FAIL=1
+        log_check "stackup" 1 "check_stackup.py" "FAIL (exit $_su_rc)"
+    fi
 
     # dimensions/features are opt-in PER PART (// EXPECTED_BBOX / EXPECTED_HOLE),
     # and previously said nothing when no part declared them. Same silent-gap

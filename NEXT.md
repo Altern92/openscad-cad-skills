@@ -6,9 +6,7 @@ This file lists only open work. Done items and their history are archived:
 root cause) and [`docs/archive/NEXT_2026-11-27.md`](docs/archive/NEXT_2026-11-27.md) (P1–P29). Item IDs
 cited in code, specs and `INCIDENTS.json` refer to those files.
 
-**State:** installed copy at 582d7d8 (volume/mass gate, OpenSCAD startup-crash shim), canonical suite
-157/157, CI green. Shaft and spring load cases (`check_strength.py`, fixture `strength_shaft_spring`,
-5 mutants) are written but not committed yet.
+**State:** 68e4379 (shaft and spring load cases) pushed and deployed (canonical 158/158); P43–P49 done in dev (below), P50 spike done.
 
 **Workflow for every code item:** `feature-loop`: Acceptance Criteria → maintainer approval → TDD →
 fresh-context review → `scad-modeler/tests/run_all.sh` green in dev and via `~/.claude/skills` →
@@ -21,7 +19,7 @@ an analytic reference case computed by us, never copied from an AI tool. When an
 multi-part assemblies (every gate has a mutant that must FAIL). The main open-source competitor,
 earthtojake/text-to-cad, has STEP, CalculiX FEA and OrcaSlicer slicing; do not compete on those.
 
-Priority order: P43 → P44 → P45 → P47 → P46 → P48 → P37 → P49, then the long-term metal-machinery
+Priority order: P49b → P37, then the long-term metal-machinery
 track in §3 (P50 → P56 → P51 → P52 → P53 → P54 → P55 → P57 → P58 → P59). The rest only when needed.
 
 ---
@@ -31,45 +29,47 @@ track in §3 (P50 → P56 → P51 → P52 → P53 → P54 → P55 → P57 → P5
 Source: vault `Research/Runs/2026/2026-11-29-scad-modeler-tolimesnio-tobulinimo-galimyb-s.md`
 (Gemini "Deeper analysis" plus agent-reach arXiv/GitHub search; numbers rechecked by hand).
 
-- [ ] **P43 Snap-fit cantilever.** `loads.json` `"snap"`: length L, root thickness h, width b,
+- [x] **P43 Snap-fit cantilever.** ✅ 2026-11-29: `loads.json` `"snap"`, fixture `strength_snap_column`, 3 mutants. **Was:** `loads.json` `"snap"`: length L, root thickness h, width b,
   undercut y, lead-in angle α, friction μ, material. Strain ε = 3yh/(2L²) (constant section) ≤
   allowable strain (datasheet → FAIL, absent → WARN); deflection force F = bh³Ey/(4L³); mating force
   F·(μ + tanα)/(1 − μ·tanα). Allowable strain drops when the beam bends across layers (reuse the
   layer-direction rule in `check_strength.py`). Source: Bayer/Covestro "Snap-Fit Joints for Plastics"
   (open the PDF and cite the page). Oracle (our numbers): y 1.2, h 1.5 → L 15 gives ε 0.012, L 8
   gives ε 0.042.
-- [ ] **P44 Column buckling (Euler/Johnson).** `loads.json` `"column"`: axial force, length, end
+- [x] **P44 Column buckling (Euler/Johnson).** ✅ 2026-11-29: `loads.json` `"column"` on mesh sections (smallest principal I), fixture `strength_snap_column`, 3 mutants. **Was:** `loads.json` `"column"`: axial force, length, end
   condition K (2 free-fixed, 1 pinned, 0.5 fixed-fixed); I_min and A from the mesh section along the
   load axis. Euler P = π²EI/(KL)² when slenderness KL/r ≥ √(2π²E/σy), else Johnson
   A(σy − σy²(KL/r)²/(4π²E)). Source: Shigley ch. 4. Oracle (our numbers): 4×4 mm PLA, L 120, E
   3500 MPa, K 1 → 51.2 N (K 0.5 → 204.7 N). Gemini's 140 N for this case was wrong; do not reuse it.
   Limit: infill lowers real I; state the solid-section assumption.
-- [ ] **P45 1D tolerance stack-up.** Along a declared chain (e.g. housing − bearing − spacer −
+- [x] **P45 1D tolerance stack-up.** ✅ 2026-11-29: `check_stackup.py` + `stackup.json`, gate `stackup` in validate, fixture `stackup_chain`, 5 mutants. Limit: sizes declared, not measured on the mesh. **Was:** Along a declared chain (e.g. housing − bearing − spacer −
   bearing − circlip), add nominal sizes and tolerances: worst case G − Σtᵢ and RSS G − √Σtᵢ². FAIL
   when worst case < 0 on a sliding fit (WARN when only RSS ≥ 0). Tolerances from ISO 286
   (`check_fits.py`) plus the measured printer tolerance from `printer_profile.json` (never an invented
   FDM default). Oracle: gap 0.30, four parts ±0.15 → worst −0.30, RSS 0.00. Source: ASME Y14.5 /
   Drake, *Dimensioning and Tolerancing Handbook* (cite the page).
-- [ ] **P46 Operating temperature vs HDT.** `behavior.json` or `loads.json` `env_temp_c`; FAIL
+- [x] **P46 Operating temperature vs HDT.** ✅ 2026-11-29: `loads.json` `"thermal"`; `hdt_c` in materials.json from Bambu TDS V2.0 (PLA 57, PETG 69 °C; PLA's V3.0 sheet not read); fixture `strength_thermal`, 2 mutants. **Was:** `behavior.json` or `loads.json` `env_temp_c`; FAIL
   when T_env > HDT(0.45 MPa) − margin for the part's material. Needs HDT per material in
   `materials.json` from datasheets (ASTM D648 / ISO 75); materials without a datasheet HDT → NOT
   CHECKED, not a guess. Oracle: PLA at 50 °C next to a motor FAILs, PETG/ASA pass (with their
   datasheet values).
-- [ ] **P47 Horizontal round holes (teardrop).** Takes over the P38 leftover rule. A hole whose axis
+- [x] **P47 Horizontal round holes (teardrop).** ✅ 2026-11-29: the 45° rule already FAILed round holes and passes a teardrop; the FAIL now names a hole/arch roof and suggests the teardrop; fixture `printability_horizontal_hole`, 2 mutants. Open: Bambu Studio prints Ø4 without support (our rule is stricter); no primary source yet to relax it. **Was:** Takes over the P38 leftover rule. A hole whose axis
   lies in the bed plane needs a roof at ≤ 45° (teardrop or diamond) or a span the printer can bridge;
   otherwise the top sags and the shaft or bearing does not fit. Oracle: Ø4/Ø8/Ø12 round bores vs
   the same with a 45° teardrop roof. Check the bridge-span number against a primary source before
   using it (Gemini's 6–8 mm is unverified). Exception: a one-layer sacrificial membrane.
-- [ ] **P48 Slicer as a second oracle.** Run PrusaSlicer or OrcaSlicer CLI (if installed; doctor
+- [x] **P48 Slicer as a second oracle.** ✅ 2026-11-29: `slicer_oracle.py` (Bambu Studio CLI, profiles flattened, support on): AGREE / MISSED (exit 3) / STRICTER; fixture `slicer_oracle_stub` (stub slicer, runs in CI), 3 mutants; checked end-to-end on the real app. PrusaSlicer/Orca not wired. **Was:** Run PrusaSlicer or OrcaSlicer CLI (if installed; doctor
   reports it) on each part in its print orientation and compare its support volume, warnings and
   thin-wall messages with `check_printability.py`. Disagreements become fixtures. Optional gate:
   never required for validate to pass on a machine without a slicer. Check the CLI flags in each
   slicer's docs first.
-- [ ] **P49 Design-intent check (research).** Idea from CIT-CAD (arXiv 2609.07434): extract the
+- [x] **P49 Design-intent check (research).** ✅ 2026-11-29: `docs/research/2026-11-29-p49-cit-cad-gap.md`; gaps: coplanar, alignment, tangency, symmetry relations → P49b. **Was:** Idea from CIT-CAD (arXiv 2609.07434): extract the
   constraints actually present in the program (holes, counts, symmetry, Booleans) and compare them
   with the declared intent, beyond the `EXPECTED_*` dimensions we have. First step: read the paper
   and list which of its constraint types we cannot check yet. Related: Pointer-CAD v2 (arXiv
   2606.29301) on dimension-level accuracy.
+
+- [ ] **P49b Declared part relations.** `relations.json`: `coaxial`, `coplanar`, `parallel`, `perpendicular`, `symmetric` between parts, checked on positioned meshes (see the P49 research note). Catches a lid 0.3 mm proud, a bracket a few degrees off, an unmirrored left/right pair.
 
 Considered, not planned: a bed-adhesion peel / tipping model (no primary-source formula found,
 Gemini's model was ad hoc).
@@ -117,7 +117,7 @@ mutant that must FAIL. Boundary that stays: certified or safety-critical equipme
 pressure, guarding) still needs a responsible engineer and the applicable standards; the skill
 prepares and checks, it does not sign off.
 
-- [ ] **P50 STEP / B-rep output (second kernel).** CadQuery or build123d (OpenCASCADE) beside
+- [ ] **P50 STEP / B-rep output (second kernel).** Spike ✅ 2026-11-29 (`docs/research/2026-11-29-p50-step-spike.md`): build123d 0.13 writes STEP, its STL feeds every checker unchanged, B-rep volume = hand value; STL→STEP conversion writes 0 faces silently (rejected); venv 738 MB. **Architecture awaits the maintainer's approval.** **Was:** CadQuery or build123d (OpenCASCADE) beside
   OpenSCAD, so parts leave as STEP for CNC shops and other CAD. First a spike: can the existing
   checkers run unchanged on the B-rep's tessellation, and how much of `patterns.scad` must be
   ported. Check both libraries' licences and maintenance in their registries before choosing.

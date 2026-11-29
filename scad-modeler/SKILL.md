@@ -81,7 +81,8 @@ Every answer becomes a declaration; prose is checked by nothing:
 | Does it hold / move / stand (parts AND vitamins, over the motion) | `behavior.json`: bodies (EVERY printed part is a body), joints with `max_gap` ≤ 1 mm, pose grid, clearances, ground (required for any assembly of 2+ printed parts, R-24; INC-2026-11-18-01, P26) | `check_behavior.py` (gate `behavior`) |
 | Is every declared joint real (P26) | contact / attachment names = exact part names | `check_joint_graph.py --geometry` (gate `contact_geometry`: positioned meshes within 1 mm, R-27) |
 | Is it a mechanism, not a pile (P24) | `behavior.json` joints `type` (`fixed`/`ball`/`revolute`/`slider`) + `at` (+ `axis`), `dof` {count, why, idle}; ball/rod-end tilt `angle` {echo, max_deg, source} | `check_behavior.py` (`KINEMATICS`: DOF by Jacobian rank, loose body named, angle per pose) |
-| Heat-set inserts, loads (P24) | `fasteners.json` `insert`/`insert_in`/`insert_from`; `loads.json` cases (support, at, force_N, print_up, material) | `check_strength.py` (gate `strength`: insert hole Ø/depth/wall, beam stress with Z-layer strength) |
+| Heat-set inserts, loads (P24) | `fasteners.json` `insert`/`insert_in`/`insert_from`; `loads.json` cases (support, at, force_N, print_up, material; typed: `screw_pullout`, `press_fit`, `shaft`, `spring`, `snap`, `column`) | `check_strength.py` (gate `strength`: insert hole Ø/depth/wall, beam stress with Z-layer strength) |
+| Tolerance chains (P45) | `stackup.json` chains: links with `nominal_mm`, `sign`, one of `tol_mm` / `dev_mm` / `iso`; `min_gap_mm`, `max_gap_mm`, `method` worst / rss | `check_stackup.py` (gate `stackup`: worst-case / RSS gap stays in [min, max]) |
 
 Templates for all four are in `templates/`. Why this step exists (three "done"
 designs nobody could assemble): details §0.6.
