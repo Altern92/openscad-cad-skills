@@ -1085,6 +1085,20 @@ sys.exit(0 if motion else 1)
         OVERALL_FAIL=1
         log_check "stackup" 1 "check_stackup.py" "FAIL (exit $_su_rc)"
     fi
+    # P49b: declared relations between positioned parts (relations.json): coaxial, coplanar, parallel, ...
+    _rl_out=$(python3 "$SCRIPT_DIR/check_relations.py" --project-dir . 2>&1); _rl_rc=$?
+    echo "$_rl_out"
+    if [ $_rl_rc -eq 2 ]; then
+        echo "CHECK_RESULT relations=SKIP"
+        log_check "relations" 0 "check_relations.py" "SKIP: no relations.json"
+    elif [ $_rl_rc -eq 0 ]; then
+        echo "CHECK_RESULT relations=PASS"
+        log_check "relations" 0 "check_relations.py" "PASS"
+    else
+        echo "CHECK_RESULT relations=FAIL"
+        OVERALL_FAIL=1
+        log_check "relations" 1 "check_relations.py" "FAIL (exit $_rl_rc)"
+    fi
 
     # dimensions/features are opt-in PER PART (// EXPECTED_BBOX / EXPECTED_HOLE),
     # and previously said nothing when no part declared them. Same silent-gap

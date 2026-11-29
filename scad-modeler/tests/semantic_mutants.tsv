@@ -156,3 +156,11 @@ printability_flat_as_arc	check_printability	spread > 10)	spread >= 0)	printabili
 oracle_missed_exit0	slicer_oracle	    return 3 if missed else 0	    return 0	slicer_oracle_stub
 oracle_support_not_enabled	slicer_oracle	{"enable_support": "1"}	{}	slicer_oracle_stub
 oracle_stricter_as_agree	slicer_oracle	verdict = "AGREE" if ours == theirs else	verdict = "AGREE" if ours or ours == theirs else	slicer_oracle_stub
+relations_coplanar_offset_ignored	check_relations	            off = max(abs(float((cb - ca) @ na)), abs(float((ca - cb) @ nb)))	            off = 0.0	relations_declared
+relations_face_innermost	check_relations	        i = max(cand, key=lambda j: cen[j] @ n)	        i = min(cand, key=lambda j: cen[j] @ n)	relations_declared
+relations_largest_tie_unchecked	check_relations	    if any(angle(nrm[j], nrm[i]) > PAR_DEG for j in rivals):	    if False:	relations_declared
+relations_coaxial_angle_ignored	check_relations	        ang = angle(aa, ab)	        ang = 0.0	relations_declared
+relations_coaxial_offset_ignored	check_relations	        off = max(off_line(pb, pa, aa), off_line(pa, pb, ab))	        off = 0.0	relations_declared
+relations_axis_assumed_not_fitted	check_relations	        a = a if a @ d > 0 else -a	        a = d	relations_declared
+relations_perpendicular_as_parallel	check_relations	        dev = ang if typ == "parallel" else 90.0 - ang	        dev = ang	relations_declared
+relations_symmetric_not_mirrored	check_relations	        mir.vertices = mir.vertices - 2 * np.outer((mir.vertices - p) @ n, n)	        mir.vertices = mir.vertices	relations_declared
