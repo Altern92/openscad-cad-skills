@@ -89,6 +89,7 @@ label, which is a false statement about the tool.
 firing silently on every run.
 | load / strength | `check_strength.py` (`strength`, P24): declared heat-set insert holes, `loads.json` beam cases (bending + shear), `screw_pullout`, `press_fit`, `shaft` (hollow, torsion + bending), `spring` (compression), `snap` (cantilever strain + mating force), `column` (Euler/Johnson buckling), `thermal` (HDT); no FEA, fatigue |
 | tolerance stack-up | `check_stackup.py` (`stackup`, P45): `stackup.json` chains, worst case and RSS gap against `min_gap_mm` / `max_gap_mm`; sizes declared, not measured |
+| metal fatigue / bolts / welds | `check_metal_strength.py` (`metal`, P53-P55): `metal_loads.json` `fatigue`, `bolted_joint`, `weld` cases, analytic (Shigley ch. 6, 8, 9); no S-N for steel, Miner, embedment, weld fatigue or HAZ |
 
 ---
 
@@ -687,6 +688,28 @@ gap and WARNs when only the worst case leaves it. ISO classes come from the `che
 0.007 .. 0.041, the ISO clearance range). Printed links take the tolerance measured on today's coupon
 (`printer_profile.json`), never a guessed default. Sizes are declared, not measured on the mesh. No stackup.json = SKIP.
 Fixture `stackup_chain` (incl. the `validate_scad.sh --all` wiring).
+
+## Metal fatigue, bolted joints, welds (`check_metal_strength.py`, gate `metal`, P53-P55, added 2026-11-29)
+
+Analytic, no mesh. `metal_loads.json` `{"cases": [{"type": "fatigue" | "bolted_joint" | "weld", "name", ...}]}`; fields
+and formulas with their Shigley (10th ed.) equation numbers are in the script docstring. Every material value (Sut, Sy,
+E, Sf, bolt Se) comes from the case (the user's datasheet); a missing one is a usage error (exit 4), never a default.
+- **fatigue** (ch. 6): Se = ka kb kc kd ke Se', Se' = 0.5 Sut (≤ 1400 MPa, else 700) for steel; aluminium has no
+  endurance limit, so it needs `cycles` and the datasheet `Sf_mpa` at those cycles. ka = a Sut^b (Table 6-2), kb from
+  d (Eq. 6-20; give the equivalent diameter for a non-rotating or non-round section), kc by load type, ke by
+  reliability. Kf = 1 + q (Kt − 1): Kt and q are read by the user off Peterson / Shigley charts. Goodman, Gerber,
+  ASME-elliptic and first-cycle yield are all printed; the chosen `criterion` and yield FAIL below `safety`.
+- **bolted_joint** (ch. 8, VDI 2230 quantities): At from d and pitch, kb from the threaded/unthreaded grip, km by the
+  30° frustum (one member material), C = kb/(kb + km), Fi = 0.75 Fp (reusable) / 0.90 Fp (permanent); separation n0,
+  load factor nL, proof np (< 1 FAIL), Goodman fatigue nf with preload (Eq. 8-38). Property classes 8.8 / 9.8 / 10.9 /
+  12.9 give Sp and Sut only inside their tabulated size range; the bolt Se must be given (Table 8-17 or the maker).
+- **weld** (ch. 9): throat 0.707 h (fillet) or h (butt); weld lines as a line group: primary shear F/A, secondary
+  torsional shear T r / J, out-of-plane force with its bending part, added as vectors on the throat at the line ends;
+  allowable `allow_mpa` or 0.30 FEXX from the electrode name (AWS D1.1).
+
+**Not modelled:** finite-life S-N for steel and Miner damage, notch-root yielding, multi-material or gasketed joints,
+embedment / preload loss and tightening scatter, thread stripping (that is `check_fasteners.py`), weld base metal and
+HAZ, weld fatigue, the AWS directional strength increase. No metal_loads.json = SKIP. Fixture `metal_fatigue_bolt_weld`.
 
 ## Fits and untoleranced contacts (`check_fits.py`, gate `fits`, P32/P36, added 2026-11-27)
 

@@ -1085,6 +1085,20 @@ sys.exit(0 if motion else 1)
         OVERALL_FAIL=1
         log_check "stackup" 1 "check_stackup.py" "FAIL (exit $_su_rc)"
     fi
+    # P53-P55: metal fatigue, bolted joints, welds (metal_loads.json), analytic
+    _mt_out=$(python3 "$SCRIPT_DIR/check_metal_strength.py" --project-dir . 2>&1); _mt_rc=$?
+    echo "$_mt_out"
+    if [ $_mt_rc -eq 2 ]; then
+        echo "CHECK_RESULT metal=SKIP"
+        log_check "metal" 0 "check_metal_strength.py" "SKIP: no metal_loads.json"
+    elif [ $_mt_rc -eq 0 ]; then
+        echo "CHECK_RESULT metal=PASS"
+        log_check "metal" 0 "check_metal_strength.py" "PASS"
+    else
+        echo "CHECK_RESULT metal=FAIL"
+        OVERALL_FAIL=1
+        log_check "metal" 1 "check_metal_strength.py" "FAIL (exit $_mt_rc)"
+    fi
 
     # dimensions/features are opt-in PER PART (// EXPECTED_BBOX / EXPECTED_HOLE),
     # and previously said nothing when no part declared them. Same silent-gap
