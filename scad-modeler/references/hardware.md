@@ -69,6 +69,18 @@ head_t)`. A dimension no source publishes (◇: servo tabs, shock body OD, every
 default; leave it out and the module asserts, so a guess never becomes geometry. Round parts are
 circumscribed (an outer bound). `use <.../references/purchased_parts.scad>`; fixture `purchased_parts_lib`.
 
+### Metal standard parts: `references/metal_parts.scad` (P56)
+
+Lookup by designation, dimensions from the standard tables named in each table's source string (read
+2026-11-29, each cross-checked against a second source): `iso4762_bolt("M8", 30)`, `iso4032_nut("M8")`,
+`iso7089_washer("M8")` (M3-M12), `bearing("6204")` (6000-6010, 6200-6210), `din6885(d)` -> `[shaft, lo,
+hi, b, h, t1, t2]` with `din6885_key(d, l)`, `din6885_shaft(d, length, key_l)`, `din6885_hub_cut(d, l)` (shaft
+over 6 up to 85 mm), `ipe("IPE200", L)` (IPE 100-300, with root radius), `rhs(h, b, t, ro, L)` (EN 10219:
+`ro` must be passed and lie in the Table 3 band, 1.6t..2.4t for t <= 6). An unknown designation or a missing
+length is an assert listing the known ones, never a nearest size. Envelopes only: no threads, chamfers, seals.
+Not included (no primary dimension table found): aluminium extrusion profiles, IPE 80 and IPE 330+, RHS size
+list. Fixture `metal_parts_lib`.
+
 ## Using vitamins in the workflow
 
 Position purchased hardware in `layout.scad`'s `LAYOUT` array exactly like a

@@ -154,7 +154,8 @@ one). `python3 scripts/doctor.py` confirms BOSL2 is really installed.
 
 Model bearings, motors, screws as positioned NopSCADlib vitamins (`ball_bearing()`,
 `screw()`, `NEMA()`) so the checks see them; BOM splits Printed vs Purchased. How:
-`references/hardware.md`.
+`references/hardware.md`. ISO/DIN bolts, nuts, washers, 60xx/62xx bearings, DIN 6885 keys, IPE and RHS
+by designation with sourced dimensions: `references/metal_parts.scad` (unknown designation = assert).
 
 ## 5. Gears: BOSL2, never hand-written involute math
 

@@ -134,9 +134,13 @@ prepares and checks, it does not sign off.
 - [ ] **P54 Bolted joints.** Preload, joint stiffness, separation and fatigue of bolts (VDI 2230 /
   Shigley ch. 8), on top of today's thread-engagement checks.
 - [ ] **P55 Welds.** Fillet and butt weld throat stress under combined loads (Shigley ch. 9).
-- [ ] **P56 Metal standard-parts library.** ISO/DIN bolts, nuts, washers, bearings (6000/6200
-  series), shafts with keyways (DIN 6885), aluminium extrusion profiles, steel sections (IPE, RHS),
-  with dimensions from the standards; unknown values assert, never default.
+- [x] **P56 Metal standard-parts library.** ✅ 2026-11-29 (partial): `references/metal_parts.scad`, fixture
+  `metal_parts_lib`. Done: ISO 4762/4032/7089 M3-M12, bearings 6000-6010/6200-6210, DIN 6885-1 keys/keyways
+  d 6-85 (1968 table; 2021 edition not read), IPE 100-300, RHS with the EN 10219-2 corner band (ro passed by
+  the caller). Open: aluminium extrusion profiles (no primary dimension table found), IPE 80 (not in the British Steel table) and 330+ (radii
+  disagree between sources), an RHS size list, DIN 6885-1:2021 check. **Was:** ISO/DIN bolts, nuts, washers,
+  bearings (6000/6200 series), shafts with keyways (DIN 6885), aluminium extrusion profiles, steel sections
+  (IPE, RHS), with dimensions from the standards; unknown values assert, never default.
 - [ ] **P57 Manufacturing drawings.** 2D views with dimensions and ISO 1101 GD&T (flatness,
   position, runout) generated from the model, plus a BOM; ties into the P45 tolerance stack-up.
 - [ ] **P58 Scale.** Assemblies with hundreds of parts: broad-phase collision culling, sub-assembly

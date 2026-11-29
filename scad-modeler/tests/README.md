@@ -93,6 +93,7 @@ check always fails."
 | `strength_thermal` | `check_strength.py` P46: env temperature vs datasheet HDT (0.45 MPa): PLA 57 / PETG 69 °C, margin, FAIL above; a material without hdt_c WARNs NOT CHECKED; negative margin exit 4 |
 | `printability_horizontal_hole` | `check_printability.py` P47: round horizontal Ø4/Ø12 holes FAIL and the FAIL names the hole roof + teardrop; a 45° teardrop PASSes; a flat 20° underside FAILs without the hole hint |
 | `slicer_oracle_stub` | `slicer_oracle.py` P48 with a stub slicer: STRICTER / AGREE / MISSED (exit 3) / no slicer SKIP (exit 2); profile `inherits` flattened with support on |
+| `metal_parts_lib` | `references/metal_parts.scad` P56: ISO 4762/4032/7089 M8, bearings 6204/6000, DIN 6885 d 25 key/hub cut, IPE 200, RHS 40x40x3 render at table size (IPE 200 area = datasheet 28.4 cm², shaft keyway volume); unknown designation, missing length, d outside 6..85, RHS ro outside the EN 10219-2 band assert; every table has a dated source + cross-check; corrupted copies (6204 OD 46, undated source) go red |
 | `printability_knife_edge` | P38 (AC-I1): a 30° convex wedge edge prints `WARN: KNIFE EDGE` (exit stays 0); a cube with a sharp concave V groove prints none |
 | `printability_stair_step` | P38 (AC-I2): a 10° up-facing ramp prints `INFO: STAIR STEPPING` with step width layer/tan(angle) (`--layer`); flat top + 45° chamfer prints none |
 | `printability_support_volume` | P38 (AC-I3): `INFO: SUPPORT VOLUME` matches hand-computed mushroom columns (6283 mm³ to the plate, 5027 mm³ down to a pad below); a cube prints none |
