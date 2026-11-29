@@ -91,6 +91,7 @@ firing silently on every run.
 | tolerance stack-up | `check_stackup.py` (`stackup`, P45): `stackup.json` chains, worst case and RSS gap against `min_gap_mm` / `max_gap_mm`; sizes declared, not measured |
 | metal fatigue / bolts / welds | `check_metal_strength.py` (`metal`, P53-P55): `metal_loads.json` `fatigue`, `bolted_joint`, `weld` cases, analytic (Shigley ch. 6, 8, 9); no S-N for steel, Miner, embedment, weld fatigue or HAZ |
 | part relations | `check_relations.py` (`relations`, P49b): `relations.json` coaxial / coplanar / parallel / perpendicular / symmetric between positioned parts; ambiguous feature selection is a usage error |
+| metal DFM | `check_metal_dfm.py` (`dfm`, P52): `dfm.json` per part `cnc` (inside corner radius vs tool radius, pocket depth vs tool reach, hole depth / d, on the part mesh) or `sheet` (min bend radius, hole-to-bend 4t, hole d >= t, K-factor flat length, DXF flat pattern); no welding |
 
 ---
 
@@ -711,6 +712,42 @@ E, Sf, bolt Se) comes from the case (the user's datasheet); a missing one is a u
 **Not modelled:** finite-life S-N for steel and Miner damage, notch-root yielding, multi-material or gasketed joints,
 embedment / preload loss and tightening scatter, thread stripping (that is `check_fasteners.py`), weld base metal and
 HAZ, weld fatigue, the AWS directional strength increase. No metal_loads.json = SKIP. Fixture `metal_fatigue_bolt_weld`.
+
+## Metal DFM (`check_metal_dfm.py`, gate `dfm`, P52, added 2026-11-29)
+
+`dfm.json` `{"parts": {"<name>": {"process": "cnc" | "sheet", ...}}}`.
+
+**CNC** (mesh `build/<name>.stl`, cut from +Z or `"tool_axis"`): `tool_radius_mm` and `tool_length_mm` are required
+(your tool). The part is sliced at the middle of every gap between distinct vertex heights (exact for 2.5D parts); the
+void reachable from the top is that level's void intersected with every level above. Circular voids (vertices within 2 %
+of the radius) are holes, depth = entry height minus the deepest level; other enclosed voids are pockets, depth = top
+minus the deepest level. Rules: (1) inside vertical corners: the reachable void minus holes is opened by a disc of the
+tool radius; material deeper than 0.02 mm (tessellation noise) the disc cannot sweep = FAIL (a sharp 90° corner leaves
+R(√2 - 1), a corner of radius r < R leaves (R - r)(√2 - 1); a slot narrower than 2R fails the same way); (2) pocket depth
+> tool reach = FAIL; (3) hole depth > `max_hole_depth_ratio` x d = FAIL, default 4.
+
+**Sheet** (declared, no mesh): `thickness_mm`, `material`, `min_bend_radius_mm` (required), `k_factor` (required,
+0 < K <= 0.5), `width_mm`, `flats_mm` (straight lengths between bend tangent lines), `bends` [`radius_mm` inside,
+`angle_deg`], `holes` [`x_mm` along the flat, `y_mm`, `diameter_mm`], `hole_to_bend_t` (default 4). Flat length
+L = Σ flats + Σ (π·A/180)(r + K·t), printed. FAIL: a bend radius below the minimum; a hole edge closer than 4t to a bend
+zone edge (tangent line) in the flat; a hole diameter below t. Writes `build/dfm/<name>_flat.dxf` (DXF R12, mm: layer
+OUTLINE = blank rectangle and hole circles, layer BEND = bend centre lines) for laser / waterjet.
+
+**Sources (read 2026-11-29):** hole depth 4 x d: Protolabs Network (Hubs), *How to design parts for CNC machining*
+(hubs.com/knowledge-base/how-design-parts-cnc-machining) -- "Recommended: 4 times nominal diameter", typical 10, feasible
+40; the same guide: end mills have a limited cutting length, typically 3-4 x diameter (so reach is the user's tool), and
+inside vertical radius 1/3 x cavity depth or larger (not enforced; corner >= tool radius is geometry). Hole-to-bend 4t
+and hole d >= t: Protolabs, *Sheet Metal Fabrication Design Guidelines* -- features "typically within 4x material
+thickness of the bend" deform; holes "a minimum of material thickness in diameter". K <= 0.5: Protolabs, *The Basics of
+Bend Radii in Sheet Metal* -- air bend 0.33, bottom bend 0.42, never above 0.5. Minimum bend radius and K per material
+and thickness: no single readable primary table (they vary with temper, tooling and shop; search 2026-11-29 found
+conflicting rules of thumb), so both are required values from your fabricator's bend chart.
+
+**Not modelled:** welding (access, joint types), undercuts and side features, multiple setups, tool holder collision,
+the 1/3-depth corner and 4 x width cavity recommendations, threads, bend relief, springback, minimum flange length (4t,
+Protolabs), hole-to-edge distance, holes that cross a bend, a hole-to-bend check against the 3D mesh (sheet parts are
+declared). More than 200 distinct heights are sampled at 200 even levels. No dfm.json = SKIP. Fixture `metal_dfm`
+(incl. the `validate_scad.sh --all` wiring).
 
 ## Part relations (`check_relations.py`, gate `relations`, P49b, added 2026-11-29)
 

@@ -1113,6 +1113,20 @@ sys.exit(0 if motion else 1)
         OVERALL_FAIL=1
         log_check "relations" 1 "check_relations.py" "FAIL (exit $_rl_rc)"
     fi
+    # P52: metal DFM (dfm.json): CNC corner radius / tool reach / hole depth, sheet bends and holes, DXF flat pattern
+    _df_out=$(python3 "$SCRIPT_DIR/check_metal_dfm.py" --project-dir . --build-dir "$BUILD_DIR" 2>&1); _df_rc=$?
+    echo "$_df_out"
+    if [ $_df_rc -eq 2 ]; then
+        echo "CHECK_RESULT dfm=SKIP"
+        log_check "dfm" 0 "check_metal_dfm.py" "SKIP: no dfm.json"
+    elif [ $_df_rc -eq 0 ]; then
+        echo "CHECK_RESULT dfm=PASS"
+        log_check "dfm" 0 "check_metal_dfm.py" "PASS"
+    else
+        echo "CHECK_RESULT dfm=FAIL"
+        OVERALL_FAIL=1
+        log_check "dfm" 1 "check_metal_dfm.py" "FAIL (exit $_df_rc)"
+    fi
 
     # dimensions/features are opt-in PER PART (// EXPECTED_BBOX / EXPECTED_HOLE),
     # and previously said nothing when no part declared them. Same silent-gap
