@@ -39,7 +39,19 @@ ANALYTIC CASES in loads.json["cases"] with "type" (no mesh needed; "force_N" is 
          derived): delta = d p [ ((D^2 + d^2) / (D^2 - d^2) + nu_h) / E_h + (1 - nu_s) / E_s ].
          Hoop runs round the axis, so against X-Y strength when the axis is within 30 deg of print_up,
          else Z (it then crosses layers). No creep / stress relaxation: PETG presses relax over time.
-Not FEA: no torsion, stress concentration, fatigue or creep.
+  "shaft": {"od_mm", "id_mm" (0 / absent = solid), "torque_Nmm", "moment_Nmm" (optional), "axis", "print_up",
+         "material", "safety", "shear_mpa" (optional)} (P31 rest, 2026-11-29). Hollow circular section
+         (Wikipedia "Torsion (mechanics)", "Section modulus"): tau = 16 T D / (pi (D^4 - d^4)),
+         sigma = 32 M D / (pi (D^4 - d^4)), von Mises sqrt(sigma^2 + 3 tau^2) against the strength across the
+         layers (Z) when the axis is within 30 deg of print_up (bending stress runs along the axis), else X-Y;
+         tau against the shear allowance above (datasheet shear_mpa = FAIL, rule of thumb = WARN).
+  "spring": {"wire_d_mm" d, "mean_d_mm" D, "active_coils", "total_coils", "free_length_mm", "installed_length_mm",
+         "working_length_mm", "G_mpa", "max_shear_mpa" (optional), "min_force_N" (optional)} compression spring
+         (P32, Shigley ch. 10; Wikipedia "Coil spring"): k = G d^4 / (8 D^3 na); solid length nt d (closed and
+         ground ends; FAIL when the working length reaches it = coil bind); F = k (L0 - L);
+         tau = K 8 F D / (pi d^3) with Wahl K = (4C - 1) / (4C - 4) + 0.615 / C, C = D / d, at the working length.
+         No buckling, fatigue or set; the wire's allowable shear comes from its datasheet (max_shear_mpa).
+Not FEA: no stress concentration, fatigue or creep; torsion only in the "shaft" case.
 
 Usage: python3 check_strength.py --project-dir . [--fasteners fasteners.json] [--loads loads.json]
 Exit: 0 pass, 3 fail, 4 usage (unknown insert size / material, bad JSON), 2 nothing to check.
@@ -292,6 +304,61 @@ def check_press_fit(c, mats):
     return p, hoop, allow, along, out
 
 
+def check_shaft(c, mats):
+    D, T = float(c["od_mm"]), float(c["torque_Nmm"])
+    d, M = float(c.get("id_mm") or 0.0), float(c.get("moment_Nmm") or 0.0)
+    if not 0 <= d < D:
+        usage(f"case {c.get('name')}: id_mm {d:g} must be >= 0 and smaller than od_mm {D:g}")
+    mat = material(c, mats); sf = float(c.get("safety", 2.0))
+    polar = np.pi * (D ** 4 - d ** 4)
+    tau, sigma = 16 * T * D / polar, 32 * M * D / polar
+    vm = float(np.sqrt(sigma ** 2 + 3 * tau ** 2))
+    ax = np.array(c.get("axis", [0, 0, 1]), float); ax /= np.linalg.norm(ax)
+    up = np.array(c.get("print_up", [0, 0, 1]), float); up /= np.linalg.norm(up)
+    upright = abs(float(ax @ up)) >= np.cos(np.radians(LAYER_DEG))   # bending stress then crosses the layers
+    allow = (mat["z_mpa"] if upright else mat["xy_mpa"]) / sf
+    sallow, given = shear_allow(c, mat, sf)
+    out, warns = [], []
+    if vm > allow:
+        out.append(f"von Mises {vm:.2f} MPa > {allow:.1f} MPa = {'Z (axis upright: bending crosses layers)' if upright else 'X-Y'} "
+                   f"strength / safety {sf} -- Hint: a larger outside diameter (stress falls with D^3), a smaller bore, "
+                   "or print the shaft lying down")
+    if tau > sallow:
+        (out if given else warns).append(f"tau {tau:.2f} MPa > shear allow {sallow:.1f} -- Hint: enlarge the outside "
+                                         "diameter or lower the torque in loads.json")
+    return D, d, tau, sigma, vm, allow, upright, sallow, given, out, warns
+
+
+def check_spring(c):
+    d, D = float(c["wire_d_mm"]), float(c["mean_d_mm"])
+    na, nt, G = float(c["active_coils"]), float(c["total_coils"]), float(c["G_mpa"])
+    L0, L1, L2 = (float(c[k]) for k in ("free_length_mm", "installed_length_mm", "working_length_mm"))
+    if not (d > 0 and D > d and na > 0 and nt >= na and L0 >= L1 >= L2 > 0):
+        usage(f"case {c.get('name')}: need wire_d > 0, mean_d > wire_d, total_coils >= active_coils > 0 and "
+              "free >= installed >= working length > 0")
+    k = G * d ** 4 / (8 * D ** 3 * na)
+    Ls = nt * d
+    F1, F2 = k * (L0 - L1), k * (L0 - L2)
+    C = D / d
+    wahl = (4 * C - 1) / (4 * C - 4) + 0.615 / C
+    tau = wahl * 8 * F2 * D / (np.pi * d ** 3)
+    out, warns = [], []
+    if L2 <= Ls:
+        out.append(f"coil bind: working length {L2:.2f} < solid length {Ls:.2f} ({nt:g} coils x {d:g}) -- Hint: a longer "
+                   "free length, fewer total coils or a thinner wire, or stop the travel earlier")
+    lim = c.get("max_shear_mpa")
+    if lim is not None and tau > float(lim):
+        out.append(f"tau {tau:.1f} MPa > {float(lim):g} MPa (datasheet max_shear_mpa) at the working length -- Hint: a "
+                   "larger mean diameter ratio, thicker wire or less travel")
+    elif lim is None:
+        warns.append("no max_shear_mpa: the wire stress is printed but not judged -- Hint: add the wire's allowable "
+                     "shear from its datasheet")
+    if c.get("min_force_N") is not None and F1 < float(c["min_force_N"]):
+        out.append(f"installed force {F1:.2f} N < min_force_N {float(c['min_force_N']):g} -- Hint: more preload "
+                   "(shorter installed length) or a stiffer spring")
+    return k, F1, F2, L1, L2, Ls, tau, wahl, lim, out, warns
+
+
 def material(c, mats):
     m = mats.get(c.get("material", "PETG Basic"))
     if m is None:
@@ -354,13 +421,22 @@ def main():
             elif typ == "press_fit":
                 p, hoop, allow, along, out = check_press_fit(c, mats)
                 head = f"press_fit {nm}: contact {p:.2f} MPa, hoop {hoop:.1f} MPa (allow {allow:.1f}, {'X-Y' if along else 'Z'})"
+            elif typ == "shaft":
+                D, d, tau, sigma, vm, allow, upright, sallow, given, out, warns = check_shaft(c, mats)
+                head = (f"shaft {nm}: D {D:g} d {d:g}, tau {tau:.2f} MPa, sigma {sigma:.2f} MPa, von Mises {vm:.2f} MPa "
+                        f"(allow {allow:.1f}, {'Z' if upright else 'X-Y'}; shear allow {sallow:.1f}"
+                        f"{'' if given else f', {SHEAR_RULE}, not a datasheet value'})")
+            elif typ == "spring":
+                k, F1, F2, L1, L2, Ls, tau, wahl, lim, out, warns = check_spring(c)
+                head = (f"spring {nm}: k {k:.3f} N/mm, F {F1:.2f} N at {L1:g}, {F2:.2f} N at {L2:g}, solid {Ls:.2f} mm, "
+                        f"tau {tau:.1f} MPa (Wahl {wahl:.3f}" + (f", allow {float(lim):g})" if lim is not None else ")"))
             elif typ is None:
                 m = find_mesh(meshes, c["part"], f"load {nm}: part")
                 worst, allow, z_dir, out, warns, tau, sallow = check_load(c, m, mats)
                 w = f"{worst[0]:.1f} MPa (allow {allow:.1f}, {'Z' if z_dir else 'X-Y'})" if worst else "no section"
                 head = f"load {nm} on {c['part']}: {w}, shear {tau:.1f} MPa (allow {sallow:.1f})"
             else:
-                usage(f"case {nm}: unknown type {typ!r} (screw_pullout, press_fit, or none = beam)")
+                usage(f"case {nm}: unknown type {typ!r} (screw_pullout, press_fit, shaft, spring, or none = beam)")
         except KeyError as e:
             usage(f"case {nm}: missing field {e}")
         print(f"{'FAIL' if out else 'WARN' if warns else 'OK  '} {head}")

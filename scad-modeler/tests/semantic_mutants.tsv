@@ -133,3 +133,8 @@ volume_ideal_circle	volume_formula	return n / 2.0 * r * r * math.sin(2 * math.pi
 volume_sphere_rings	volume_formula	rings = (n + 1) // 2	rings = n // 2	dimensions_volume
 mass_decimals_ignored	volume_formula	tol = max(0.5 * 10 ** -len(dec), mass * REL_TOL)	tol = 0.5	dimensions_volume
 dimensions_volume_unwired	check_dimensions	        return EXIT_MISMATCH if vol_failed else EXIT_OK	        return EXIT_OK	dimensions_volume
+shaft_solid_formula	check_strength	polar = np.pi * (D ** 4 - d ** 4)	polar = np.pi * D ** 4	strength_shaft_spring
+shaft_no_bending	check_strength	vm = float(np.sqrt(sigma ** 2 + 3 * tau ** 2))	vm = float(np.sqrt(3 * tau ** 2))	strength_shaft_spring
+shaft_layers_ignored	check_strength	allow = (mat["z_mpa"] if upright else mat["xy_mpa"]) / sf	allow = mat["xy_mpa"] / sf	strength_shaft_spring
+spring_no_wahl	check_strength	wahl = (4 * C - 1) / (4 * C - 4) + 0.615 / C	wahl = 1.0	strength_shaft_spring
+spring_coil_bind_off	check_strength	if L2 <= Ls:	if False:	strength_shaft_spring

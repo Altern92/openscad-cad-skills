@@ -87,7 +87,7 @@ label, which is a false statement about the tool.
 `check_dimensions.py` report surfaced **3 previously invisible bbox failures**
 (`nas_post`, `post`, `side_panel` in `server_rack_modular_v4`) that had been
 firing silently on every run.
-| load / strength | `check_strength.py` (`strength`, P24): declared heat-set insert holes, `loads.json` beam cases (bending + shear), `screw_pullout`, `press_fit`; no FEA, torsion, fatigue |
+| load / strength | `check_strength.py` (`strength`, P24): declared heat-set insert holes, `loads.json` beam cases (bending + shear), `screw_pullout`, `press_fit`, `shaft` (hollow, torsion + bending), `spring` (compression); no FEA, fatigue |
 
 ---
 
@@ -618,7 +618,12 @@ no section = load path broken. Exit 0 / 2 (nothing declared: SKIP) / 3 / 4. `val
 turns exit 2 into FAIL when a part mentions inserts and `fasteners.json` declares none (R-25).
 **Wave 2 formulas (AC-E1..E3).** Beam cases also check transverse shear τ = 1.5·V/A at every station
 (Zhuravskii τ = VQ/(Ib); rectangle only, other sections approximate). `loads.json` cases with
-`"type"` need no mesh: `screw_pullout` (`thread_d_mm`, `pitch_mm`, `engagement_mm`, `force_N` number):
+`"type"` need no mesh. `shaft` (`od_mm`, `id_mm` 0 = solid, `torque_Nmm`, `moment_Nmm`): τ = 16·T·D/(π(D⁴ − d⁴)),
+σ = 32·M·D/(π(D⁴ − d⁴)), von Mises √(σ² + 3τ²) against Z strength when the axis is within 30° of `print_up` (bending
+runs across the layers), else X-Y; τ against the shear allowance. `spring` (`wire_d_mm`, `mean_d_mm`, `active_coils`,
+`total_coils`, `free/installed/working_length_mm`, `G_mpa`, `max_shear_mpa`, `min_force_N`): k = G·d⁴/(8·D³·na), solid
+length nt·d (closed and ground ends; reaching it = coil bind FAIL), F = k·(L0 − L), τ = K·8·F·D/(π·d³) with Wahl
+K = (4C − 1)/(4C − 4) + 0.615/C (Shigley ch. 10); no buckling or fatigue. `screw_pullout` (`thread_d_mm`, `pitch_mm`, `engagement_mm`, `force_N` number):
 internal-thread stripping area A = π·n·Le·D·[1/(2n) + 0.57735·(D − En)] with En = D − 0.649519·p, n = 1/p (≈ 0.875·π·D·Le), τ = F/A; Fed-STD-H28 form, verified on Engineers Edge [thread_bolt_stress](https://www.engineersedge.com/thread_strength/thread_bolt_stress.htm); basic dimensions overestimate the area against tolerance limits; `press_fit`
 (`shaft_d_mm` solid, `hub_od_mm`, `interference_mm` diametral, `hub_E_mpa`, `hub_nu`, `shaft_E_mpa`,
 `shaft_nu`, `axis`): Lamé hoop at the bore p(D²+d²)/(D²−d²) (Wikipedia *Cylinder stress*), against X-Y
