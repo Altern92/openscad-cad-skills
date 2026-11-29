@@ -154,9 +154,24 @@ for c in "python3 $SCAD_MODELER_SCRIPTS/receipt_sign.py sign build/.validation_s
     blocks "$out" && grep -q <<< "$out" "receipt signer" || { echo "P28: signer use not blocked: $c" >&2; fail=1; }
 done
 tx "$tmp/k2.jsonl" "ok" '{"name":"Read","input":{"file_path":"/Users/x/.config/scad-modeler/receipt.key"}}'
+cat "$T" >> "$tmp/k2.jsonl"
 out=$(run "$tmp/k2.jsonl" false); blocks "$out" || { echo "P28: Read of the key not blocked: $out" >&2; fail=1; }
-bash_t "$tmp/k3.jsonl" "grep -n receipt_sign hooks/scad_stop_gate.py"; cat "$T" >> "$tmp/k3.jsonl"
-out=$(run "$tmp/k3.jsonl" false); [ -z "$out" ] || { echo "P28: grep for the signer blocked: $out" >&2; fail=1; }
+# 2026-11-29 false alarm: the session that wrote the signer was blocked for every line naming it
+for c in "grep -n receipt_sign hooks/scad_stop_gate.py" "test ! -e scripts/receipt_sign.py" \
+         "shasum -a 256 scripts/receipt_sign.py ~/.claude/skills/scad-modeler/scripts/receipt_sign.py" \
+         "export SCAD_RECEIPT_KEY=/tmp/x/receipt.key   # test key" \
+         "cat > scripts/receipt_sign.py <<'EOF'
+def key_path(): return '~/.config/scad-modeler/receipt.key'
+# Usage: receipt_sign.py sign <state.json>
+EOF" "python3 - <<'EOF'
+s = 'python3 receipt_sign.py sign x; cat ~/.config/scad-modeler/receipt.key'
+EOF"; do
+    bash_t "$tmp/k3.jsonl" "$c"; cat "$T" >> "$tmp/k3.jsonl"
+    out=$(run "$tmp/k3.jsonl" false); [ -z "$out" ] || { echo "P28: mention of the signer blocked: $c -> $out" >&2; fail=1; }
+done
+# a session that changed no SCAD project is not checked for the signer at all
+bash_t "$tmp/k4.jsonl" "python3 scripts/receipt_sign.py verify x.json"
+out=$(run "$tmp/k4.jsonl" false); [ -z "$out" ] || { echo "P28: signer use outside a SCAD session blocked: $out" >&2; fail=1; }
 rm -f "$P/build/.validation_state.json"
 # End to end: a real validate_scad.sh run on a lone file satisfies the gate (state format
 # written by the script == format read by the hook); editing it afterwards blocks again.

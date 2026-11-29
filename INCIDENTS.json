@@ -1502,6 +1502,16 @@
       "root_cause": "the current declared-contact check takes the MAX\n  penetration depth across ALL FCL contact points for a pair and compares",
       "fix": "",
       "promoted_to_rule": "not yet"
+    },
+    {
+      "id": "INC-2026-11-29-01",
+      "date": "2026-11-29",
+      "title": "P28 stop gate false alarm: signer check fired on every line that merely named receipt_sign / receipt.key",
+      "where": "scad-modeler/hooks/scad_stop_gate.py signer_touched (commit 16d0621, deployed)",
+      "symptom": "Right after deploy, the session that wrote the HMAC signer was blocked at stop with 30 'offending' segments: heredoc body lines, test ! -e, shasum, export SCAD_RECEIPT_KEY, comments; it also checked sessions that changed no SCAD project",
+      "root_cause": "Regex match on the raw command text (any segment containing the name, only grep/rg/git/ls/wc excused); fixture negatives covered only grep, never heredocs or other mentions, and the dev session itself was never run through the gate before deploy",
+      "fix": "signer_use(): strip heredoc bodies, shlex with comments; count only python* running receipt_sign or a reader (cat, head, xxd, cp...) of a *receipt.key path; skip the check when the session touched no SCAD project. Fixture stop_gate: 6 mention negatives from this session + non-SCAD session negative; positives (sign, cat key, import, Read key) still block",
+      "promoted_to_rule": "fixture stop_gate (P28 negatives); rule: before deploying a hook, run it on the current session transcript"
     }
   ]
 }

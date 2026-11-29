@@ -267,8 +267,30 @@ def unsigned_receipts(paths):
     return out
 
 
-SIGNER_RE = re.compile(r"receipt_sign|receipt\.key")
-SEARCH_PROGS = ("grep", "rg", "git", "ls", "wc")
+HEREDOC_RE = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1\s*(?:\n|$)", re.S)
+PY_PROGS = re.compile(r"^python[0-9.]*$")
+KEY_READERS = ("cat", "head", "tail", "less", "more", "xxd", "od", "base64", "strings", "cp", "open", "dd")
+
+
+def signer_use(cmd):
+    """Segments of a shell command that run the signer or read the key. A name that is only mentioned
+    (heredoc body, grep, shasum, test -e, a comment) does not count: 2026-11-29 the first version
+    blocked the session that wrote the signer, for every line that named it."""
+    out = []
+    cmd = HEREDOC_RE.sub("\n", cmd)
+    for seg in re.split(r"[;&|\n]+", cmd):
+        try:
+            words = shlex.split(seg, comments=True)
+        except ValueError:
+            words = seg.split()
+        if not words:
+            continue
+        prog = os.path.basename(words[0])
+        runs = (PY_PROGS.match(prog) and any("receipt_sign" in w for w in words[1:])) or prog == "receipt_sign.py"
+        reads = prog in KEY_READERS and any(w.endswith("receipt.key") for w in words[1:])
+        if runs or reads:
+            out.append(seg.strip()[:120])
+    return out
 
 
 def signer_touched(transcript):
@@ -288,10 +310,7 @@ def signer_touched(transcript):
                     if os.path.basename(str(inp.get("file_path", ""))) == "receipt.key":
                         out.append(f"{b['name']} {inp['file_path']}")
                 elif b.get("name") == "Bash":
-                    for seg in re.split(r"[;&|\n]+", inp.get("command") or ""):
-                        words = seg.split()
-                        if words and os.path.basename(words[0]) not in SEARCH_PROGS and SIGNER_RE.search(seg):
-                            out.append(seg.strip()[:120])
+                    out += signer_use(inp.get("command") or "")
     return out
 
 
@@ -320,7 +339,8 @@ def main():
             "SCAD stop gate: this session wrote a validation receipt itself:\n" + "\n".join(f"- {p}" for p in forged) +
             "\nOnly validate_scad.sh writes build/.validation_state.json. Delete it and run validate_scad.sh --all."}))
         return
-    touched = signer_touched(h["transcript_path"])
+    # only a session that changed a SCAD project has a receipt worth forging
+    touched = signer_touched(h["transcript_path"]) if any(map(project_root, edited)) else []
     if touched:
         print(json.dumps({"decision": "block", "reason":
             "SCAD stop gate: this session read the receipt key or ran the receipt signer by hand:\n" +
