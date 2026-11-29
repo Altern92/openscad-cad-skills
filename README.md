@@ -40,13 +40,13 @@ review and was still wrong; each such case is logged in [`INCIDENTS.json`](INCID
 
 | Measure | Value |
 |---|---|
-| Regression suite (`scad-modeler/tests/run_all.sh`) | 120 tests: 119 fixtures + GenKit suite (golden parts, 40 mutants), all green; CI on every push |
+| Regression suite (`scad-modeler/tests/run_all.sh`) | 168 tests (fixtures incl. 193 semantic mutants, plus the GenKit suite), all green; CI on every push |
 | Planted-defect benchmark ([`bench/PIPELINE_BENCH_2026-11-01.md`](bench/PIPELINE_BENCH_2026-11-01.md)) | 35/35 defects caught by the named check, 0/9 false alarms on clean controls |
 | Agent evaluation ([`bench/AGENT_EVAL_2026-11-01.md`](bench/AGENT_EVAL_2026-11-01.md)) | 15/15 tasks passed (n = 3 × 5) |
-| Checkers | 26 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
+| Checkers | 32 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
 
-Known gaps (see [Limits](#limits)): strength only for heat-set insert holes and simple beams, no slicer gates, no measured PETG
-tolerances yet, motion checking samples rather than proves. Planned work is tracked in
+Known gaps (see [Limits](#limits)): strength is analytic (closed-form textbook formulas, no FEA yet), the slicer is an
+optional second opinion rather than a gate, no measured PETG tolerances yet, motion checking samples rather than proves. Planned work is tracked in
 [`NEXT.md`](NEXT.md) (the maintainer's work queue and roadmap).
 
 ## Install
@@ -248,7 +248,7 @@ tree — which check applies to which situation):
 | `check_features.py` | a bore's actual flat-to-flat size — what a shaft binds on, which a bounding box can't see |
 | `check_bore_reachability.py` | a bore that measures correctly at its seat but is sealed behind unbored material somewhere between the seat and the outside |
 | `check_subfeature_overlap.py` | two sub-features overlapping inside one part's own `union()` — invisible to every other check |
-| `check_collisions.py` | unintended interference, insufficient clearance, and declared contacts checked against real penetration depth (not volume — see below) and against touching in more than one disjoint region |
+| `check_collisions.py` | unintended interference, insufficient clearance, and declared contacts checked against real penetration depth (not volume — see below) and against touching in more than one disjoint region; a bounding-box broad phase keeps a 200-part assembly at seconds (312 s → 7 s measured) |
 | `motion_sweep.py` | interference and clearance **through a full motion cycle**, not one static pose, with gear-tooth periodicity collapse and adaptive refinement near the tightest clearance |
 | `check_topology.py` | sealed or missing through-holes: the mesh genus must equal a declared `EXPECTED_THROUGH_HOLES` |
 | `check_fasteners.py` | every declared screw as a line through the positioned parts: head room under later panels, free shank, pilot, thread bite, crossing screws; `mounts` fails a part bolted to nothing |
@@ -259,6 +259,15 @@ tree — which check applies to which situation):
 | `check_proportions.py` / `check_silhouette.py` | `openscad-organic`: proportions against a source table, silhouette IoU against a reference image |
 | `check_intake.py` / `check_plan.py` / `check_assumptions.py` / `check_service_envelope.py` | the requirements spec, the architecture decision, unresolved critical assumptions, and service-envelope completeness — the failure categories that don't show up in geometry at all |
 | `check_dependencies.py` | which downstream parameters/parts a given edit actually affects, so a one-parameter change doesn't require blind faith in a full re-render |
+| `check_fits.py` | ISO 286 fits between mating features: clearance or interference out of the declared range |
+| `check_printability.py` | overhangs, thin walls, bridges, bed size, support volume; round horizontal holes get a teardrop hint |
+| `check_strength.py` | `loads.json`: heat-set inserts, beams, hollow shafts, springs, snap-fit cantilevers (Bayer), column buckling (Euler/Johnson on the real mesh section), temperature vs. the filament's HDT; layer direction lowers the allowed stress |
+| `check_stackup.py` | `stackup.json`: tolerance chains worst-case and RSS, ISO 286 links; a gap that can go negative fails |
+| `check_relations.py` | `relations.json`: declared design intent between parts (coaxial, coplanar, parallel, perpendicular, mirror-symmetric), measured on the positioned meshes: a lid 0.3 mm proud, a bracket 3° off |
+| `check_metal_strength.py` | `metal_loads.json`: steel/aluminium fatigue (Marin factors, Goodman/Gerber/ASME), bolted joints (stiffness, preload, separation, bolt fatigue), fillet/butt welds under combined load (Shigley ch. 6, 8, 9) |
+| `check_metal_dfm.py` | `dfm.json`: CNC inside corners narrower than the tool, holes deeper than 4×d, pockets beyond the tool reach (measured on the mesh); sheet metal bend radius, hole-to-bend distance, K-factor flat length and a DXF flat pattern for laser/waterjet |
+| `slicer_oracle.py` | optional: slices with Bambu Studio's CLI and reports where the slicer needs support that `check_printability.py` passed |
+| `references/metal_parts.scad` | ISO 4762/4032/7089 screws, nuts, washers, 60xx/62xx bearings, DIN 6885 keys, IPE beams, RHS tubes, dimensions from cited tables; an unknown size stops the render instead of guessing |
 | `check_rules.py` | runs the whole rules manifest and requires its output be cited before a final report — see `references/rules_enforcement.md` for why prompts alone don't hold up under context load |
 
 A declared contact (a press fit, a gear mesh) is checked by **penetration
@@ -328,17 +337,23 @@ sampled positions. Adaptive refinement catches narrow clashes near the
 tightest point, but a narrow clash far from that minimum can still slip
 through. State the tier you're relying on.
 
-Not implemented at all:
+Not implemented, or only partly:
 
-- **assembly-sequence verification** — a mechanism can pass every check here
-  and still be physically un-buildable (see `SKILL.md` §0.6's belt-drive
-  incident);
-- **general load/strength analysis** — `check_strength.py` covers heat-set
-  insert holes and simple beam bending from a declared `loads.json`; anything
-  beyond that (FEA, fatigue, layer adhesion) is not modelled, and printed parts
-  are anisotropic in a way generic values don't capture;
-- **slicer printability gates** — no mainstream slicer documents
-  thin-wall/non-manifold warnings as reachable through a CLI.
+- **full assembly-sequence planning** — `check_assembly_sequence.py` only tries
+  greedy straight-line disassembly; screwing, bending and multi-step paths are
+  not planned (see `SKILL.md` §0.6's belt-drive incident);
+- **FEA** — `check_strength.py` and `check_metal_strength.py` use closed-form
+  formulas only (each case type lists what it does not model in
+  `references/validation.md`); a shape those formulas don't describe is not
+  analysed, creep is not modelled, and printed parts are anisotropic in a way
+  generic values capture only roughly;
+- **only what is declared is checked** — loads, relations, tolerance chains and
+  materials come from the user; an undeclared load or intent is not checked;
+- **machine safety and certification** — no EN ISO 12100 risk assessment,
+  EN ISO 13849 safety functions or CE conformity; a load-bearing or
+  person-carrying machine still needs an engineer's review;
+- **slicer as a gate** — `slicer_oracle.py` (Bambu Studio CLI) is an optional
+  second opinion, not part of `validate_scad.sh`.
 
 Tier 3 and above need a calibration profile: your printer and material's
 actual measured deviation. Without one, geometry can be promised, but fit

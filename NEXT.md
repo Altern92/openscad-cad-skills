@@ -121,7 +121,7 @@ prepares and checks, it does not sign off.
   OpenSCAD, so parts leave as STEP for CNC shops and other CAD. First a spike: can the existing
   checkers run unchanged on the B-rep's tessellation, and how much of `patterns.scad` must be
   ported. Check both libraries' licences and maintenance in their registries before choosing.
-- [ ] **P51 Linear static FEA.** CalculiX (or another open solver) for parts the closed-form
+- [ ] **P51 Linear static FEA.** Spike 2026-11-29 (outside the repo, `spike-p51/REPORT.md`): gmsh 4.15 (GPL, run as a separate process only) + scikit-fem 12 (BSD) + pyamg in an optional venv (~270 MB); STL → tets via gmsh classifySurfaces + HXT worked on 3 OpenSCAD STLs; cantilever tip deflection +0.08 % vs PL³/3EI, plate with hole Kt +2.1 % (3D) / +0.6 % (2D) vs the finite-width formula; raw peak at a fixed edge diverges (a singularity: the convergence gate's negative case); 759k DOF used 8.6 GB, so a DOF cap is needed. CalculiX (not on PyPI) and tetgen (AGPL inside) rejected. **Awaits the maintainer's approval for the dependency.** Was: CalculiX (or another open solver) for parts the closed-form
   formulas cannot cover: peak stress, safety factor, deflection. Oracle: textbook cases where the
   closed form is known (cantilever, plate with a hole: Kt from Peterson), mesh-convergence check
   required before a result counts.
