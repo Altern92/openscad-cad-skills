@@ -69,7 +69,7 @@ Source: vault `Research/Runs/2026/2026-11-29-scad-modeler-tolimesnio-tobulinimo-
   and list which of its constraint types we cannot check yet. Related: Pointer-CAD v2 (arXiv
   2606.29301) on dimension-level accuracy.
 
-- [ ] **P49b Declared part relations.** `relations.json`: `coaxial`, `coplanar`, `parallel`, `perpendicular`, `symmetric` between parts, checked on positioned meshes (see the P49 research note). Catches a lid 0.3 mm proud, a bracket a few degrees off, an unmirrored left/right pair.
+- [x] **P49b Declared part relations.** ✅ 2026-11-29: `check_relations.py` (gate `relations`), fixture `relations_declared`, 8 semantic mutants. **Was:** `relations.json`: `coaxial`, `coplanar`, `parallel`, `perpendicular`, `symmetric` between parts, checked on positioned meshes (see the P49 research note). Catches a lid 0.3 mm proud, a bracket a few degrees off, an unmirrored left/right pair.
 
 Considered, not planned: a bed-adhesion peel / tipping model (no primary-source formula found,
 Gemini's model was ad hoc).

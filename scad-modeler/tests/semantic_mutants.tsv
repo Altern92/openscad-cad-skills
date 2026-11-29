@@ -166,3 +166,11 @@ metal_preload_factor_wrong	check_metal_strength	{"reusable": 0.75,	{"reusable": 
 metal_throat_0707_dropped	check_metal_strength	{"fillet": 0.707 * h, "butt": h}	{"fillet": h, "butt": h}	metal_fatigue_bolt_weld
 metal_secondary_shear_ignored	check_metal_strength	            vx, vy = fx / A - T * ry / J, fy / A + T * rx / J	            vx, vy = fx / A, fy / A	metal_fatigue_bolt_weld
 metal_weld_bending_ignored	check_metal_strength	            vz = fz / A + (	            vz = fz / A + 0 * (	metal_fatigue_bolt_weld
+relations_coplanar_offset_ignored	check_relations	            off = max(abs(float((cb - ca) @ na)), abs(float((ca - cb) @ nb)))	            off = 0.0	relations_declared
+relations_face_innermost	check_relations	        i = max(cand, key=lambda j: cen[j] @ n)	        i = min(cand, key=lambda j: cen[j] @ n)	relations_declared
+relations_largest_tie_unchecked	check_relations	    if any(angle(nrm[j], nrm[i]) > PAR_DEG for j in rivals):	    if False:	relations_declared
+relations_coaxial_angle_ignored	check_relations	        ang = angle(aa, ab)	        ang = 0.0	relations_declared
+relations_coaxial_offset_ignored	check_relations	        off = max(off_line(pb, pa, aa), off_line(pa, pb, ab))	        off = 0.0	relations_declared
+relations_axis_assumed_not_fitted	check_relations	        a = a if a @ d > 0 else -a	        a = d	relations_declared
+relations_perpendicular_as_parallel	check_relations	        dev = ang if typ == "parallel" else 90.0 - ang	        dev = ang	relations_declared
+relations_symmetric_not_mirrored	check_relations	        mir.vertices = mir.vertices - 2 * np.outer((mir.vertices - p) @ n, n)	        mir.vertices = mir.vertices	relations_declared

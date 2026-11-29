@@ -90,6 +90,7 @@ firing silently on every run.
 | load / strength | `check_strength.py` (`strength`, P24): declared heat-set insert holes, `loads.json` beam cases (bending + shear), `screw_pullout`, `press_fit`, `shaft` (hollow, torsion + bending), `spring` (compression), `snap` (cantilever strain + mating force), `column` (Euler/Johnson buckling), `thermal` (HDT); no FEA, fatigue |
 | tolerance stack-up | `check_stackup.py` (`stackup`, P45): `stackup.json` chains, worst case and RSS gap against `min_gap_mm` / `max_gap_mm`; sizes declared, not measured |
 | metal fatigue / bolts / welds | `check_metal_strength.py` (`metal`, P53-P55): `metal_loads.json` `fatigue`, `bolted_joint`, `weld` cases, analytic (Shigley ch. 6, 8, 9); no S-N for steel, Miner, embedment, weld fatigue or HAZ |
+| part relations | `check_relations.py` (`relations`, P49b): `relations.json` coaxial / coplanar / parallel / perpendicular / symmetric between positioned parts; ambiguous feature selection is a usage error |
 
 ---
 
@@ -710,6 +711,20 @@ E, Sf, bolt Se) comes from the case (the user's datasheet); a missing one is a u
 **Not modelled:** finite-life S-N for steel and Miner damage, notch-root yielding, multi-material or gasketed joints,
 embedment / preload loss and tightening scatter, thread stripping (that is `check_fasteners.py`), weld base metal and
 HAZ, weld fatigue, the AWS directional strength increase. No metal_loads.json = SKIP. Fixture `metal_fatigue_bolt_weld`.
+
+## Part relations (`check_relations.py`, gate `relations`, P49b, added 2026-11-29)
+
+`relations.json` `{"relations": [{"type", "parts": [A, B], ...}]}` on `build/positioned/<name>.stl` (CIT-CAD design-intent
+gap, `docs/research/2026-11-29-p49-cit-cad-gap.md`). `coplanar` needs `"normals": [nA, nB]` and FAILs when the faces are
+more than `angle_deg` (0.5) apart or one face's centroid is more than `tol_mm` (0.05) off the other's plane (a lid 0.3 mm
+proud). `parallel` / `perpendicular` compare face normals within `angle_deg`; without `normals` each part's largest flat
+face is used. `coaxial` needs the nominal `"axis"`; each part's cylindrical face is found around it and its real axis
+fitted from the face normals, so a tilted bore is measured; FAIL on `angle_deg` or `offset_mm` (0.05). `symmetric` needs
+`"plane": {"point", "normal"}`: B must match A mirrored, 1000 surface samples each way within `tol_mm` (a translated copy
+with the same bbox and volume FAILs). Selection: a face by normal = the flat face within 15° lying furthest along it; a
+cylinder = a ring of side faces whose >= 12 vertices lie on one circle; several cylinders need `"near": [x,y,z]`. A
+selection that is missing or ties (a cube's largest face, two bores) exits 4, never a guess. No relations.json = SKIP.
+Fixture `relations_declared` (incl. the `validate_scad.sh --all` wiring).
 
 ## Fits and untoleranced contacts (`check_fits.py`, gate `fits`, P32/P36, added 2026-11-27)
 
