@@ -143,8 +143,18 @@ prepares and checks, it does not sign off.
   (IPE, RHS), with dimensions from the standards; unknown values assert, never default.
 - [ ] **P57 Manufacturing drawings.** 2D views with dimensions and ISO 1101 GD&T (flatness,
   position, runout) generated from the model, plus a BOM; ties into the P45 tolerance stack-up.
-- [ ] **P58 Scale.** Assemblies with hundreds of parts: broad-phase collision culling, sub-assembly
-  caching, per-sub-assembly validation, so a full machine validates in minutes, not hours. Measure
-  today's time on a 50- and 200-part synthetic assembly first.
+- [ ] **P58 Scale.** Partial ✅ 2026-11-29: bounding-box broad phase in `check_collisions.py` (fixture `scale_broadphase`,
+  semantic mutants `collisions_no_broadphase` / `collisions_broadphase_no_margin`, generator `tests/tools/synth_assembly.py`;
+  table in `references/validation.md` → Scale). Measured (median of 3, ~4k-12k faces/part): 20 / 50 / 200 parts
+  2.87 / 14.1 / 312 s → 1.39 / 2.35 / 6.98 s; exact distance pairs 190 / 1225 / 19900 → 0 (95% of the old run was
+  rebuilding both BVHs per pair). After it: `check_fits.py` 2.96 s, `check_assembly_sequence.py` 13.5 s at 200 parts;
+  full `validate_scad.sh --all` is linear, ~1.7 s per one-cube part (30.8 / 48.0 / 98.8 s at 10 / 20 / 50), all
+  OpenSCAD renders. Not done, by measurement: sub-assembly caching / per-sub-assembly validation -- the pairwise
+  checks are no longer the bottleneck; the next step for a real machine is caching per-part renders and checks by
+  the part file's sha256 (plus its `use`/`include` closure), so re-validation re-renders only changed parts.
+  Also open: a dense assembly (many parts within 0.2 mm of each other's boxes) still builds one BVH per near pair;
+  reuse one FCL object per mesh if that ever measures slow. **Was:** Assemblies with hundreds of parts: broad-phase
+  collision culling, sub-assembly caching, per-sub-assembly validation, so a full machine validates in minutes, not
+  hours. Measure today's time on a 50- and 200-part synthetic assembly first.
 - [ ] **P59 Dynamics (later).** Inertia, motor/actuator sizing (torque, acceleration), first
   natural frequency of frames; only after P51.

@@ -552,6 +552,35 @@ re-running `validate_scad.sh --all`, which would have caught the new
 disconnection immediately. Stopping at the first green result for the thing
 you were looking at is not the same as the part being right.
 
+## Scale: large assemblies (P58, added 2026-11-29)
+
+`check_collisions.py` used to measure the exact distance of every undeclared, non-overlapping pair,
+rebuilding both meshes' BVHs each time: O(N^2) BVH builds, 95% of the run at 50 parts (cProfile).
+It now skips a pair whose bounding boxes are farther apart than the widest band any verdict looks at,
+max(`--touch-tolerance`, `--near-miss-tolerance`, `--min-clearance`): the mesh distance is never smaller
+than the box distance, so the skipped pair could not have printed a line. The output gains one line,
+`pairs: K of M clear pairs distance-tested exactly`. Same verdict lines and exit code as before on
+the planted and clean synthetic assemblies (fixture `scale_broadphase`).
+
+Synthetic assembly (`tests/tools/synth_assembly.py`, boxes and cylinders on a 30 mm grid), median of
+3 runs on a shared machine:
+
+| parts | faces/part | before | after | exact distance pairs before → after |
+|---|---|---|---|---|
+| 20 | ~1k-3k | 0.80 s | 0.38 s | 190 → 0 |
+| 50 | ~1k-3k | 3.46 s | 0.50 s | 1225 → 0 |
+| 200 | ~1k-3k | 45.5 s | 1.30 s | 19900 → 0 |
+| 20 | ~4k-12k | 2.87 s | 1.39 s | 190 → 0 |
+| 50 | ~4k-12k | 14.1 s | 2.35 s | 1225 → 0 |
+| 200 | ~4k-12k | 312 s | 6.98 s | 19900 → 0 |
+
+After the change the run is linear (STL load and one BVH per part). `check_fits.py` already had a
+bounding-box cull (2.96 s at 200 detailed parts) and `check_assembly_sequence.py` takes 13.5 s at 200
+parts. The full `validate_scad.sh --all` is linear in OpenSCAD renders: 30.8 / 48.0 / 98.8 s at
+10 / 20 / 50 one-cube parts, about 1.7 s per part, so a 200-part machine of real parts is dominated by
+rendering each part, not by the pairwise checks. A dense assembly (every part within 0.2 mm of many
+others' boxes) culls less; the counter shows how much.
+
 ## Exit codes are NOT uniform across checkers — read this before writing a fixture
 
 A trap worth stating plainly: **half the checkers use exit 1 for a failure, half

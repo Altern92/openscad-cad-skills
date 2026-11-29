@@ -101,6 +101,7 @@ check always fails."
 | `printability_support_volume` | P38 (AC-I3): `INFO: SUPPORT VOLUME` matches hand-computed mushroom columns (6283 mm³ to the plate, 5027 mm³ down to a pad below); a cube prints none |
 | `collisions_candidate_touch` | `check_collisions.py` classifies an undeclared, exactly-touching pair as CANDIDATE INTENTIONAL TOUCH (Phase-2 Pattern 2), with a stub printed |
 | `collisions_near_miss` | `check_collisions.py` surfaces a 0.15mm gap as a non-fatal NEAR MISS note, not a failure |
+| `scale_broadphase` | P58: `check_collisions.py`'s bounding-box broad phase changes no verdict. A 40-part synthetic assembly (`tools/synth_assembly.py`) with 2 overlapping, 2 touching (0.03 mm), 2 near-miss (0.15 mm) and 2 just-clear (0.25 mm) planted pairs must print exactly the verdict lines of the exhaustive pre-P58 run, and `pairs: K of 1126` with K <= 20 (a removed broad phase tests all 1126). Mutants `collisions_no_broadphase` (counter) and `collisions_broadphase_no_margin` (missed touch / near miss) are KILLED. < 2 s |
 | `motion_sign_fail` | `motion_sweep.py` refuses to sweep a `gear_mesh` pair whose drivers share the same sign |
 | `motion_sign_pass` | a correctly opposite-signed `gear_mesh` pair is not false-flagged |
 | `motion_sign_internal_optout` | `"internal_gear_mesh"` opts a genuinely same-direction pair out of the sign check |

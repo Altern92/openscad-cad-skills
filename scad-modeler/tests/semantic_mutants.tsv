@@ -174,3 +174,5 @@ relations_coaxial_offset_ignored	check_relations	        off = max(off_line(pb, 
 relations_axis_assumed_not_fitted	check_relations	        a = a if a @ d > 0 else -a	        a = d	relations_declared
 relations_perpendicular_as_parallel	check_relations	        dev = ang if typ == "parallel" else 90.0 - ang	        dev = ang	relations_declared
 relations_symmetric_not_mirrored	check_relations	        mir.vertices = mir.vertices - 2 * np.outer((mir.vertices - p) @ n, n)	        mir.vertices = mir.vertices	relations_declared
+collisions_no_broadphase	check_collisions	np.maximum(b0 - a1, a0 - b1))) > reach:	np.maximum(b0 - a1, a0 - b1))) > float("inf"):	scale_broadphase
+collisions_broadphase_no_margin	check_collisions	np.maximum(b0 - a1, a0 - b1))) > reach:	np.maximum(b0 - a1, a0 - b1))) > 0.0:	scale_broadphase
