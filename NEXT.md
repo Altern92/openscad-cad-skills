@@ -84,10 +84,12 @@ Gemini's model was ad hoc).
   **Open, needs a decision:** (1) the agent run on c1–c4 and (2) the public MUSE (arXiv 2605.28579) or
   Parametric CAD Bench v3 (arXiv 2611.02659) run. Both can run on the maintainer's Claude subscription
   with `claude -p` (`bench/run_bench.sh`), no paid API.
-- [ ] **P32 rest: bevel pitch-cone apex.** Tried 2026-11-28, not shipped (teeth not phase-aligned;
-  tip-envelope fit biased 13.9 mm). Needs a BOSL2 reference render with every declared gear
-  parameter. Formula for when it is retried: tanγ₁ = sinΣ/(cosΣ + z₂/z₁); undercut when
-  z/cosγ < 2/sin²α (17.1 at 20°).
+- [x] **P32 rest: bevel pitch-cone apex** ✅ 2026-11-30 (branch `audit-a6-a8-p32`): `gear_mesh` `"kind":"bevel"`
+  with `"bevel_ref"` (each part's `bevel_gear(...)` call) renders the call at `anchor="apex"`, registers the
+  part's tooth-tip hull line against it (matched by length, so the BOSL2 tip cone's ~0.1 mm miss of the pitch
+  apex cancels) and FAILs when the apexes are > 0.1 mm apart. Fixture `p32_bevel_apex_fail` (0.000 mm on the
+  correct pair, ±1 / 0.2 mm slides FAIL), mutant `p32_apex_unchecked`. Not done: undercut warning
+  (z/cosγ < 2/sin²α, 17.1 at 20°; tanγ₁ = sinΣ/(cosΣ + z₂/z₁)); non-BOSL2 bevel gears stay NOT CHECKED.
 - [ ] **P38 rest.** Thick sections, trapped volumes, clearances between parts printed together
   (in-place print). Horizontal round holes moved to P47.
 - [ ] **P41 rest.** Bolt protrusion ≥ 2P past its nut; `fasteners.json` has no nut position yet.
@@ -97,9 +99,13 @@ Gemini's model was ad hoc).
   `docs/superpowers/specs/2026-11-18-p24-kinematics-strength-ac.md`. Needs the maintainer's RC data.
 - [ ] **P25 rest (protected laws).** `limits.lock` for the RC projects (needs the maintainer's quote);
   property-based tests, TLA+, Sigstore receipts, mutmut: only if a real false PASS shows the need.
-- [ ] **Audit limits.** A6 bore reachability without `diameter` is centreline only (NOTE printed);
-  A8 a part with a feature elsewhere but not at the attachment point still passes. Hints are checked
-  for presence, not wording (P39).
+- [x] **Audit limits A6, A8** ✅ 2026-11-30 (branch `audit-a6-a8-p32`): A6 a bore without `diameter` is
+  checked at the width inferred from the hole wall at the seat; no closed wall there = `UNDECLARED` FAIL
+  (`bore_reachability_wall_fail`). A8 the feature must be within `tol_mm` of the attachment point, not
+  elsewhere on the part (`attachment_elsewhere_fail`). Mutants `bore_seat_not_inferred`,
+  `bore_undeclared_passes`, `attachment_feature_elsewhere_ok` KILLED. Still open: hints are checked for
+  presence, not wording (P39); an obstruction AT the seat shrinks the inferred width; a rotated plain slab
+  reads as a feature.
 - [ ] **OpenSCAD startup crash upstream report.** File one crash report with OpenSCAD / Qt
   (`localization_init` → `setlocale` racing Qt 6.8 `SandboxChecker` → `localeconv_l`). The shim
   stays until a fixed release.
