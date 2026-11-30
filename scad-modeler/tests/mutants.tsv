@@ -53,3 +53,4 @@ check_metal_strength	metal_fatigue_bolt_weld
 check_relations	relations_declared
 check_metal_dfm	metal_dfm
 check_fea	fea_gates
+check_drawing	drawing_bom

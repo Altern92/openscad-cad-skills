@@ -57,6 +57,7 @@ parts — sub-features live in their part's local coordinates, so comparing two
 different parts' sub-features reports meaningless overlap (measured: 196779 mm³
 between `base.stl` and `frame_module.stl` that way).
 | `check_dependencies.py` | **no** — on-demand analysis (`--change`), not a gate |
+| `check_drawing.py` (P57) | **no** — on demand: writes the manufacturing drawing / BOM and gates it against the mesh (see § Manufacturing drawings) |
 
 **Every `--all` run writes `build/.validation_state.json`** — when it ran, the verdict, the five
 coverage counts, and a SHA-256 per source file. Two things depend on it: a validated
@@ -94,6 +95,7 @@ firing silently on every run.
 | part relations | `check_relations.py` (`relations`, P49b): `relations.json` coaxial / coplanar / parallel / perpendicular / symmetric between positioned parts; ambiguous feature selection is a usage error |
 | linear static FEA | `check_fea.py` (`fea`, P51): `fea.json` cases on `build/<part>.stl`, gmsh + scikit-fem P2 in the optional FEA venv, >= 3 mesh levels must agree within 5 %; linear elastic only, no contact or buckling |
 | metal DFM | `check_metal_dfm.py` (`dfm`, P52): `dfm.json` per part `cnc` (inside corner radius vs tool radius, pocket depth vs tool reach, hole depth / d, on the part mesh) or `sheet` (min bend radius, hole-to-bend 4t, hole d >= t, min flange 4t, hole-to-edge, bend relief, K-factor flat length, DXF flat pattern), CNC undercut vs declared `setups`, `weld` torch access; no weld joint types |
+| manufacturing drawing / BOM | `check_drawing.py` (on demand, P57): 3 orthographic views (ISO first angle, `--third-angle`), overall size + declared holes dimensioned, title block, declared ISO 1101 frames only, DXF + SVG; every stated dimension re-measured on the STL; `--bom` qty / mass / fasteners; no hidden lines, sections or ASME |
 
 ---
 
@@ -820,6 +822,39 @@ lollipop cutters, tool holder collision, the 1/3-depth corner and 4 x width cavi
 corner relief where two flanges meet, holes that cross a bend, a hole-to-bend check against the 3D mesh (sheet parts
 are declared). More than 200 distinct heights are sampled at 200 even levels. No dfm.json = SKIP. Fixture `metal_dfm`
 (incl. the `validate_scad.sh --all` wiring).
+
+## Manufacturing drawings and BOM (`check_drawing.py`, P57, added 2026-11-30)
+
+On demand, not a `validate_scad.sh` gate. `python3 scripts/check_drawing.py --part <name>` reads `build/<name>.stl`
+and `parts/<name>.scad`, writes `build/drawings/<name>.dxf` (ezdxf R2000, `$INSUNITS` mm) and `.svg` (sized in mm):
+
+- Three views from the mesh silhouette (projected triangles unioned with shapely): front X-Z, top X-Y, side Y-Z.
+  ISO first angle by default (top view below the front, the view from the left to its right); `--third-angle` or
+  drawing.json `"projection": "third"` puts the top view above and the view from the right to its right (ISO 5456-2).
+- Dimensions: the measured bounding box, and every `// EXPECTED_HOLE` (check_features.py) as Ø d plus the centre's
+  distance from the datum corner (bounding-box minimum), in the view along the hole axis. DXF layer `DIM_<key>`, SVG
+  `data-dim="<key>"`; keys `X Y Z`, `H<i>_D`, `H<i>_X|Y|Z`.
+- Title block: part, material (drawing.json, else "not declared"), scale 1:1, units mm, projection label and symbol,
+  general tolerance (`"general_tolerance"`, default ISO 2768-m).
+- GD&T only as declared in drawing.json `parts.<name>.datums` / `gdt` (example in the script docstring), drawn as text
+  frames that name their feature. ISO 1101 rules enforced (exit 4): form tolerances take no datum, orientation and
+  runout need one, flatness on a face, circularity / cylindricity on a hole, tol > 0, datums declared.
+
+**The gate.** After writing (or with `--check-only` on the files on disk), every dimension text is read back from the
+DXF and the SVG and compared with a fresh measurement: bounding box, hole across-flats (`measure_hole`) and the hole
+contour's centroid. A stated value off by more than `--tol` (0.05 mm), a missing or an unknown dimension = FAIL (exit
+3) with a Hint. So a drawing edited by hand, a drawing made before the part changed, and a hole cut away from its
+declaration (the drawing states the declared position, the mesh disagrees) all fail.
+
+**BOM.** `--bom` writes `build/drawings/bom.csv` (item, qty, material, volume_mm3, mass_g_each, notes): qty per part file
+= LAYOUT entries in layout.scad using it (a name without its own `parts/<name>.scad` needs drawing.json
+`"instances": {"peg_l": "peg"}`, else exit 4); mass = STL volume x `density_g_cm3` (else the density of the part's
+`EXPECTED_MASS`, else empty -- never guessed); fasteners.json screws grouped by `spec` / d / length.
+
+**Not done:** hidden lines, section and detail views, visible inner edges (steps and blind holes not on the axis view are
+not drawn), dimensions beyond the bounding box and declared holes, leaders from frames to features, per-dimension
+tolerances, ASME Y14.5 symbols / third-angle-only conventions, purchased parts in the BOM, multi-sheet layout (many holes
+in one view overlap their dimension rows). Fixture `drawing_bom`.
 
 ## Linear static FEA (`check_fea.py`, gate `fea`, P51, added 2026-11-30)
 

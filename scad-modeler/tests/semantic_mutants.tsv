@@ -216,3 +216,10 @@ dfm_weld_length_ignored	check_metal_dfm	hit = dist <= L	hit = dist >= 0	metal_df
 cache_key_ignores_includes	render_key	            todo.append(p)	            pass	render_cache
 cache_key_ignores_args	render_key	"\0".join(args).encode()	b""	render_cache
 cache_unresolved_include_cached	render_key	return None  # an include we cannot see could change the output: render, never reuse	continue	render_cache
+drawing_no_compare	check_drawing	            if abs(stated_v - got) > tol:	            if False:	drawing_bom
+drawing_svg_unread	check_drawing	    out[os.path.basename(svg_path)] = dict(	    _unused = dict(	drawing_bom
+drawing_missing_ok	check_drawing	        for key in sorted(set(meas) - set(dims)):	        for key in []:	drawing_bom
+drawing_hole_pos_declared	check_drawing	                m[f"H{i}_{AX[k]}"] = float(c[k] - lo[k])	                m[f"H{i}_{AX[k]}"] = holes[i - 1]["point"][k] - lo[k]	drawing_bom
+bom_qty_one	check_drawing	        qty[part] = qty.get(part, 0) + 1	        qty[part] = 1	drawing_bom
+bom_mass_units	check_drawing	        mass = f"{vol * dens / 1000.0:.2f}"	        mass = f"{vol * dens:.2f}"	drawing_bom
+gdt_form_datum_ok	check_drawing	        if cls == "form" and ds:	        if False:	drawing_bom
