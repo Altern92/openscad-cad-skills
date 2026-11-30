@@ -93,7 +93,7 @@ firing silently on every run.
 | metal fatigue / bolts / welds | `check_metal_strength.py` (`metal`, P53-P55): `metal_loads.json` `fatigue`, `bolted_joint`, `weld` cases, analytic (Shigley ch. 6, 8, 9); no S-N for steel, Miner, embedment, weld fatigue or HAZ |
 | part relations | `check_relations.py` (`relations`, P49b): `relations.json` coaxial / coplanar / parallel / perpendicular / symmetric between positioned parts; ambiguous feature selection is a usage error |
 | linear static FEA | `check_fea.py` (`fea`, P51): `fea.json` cases on `build/<part>.stl`, gmsh + scikit-fem P2 in the optional FEA venv, >= 3 mesh levels must agree within 5 %; linear elastic only, no contact or buckling |
-| metal DFM | `check_metal_dfm.py` (`dfm`, P52): `dfm.json` per part `cnc` (inside corner radius vs tool radius, pocket depth vs tool reach, hole depth / d, on the part mesh) or `sheet` (min bend radius, hole-to-bend 4t, hole d >= t, K-factor flat length, DXF flat pattern); no welding |
+| metal DFM | `check_metal_dfm.py` (`dfm`, P52): `dfm.json` per part `cnc` (inside corner radius vs tool radius, pocket depth vs tool reach, hole depth / d, on the part mesh) or `sheet` (min bend radius, hole-to-bend 4t, hole d >= t, min flange 4t, hole-to-edge, bend relief, K-factor flat length, DXF flat pattern), CNC undercut vs declared `setups`, `weld` torch access; no weld joint types |
 
 ---
 
@@ -746,7 +746,7 @@ HAZ, weld fatigue, the AWS directional strength increase. No metal_loads.json = 
 
 ## Metal DFM (`check_metal_dfm.py`, gate `dfm`, P52, added 2026-11-29)
 
-`dfm.json` `{"parts": {"<name>": {"process": "cnc" | "sheet", ...}}}`.
+`dfm.json` `{"parts": {"<name>": {"process": "cnc" | "sheet" | "weld", ...}}}`.
 
 **CNC** (mesh `build/<name>.stl`, cut from +Z or `"tool_axis"`): `tool_radius_mm` and `tool_length_mm` are required
 (your tool). The part is sliced at the middle of every gap between distinct vertex heights (exact for 2.5D parts); the
@@ -755,7 +755,11 @@ of the radius) are holes, depth = entry height minus the deepest level; other en
 minus the deepest level. Rules: (1) inside vertical corners: the reachable void minus holes is opened by a disc of the
 tool radius; material deeper than 0.02 mm (tessellation noise) the disc cannot sweep = FAIL (a sharp 90° corner leaves
 R(√2 - 1), a corner of radius r < R leaves (R - r)(√2 - 1); a slot narrower than 2R fails the same way); (2) pocket depth
-> tool reach = FAIL; (3) hole depth > `max_hole_depth_ratio` x d = FAIL, default 4.
+> tool reach = FAIL; (3) hole depth > `max_hole_depth_ratio` x d = FAIL, default 4; (4) undercut (P52b, only when
+`"setups": [[x, y, z], ...]` is declared, the directions the tool comes from): a face is seen from d when normal · d >= 0
+and a ray from its centre along d leaves the part; faces seen from no setup = FAIL; faces on the stock bounding box are
+stock and not checked. Prints `setups needed k of n`, the smallest subset of the declared setups that sees every seen
+face. One ray per face centre: no tool diameter, no holder, a large face half in shadow can pass.
 
 **Sheet** (declared, no mesh): `thickness_mm`, `material`, `min_bend_radius_mm` (required), `k_factor` (required,
 0 < K <= 0.5), `width_mm`, `flats_mm` (straight lengths between bend tangent lines), `bends` [`radius_mm` inside,
@@ -763,6 +767,16 @@ R(√2 - 1), a corner of radius r < R leaves (R - r)(√2 - 1); a slot narrower 
 L = Σ flats + Σ (π·A/180)(r + K·t), printed. FAIL: a bend radius below the minimum; a hole edge closer than 4t to a bend
 zone edge (tangent line) in the flat; a hole diameter below t. Writes `build/dfm/<name>_flat.dxf` (DXF R12, mm: layer
 OUTLINE = blank rectangle and hole circles, layer BEND = bend centre lines) for laser / waterjet.
+P52b: FAIL also for a flat shorter than 4t (minimum flange); a hole edge closer to the blank edge than 1.574 mm
+(t <= 0.914 mm) or 3.175 mm (thicker); a bend with `length_mm` < `width_mm` (it ends inside the blank) without a
+`relief` `{width_mm, depth_mm}`, or with a relief narrower than t/2 or shallower than t + r + 0.5 mm from the bend
+line. Holes need `y_mm`. The DXF stays the blank rectangle (no relief slots or partial-flange notches drawn).
+
+**Weld** (P52b, meshes `build/<part>.stl`): `parts` (every part that can be in the way), `point` (weld root),
+`torch_dir` (from the weld towards the torch), `torch_diameter_mm`, `torch_length_mm`, `standoff_mm` (nozzle tip to the
+weld), all required (your torch; no public standard number). 33 rays parallel to the torch axis start at the nozzle tip
+(axis, 16 at D/2, 16 at D/4); material within `torch_length_mm` = FAIL `torch blocked` with the nearest hit. An
+obstacle thinner than the ray spacing can slip between rays.
 
 **Sources (read 2026-11-29):** hole depth 4 x d: Protolabs Network (Hubs), *How to design parts for CNC machining*
 (hubs.com/knowledge-base/how-design-parts-cnc-machining) -- "Recommended: 4 times nominal diameter", typical 10, feasible
@@ -773,11 +787,18 @@ thickness of the bend" deform; holes "a minimum of material thickness in diamete
 Bend Radii in Sheet Metal* -- air bend 0.33, bottom bend 0.42, never above 0.5. Minimum bend radius and K per material
 and thickness: no single readable primary table (they vary with temper, tooling and shop; search 2026-11-29 found
 conflicting rules of thumb), so both are required values from your fabricator's bend chart.
+P52b (read 2026-11-30): minimum flange and hole-to-edge, the same Protolabs guide
+(protolabs.com/services/sheet-metal-fabrication/design-guidelines) -- "Minimum flange length on sheet metal parts must
+be at least 4 times the material thickness"; holes 0.062 in (1.574 mm) from the material edge for material 0.036 in
+(0.914 mm) or thinner, at least 0.125 in (3.175 mm) for thicker. Neither states the reference: the checker uses the flat
+between tangent lines and hole edge to blank edge (the shortest readings, so it errs strict). Bend relief: SendCutSend,
+*Guide to Designing Bend Reliefs* (sendcutsend.com/blog/guide-to-designing-bend-reliefs) -- width at least material
+thickness / 2; depth at least thickness + bend radius + 0.02 in (0.5 mm) measured from the bend line.
 
-**Not modelled:** welding (access, joint types), undercuts and side features, multiple setups, tool holder collision,
-the 1/3-depth corner and 4 x width cavity recommendations, threads, bend relief, springback, minimum flange length (4t,
-Protolabs), hole-to-edge distance, holes that cross a bend, a hole-to-bend check against the 3D mesh (sheet parts are
-declared). More than 200 distinct heights are sampled at 200 even levels. No dfm.json = SKIP. Fixture `metal_dfm`
+**Not modelled:** weld joint types (fillet size, groove preparation) and distortion, side features cut with T-slot or
+lollipop cutters, tool holder collision, the 1/3-depth corner and 4 x width cavity recommendations, threads, springback,
+corner relief where two flanges meet, holes that cross a bend, a hole-to-bend check against the 3D mesh (sheet parts
+are declared). More than 200 distinct heights are sampled at 200 even levels. No dfm.json = SKIP. Fixture `metal_dfm`
 (incl. the `validate_scad.sh --all` wiring).
 
 ## Linear static FEA (`check_fea.py`, gate `fea`, P51, added 2026-11-30)

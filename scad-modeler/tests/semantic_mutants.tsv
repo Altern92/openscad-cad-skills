@@ -200,3 +200,16 @@ fea_safety_vs_1	check_fea	    if n < sf:	    if n < 1:	fea_gates
 fea_coarse_level	check_fea	    n = ys / fin["vm"]	    n = ys / res[0]["vm"]	fea_gates
 fea_traction_pa	fea_solve	np.array(s["force_N"], dtype=float) / area	np.array(s["force_N"], dtype=float) / area * 1e-6	fea_accuracy
 fea_singular_zone_ignored	fea_solve	distance_upper_bound=sing)[0] >= sing	distance_upper_bound=sing)[0] >= 0	fea_accuracy
+dfm_flange_ignored	check_metal_dfm	        if f < FLANGE_T * t - 1e-9:	        if f < 0:	metal_dfm
+dfm_flange_2t	check_metal_dfm	FLANGE_T, EDGE_THIN_T, EDGE_THIN_MM, EDGE_MM = 4.0, 0.914, 1.574, 3.175	FLANGE_T, EDGE_THIN_T, EDGE_THIN_MM, EDGE_MM = 2.0, 0.914, 1.574, 3.175	metal_dfm
+dfm_edge_thin_ignored	check_metal_dfm	e = EDGE_THIN_MM if t <= EDGE_THIN_T else EDGE_MM	e = EDGE_MM	metal_dfm
+dfm_edge_from_centre	check_metal_dfm	ge = min(hx, x - hx, hy, w - hy) - d / 2	ge = min(hx, x - hx, hy, w - hy)	metal_dfm
+dfm_edge_y_ignored	check_metal_dfm	ge = min(hx, x - hx, hy, w - hy) - d / 2	ge = min(hx, x - hx) - d / 2	metal_dfm
+dfm_relief_ignored	check_metal_dfm	        if bl < w - 1e-9:	        if False:	metal_dfm
+dfm_relief_width_ignored	check_metal_dfm	if rw < RELIEF_W_T * t - 1e-9:	if rw < 0:	metal_dfm
+dfm_relief_depth_no_r	check_metal_dfm	if rd < t + r + RELIEF_CLEAR_MM - 1e-9:	if rd < t + RELIEF_CLEAR_MM - 1e-9:	metal_dfm
+dfm_undercut_no_ray	check_metal_dfm	seen[j, k] = ~ri.intersects_any(org[k], np.tile(d, (len(k), 1)))	seen[j, k] = True	metal_dfm
+dfm_setups_count_all	check_metal_dfm	for n in range(1, len(dirs) + 1)	for n in [len(dirs)]	metal_dfm
+dfm_weld_no_standoff	check_metal_dfm	org = pt + s * d + ring	org = pt + ring	metal_dfm
+dfm_weld_axis_only	check_metal_dfm	for r in (D / 2, D / 4)	for r in ()	metal_dfm
+dfm_weld_length_ignored	check_metal_dfm	hit = dist <= L	hit = dist >= 0	metal_dfm
