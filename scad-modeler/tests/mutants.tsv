@@ -55,3 +55,4 @@ check_metal_dfm	metal_dfm
 check_fea	fea_gates
 check_step	step_gates
 check_drawing	drawing_bom
+check_dynamics	dynamics_gates

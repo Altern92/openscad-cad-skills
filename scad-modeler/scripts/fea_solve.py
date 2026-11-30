@@ -5,6 +5,8 @@ Runs only in the optional FEA venv. Units mm, N, MPa. Prints one JSON line:
   {"dofs", "capped": true} when the level has more DOFs than job["max_dofs"] (nothing assembled), else
   {"dofs", "capped": false, "vm", "at", "umax", "u_at", "tets"}: peak von Mises outside the singular zone
   (job["singular_mm"] from any fixed DOF or loaded face) and max |u| at the nodes.
+  job["modal"] (P59, check_dynamics.py): no loads; {"dofs", "capped": false, "f_hz", "tets"}: the lowest job["modes"]
+  natural frequencies of K phi = w^2 M phi (density job["rho_kg_m3"]) with the fixed DOFs removed.
 Usage: fea_solve.py <job.json> (written by check_fea.py)
 """
 import json
@@ -65,8 +67,27 @@ def main(path):
         comp[basis.nodal_dofs[i]] = i
         comp[basis.edge_dofs[i]] = i
     X = basis.doflocs
-    f = np.zeros(basis.N)
     near = []                                          # points the singular zone is measured from
+    D = []
+    for s in job["fixed"]:
+        sel = inside(s, X) & np.isin(comp, [AX[a] for a in s.get("dof", "xyz")])
+        if not sel.any():
+            sys.exit(f"fixed selector {s} selects no node")
+        D.append(np.nonzero(sel)[0])
+        near.append(X[:, sel])
+    D = np.unique(np.concatenate(D))
+    if job.get("modal"):                               # P59: K phi = w^2 M phi, lowest modes by shift-invert at 0
+        from scipy.sparse.linalg import eigsh
+        from skfem import BilinearForm
+        from skfem.helpers import dot
+        rho = job["rho_kg_m3"] * 1e-12                 # kg/m3 -> t/mm3: with N, mm, MPa gives w in rad/s
+        M = asm(BilinearForm(lambda u, v, w: rho * dot(u, v)), basis)
+        Kc, Mc = condense(K, M, D=D, expand=False)
+        w2 = eigsh(Kc.tocsc(), k=job["modes"], M=Mc.tocsc(), sigma=0, which="LM", return_eigenvectors=False)
+        f_hz = np.sqrt(np.clip(np.sort(w2), 0, None)) / (2 * np.pi)
+        print(json.dumps({"dofs": int(basis.N), "capped": False, "f_hz": f_hz.round(4).tolist(), "tets": int(m.t.shape[1])}))
+        return
+    f = np.zeros(basis.N)
     for s in job["loads"]:
         fac = m.facets_satisfying(lambda x: inside(s, x), boundaries_only=True)
         P = m.p[:, m.facets[:, fac]]                   # (3, 3 vertices, nfac)
@@ -80,14 +101,6 @@ def main(path):
             return tr[0] * v[0] + tr[1] * v[1] + tr[2] * v[2]
         f += asm(load, FacetBasis(m, basis.elem, facets=fac, intorder=2))
         near.append(P.reshape(3, -1))
-    D = []
-    for s in job["fixed"]:
-        sel = inside(s, X) & np.isin(comp, [AX[a] for a in s.get("dof", "xyz")])
-        if not sel.any():
-            sys.exit(f"fixed selector {s} selects no node")
-        D.append(np.nonzero(sel)[0])
-        near.append(X[:, sel])
-    D = np.unique(np.concatenate(D))
     Kc, fc, _, I = condense(K, f, D=D)
     xi, ci = X[:, I], comp[I]
     B = np.zeros((len(I), 6))                          # rigid-body modes: AMG is ~3x slower without them

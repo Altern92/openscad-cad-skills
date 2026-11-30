@@ -230,3 +230,16 @@ bom_mass_units	check_drawing	        mass = f"{vol * dens / 1000.0:.2f}"	       
 gdt_form_datum_ok	check_drawing	        if cls == "form" and ds:	        if False:	drawing_bom
 mass_tol_ignored	volume_formula	            tol = grams * mass_tol_pct / 100	            tol = tol	dimensions_volume
 mass_tol_unlocked	check_limits	EXPECTED_(VOLUME|MASS)_TOL\s*:	EXPECTED_(VOLUME)_TOL\s*:	limits_lock
+dyn_parallel_axis_dropped	check_dynamics	    return float(d @ I @ d + mass * (rp @ rp))	    return float(d @ I @ d)	dynamics_gates
+dyn_half_centroid_inertia	check_dynamics	    return float(d @ I @ d + mass * (rp @ rp))	    return float(0.5 * d @ I @ d + mass * (rp @ rp))	dynamics_gates
+dyn_alpha_ignored	check_dynamics	    req = (jm + j_ref) * alpha * i + (tl + tf) / (i * eta)	    req = (tl + tf) / (i * eta)	dynamics_gates
+dyn_rotor_inertia_ignored	check_dynamics	    req = (jm + j_ref) * alpha * i + (tl + tf) / (i * eta)	    req = j_ref * alpha * i + (tl + tf) / (i * eta)	dynamics_gates
+dyn_gear_ratio_not_squared	check_dynamics	    j_ref = J / (i ** 2 * eta)	    j_ref = J / (i * eta)	dynamics_gates
+dyn_density_units	check_dynamics	    m.density = rho * 1e-9	    m.density = rho * 1e-6	dynamics_gates
+dyn_safety_vs_1	check_dynamics	            if n < sf:	            if n < 1:	dynamics_gates
+dyn_linear_inertia_ignored	check_dynamics	    req = m * acc + fl + ff	    req = fl + ff	dynamics_gates
+dyn_modal_one_pair	check_dynamics	    if max(cs[-2:]) >= CONV:	    if max(cs[-1:]) >= CONV:	dynamics_gates
+dyn_modal_no_convergence	check_dynamics	    if max(cs[-2:]) >= CONV:	    if False:	dynamics_gates
+dyn_modal_default_cap_10x	check_dynamics	DEFAULT_MODAL_DOFS = 150000	DEFAULT_MODAL_DOFS = 1500000	dynamics_gates
+dyn_modal_skip_is_pass	check_dynamics	                warns += len(modals)	                pass	dynamics_gates
+dyn_modal_mass_units	fea_solve	rho = job["rho_kg_m3"] * 1e-12	rho = job["rho_kg_m3"] * 1e-9	dynamics_modal_accuracy

@@ -186,5 +186,17 @@ prepares and checks, it does not sign off.
   reuse one FCL object per mesh if that ever measures slow. **Was:** Assemblies with hundreds of parts: broad-phase
   collision culling, sub-assembly caching, per-sub-assembly validation, so a full machine validates in minutes, not
   hours. Measure today's time on a 50- and 200-part synthetic assembly first.
-- [ ] **P59 Dynamics (later).** Inertia, motor/actuator sizing (torque, acceleration), first
-  natural frequency of frames; only after P51.
+- [x] **P59 Dynamics.** ✅ 2026-11-30 (branch `p59-dynamics`, not pushed): `check_dynamics.py` (gate `dynamics`,
+  `dynamics.json`, wired only when the file exists). `bodies`: mass, centre of mass, inertia tensor per part and assembly
+  from the meshes (trimesh) + required density. `axes`: rotary J about the declared axis (parallel-axis theorem),
+  T = (J_motor + J / (i^2 eta)) alpha i + (load + friction) / (i eta) vs the datasheet motor torque x safety; linear
+  F = m a + load + friction; rotor inertia, gear efficiency (with a ratio) and motor values required, none invented.
+  `modal`: f1 of K phi = w^2 M phi in the FEA venv (`fea_solve.py` modal branch, scikit-fem P2, eigsh shift-invert),
+  same rule as `check_fea` (>= 3 levels, < 5 % on both last pairs, else NOT CONVERGED = INCONCLUSIVE), DOF cap 150000
+  (LU 3.9 GB at 120k DOFs); FAIL below `min_freq_hz`; no venv = SKIP (INCONCLUSIVE next to other checks). Fixtures
+  `dynamics_gates` (cylinder J -0.010 % vs 1/2 m r^2, offset -0.005 %, box +0.000 %; torque, gear, linear, usage,
+  stub modal, validate wiring) and `dynamics_modal_accuracy` (cantilever f1 +0.06 % vs Euler-Bernoulli); 13 semantic
+  mutants KILLED. **Limits:** rigid bodies, no damping, no transient / time history, no nonlinear (friction curves,
+  backlash, large deflection); gravity torque declared, not computed from the centre of mass; no torque-speed curve,
+  duty cycle / RMS torque, lead screw or belt conversion; modal on one part with fixed DOFs (no assembly, prestress or
+  added mass); printed parts with infill are lighter than the solid mesh.
