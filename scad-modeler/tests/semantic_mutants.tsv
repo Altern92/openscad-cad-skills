@@ -230,3 +230,9 @@ bom_mass_units	check_drawing	        mass = f"{vol * dens / 1000.0:.2f}"	       
 gdt_form_datum_ok	check_drawing	        if cls == "form" and ds:	        if False:	drawing_bom
 mass_tol_ignored	volume_formula	            tol = grams * mass_tol_pct / 100	            tol = tol	dimensions_volume
 mass_tol_unlocked	check_limits	EXPECTED_(VOLUME|MASS)_TOL\s*:	EXPECTED_(VOLUME)_TOL\s*:	limits_lock
+verdict_stl_unkeyed	verdict_cache	h.update(b"stl\0" + file_sha(stl).encode())	pass	verdict_cache
+verdict_scad_unkeyed	verdict_cache	h.update(b"scad\0" + closure.encode())	pass	verdict_cache
+verdict_code_unkeyed	verdict_cache	h.update(b"code\0" + os.path.basename(p).encode() + file_sha(p).encode())	pass	verdict_cache
+verdict_args_unkeyed	verdict_cache	"\0".join(args).encode()	b""	verdict_cache
+verdict_env_unkeyed	verdict_cache	os.environ.get("SCAD_PYTHON", "")	""	verdict_cache
+verdict_no_cache_ignored	verdict_cache	os.environ.get("SCAD_NO_CACHE", "0") == "1"	False	verdict_cache
