@@ -44,6 +44,7 @@ manual.
 | `check_attachment.py` | yes, opt-in by attachments.json |
 | `check_subfeature_overlap.py` | yes, opt-in via `// SUBFEATURES: a, b, c` (2+ names) — renders each solo through the part file's guarded `SUBFEATURE` switch, per part |
 | `check_printability.py` | **no** — manual, standalone |
+| `check_fea.py` (`fea`, P51) | yes, when fea.json exists: linear static FEA with a 3-level convergence gate; no FEA venv = SKIP, not converged / DOF cap = INCONCLUSIVE |
 | `check_intake.py` (`intake`) | yes, when `design_manifest.json` exists (S-4, 2026-11-01); `requirements.json` alone stays SKIP (GenKit generator input, another schema) |
 
 **`check_subfeature_overlap.py` was written and tested but never fed.** It needs the
@@ -91,6 +92,7 @@ firing silently on every run.
 | tolerance stack-up | `check_stackup.py` (`stackup`, P45): `stackup.json` chains, worst case and RSS gap against `min_gap_mm` / `max_gap_mm`; sizes declared, not measured |
 | metal fatigue / bolts / welds | `check_metal_strength.py` (`metal`, P53-P55): `metal_loads.json` `fatigue`, `bolted_joint`, `weld` cases, analytic (Shigley ch. 6, 8, 9); no S-N for steel, Miner, embedment, weld fatigue or HAZ |
 | part relations | `check_relations.py` (`relations`, P49b): `relations.json` coaxial / coplanar / parallel / perpendicular / symmetric between positioned parts; ambiguous feature selection is a usage error |
+| linear static FEA | `check_fea.py` (`fea`, P51): `fea.json` cases on `build/<part>.stl`, gmsh + scikit-fem P2 in the optional FEA venv, >= 3 mesh levels must agree within 5 %; linear elastic only, no contact or buckling |
 | metal DFM | `check_metal_dfm.py` (`dfm`, P52): `dfm.json` per part `cnc` (inside corner radius vs tool radius, pocket depth vs tool reach, hole depth / d, on the part mesh) or `sheet` (min bend radius, hole-to-bend 4t, hole d >= t, K-factor flat length, DXF flat pattern); no welding |
 
 ---
@@ -777,6 +779,34 @@ the 1/3-depth corner and 4 x width cavity recommendations, threads, bend relief,
 Protolabs), hole-to-edge distance, holes that cross a bend, a hole-to-bend check against the 3D mesh (sheet parts are
 declared). More than 200 distinct heights are sampled at 200 even levels. No dfm.json = SKIP. Fixture `metal_dfm`
 (incl. the `validate_scad.sh --all` wiring).
+
+## Linear static FEA (`check_fea.py`, gate `fea`, P51, added 2026-11-30)
+
+For a shape the closed-form checks cannot describe. Optional: `bash scripts/setup_env.sh --fea` makes
+`~/.local/share/scad-modeler/venv-fea` (gmsh 4.15.2, scikit-fem 12.0.2, pyamg 5.4.1; ~200 MB). Without it the gate is
+`SKIP fea: ... run setup_env.sh --fea` (nothing checked, never PASS). gmsh is GPL-2.0+: it runs only in that venv, in its
+own process (`fea_mesh.py`); the MIT checkers never import it.
+
+`fea.json` `{"cases": [...]}`, mm / N / MPa: `part` (`build/<part>.stl`), `E_mpa`, `nu`, `yield_mpa` (or `material`
+from `references/materials.json`: min(X-Y, Z)), `safety`, `h_mm` (>= 3 mesh sizes, coarse to fine), optional `refine`
+{`center`, `radius`, `h_mm` per level}, `fixed` [{selector, `dof`: "xyz"}], `loads` [{selector, `force_N`: total force,
+spread evenly over the selected faces}], optional `max_disp_mm`, `singular_mm` (default 2 x the first h), `max_dofs`
+(default 400000). Selector: `{"plane": "x", "at": 0}` or `{"box": [[x0, y0, z0], [x1, y1, z1]]}` (tol 0.01 mm).
+
+Each level: gmsh tetrahedra from the STL, scikit-fem P2 elasticity, CG + AMG. The peak von Mises is taken outside
+`singular_mm` of every fixed or loaded region. **Convergence gate:** the peak and max |u| must change < 5 % on both of
+the last two level pairs, else `WARN NOT CONVERGED` (CHECK_RESULT `fea=INCONCLUSIVE`, exit 5): a fixed edge or sharp
+corner is a singularity whose peak grows without limit (spike: 61 -> 71 -> 88 -> 113 MPa). A level with more than
+`max_dofs` DOFs is meshed but not solved: `WARN NOT CHECKED: DOF cap` (759k DOFs used 8.6 GB). Converged: FAIL when
+yield / peak < `safety` (the Hint names where the peak is) or max |u| > `max_disp_mm`.
+
+Measured (fixture `fea_accuracy`): cantilever 100x10x10 max |u| +0.33 % vs PL^3/3EI, peak 10 mm from the clamp +0.24 %
+vs Mc/I; plate with hole d/W 0.25, Kt +1.8 % vs the finite-width formula (spike: +2.1..3.9 %); about 50 s for 4 cases.
+Verdict logic without the venv: fixture `fea_gates` (stub solver).
+
+**Not modelled:** linear elastic and small displacement only; no contact, buckling, plasticity, creep, fatigue or
+anisotropy (printed parts are weaker across layers: keep `check_strength.py` for that); the mesh comes from the faceted
+STL (a low-`$fn` corner is singular too); plane/box selectors only; gmsh meshes differ by 0.1-1 % between runs.
 
 ## Part relations (`check_relations.py`, gate `relations`, P49b, added 2026-11-29)
 

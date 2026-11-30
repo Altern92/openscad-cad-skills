@@ -192,3 +192,11 @@ dfm_hole_bend_ignored	check_metal_dfm	            if g < nt * t - 1e-9:	        
 dfm_hole_bend_from_centre	check_metal_dfm	        gaps = [(max(z0 - (hx + d / 2), (hx - d / 2) - z1), i)	        gaps = [(max(z0 - hx, hx - z1), i)	metal_dfm
 dfm_hole_d_halved	check_metal_dfm	        if d < t - 1e-9:	        if d < t / 2 - 1e-9:	metal_dfm
 dfm_dxf_bend_at_tangent	check_metal_dfm	        msp.add_line(((z0 + z1) / 2, 0), ((z0 + z1) / 2, width)	        msp.add_line((z0, 0), (z0, width)	metal_dfm
+fea_one_pair	check_fea	    if max(cv[-2:] + cu[-2:]) >= CONV:	    if max(cv[-1:] + cu[-1:]) >= CONV:	fea_gates
+fea_no_convergence	check_fea	    if max(cv[-2:] + cu[-2:]) >= CONV:	    if False:	fea_gates
+fea_dof_cap_ignored	check_fea	"singular_mm": sing, "max_dofs": cap}	"singular_mm": sing, "max_dofs": 10 ** 12}	fea_gates
+fea_default_cap_10x	check_fea	DEFAULT_MAX_DOFS = 400000	DEFAULT_MAX_DOFS = 4000000	fea_gates
+fea_safety_vs_1	check_fea	    if n < sf:	    if n < 1:	fea_gates
+fea_coarse_level	check_fea	    n = ys / fin["vm"]	    n = ys / res[0]["vm"]	fea_gates
+fea_traction_pa	fea_solve	np.array(s["force_N"], dtype=float) / area	np.array(s["force_N"], dtype=float) / area * 1e-6	fea_accuracy
+fea_singular_zone_ignored	fea_solve	distance_upper_bound=sing)[0] >= sing	distance_upper_bound=sing)[0] >= 0	fea_accuracy

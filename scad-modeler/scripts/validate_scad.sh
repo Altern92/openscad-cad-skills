@@ -1127,6 +1127,25 @@ sys.exit(0 if motion else 1)
         OVERALL_FAIL=1
         log_check "dfm" 1 "check_metal_dfm.py" "FAIL (exit $_df_rc)"
     fi
+    # P51: linear static FEA (fea.json) in the optional FEA venv; not converged / DOF cap = INCONCLUSIVE, never PASS
+    if [ -f fea.json ]; then
+        _fe_out=$(python3 "$SCRIPT_DIR/check_fea.py" --project-dir . --build-dir "$BUILD_DIR" 2>&1); _fe_rc=$?
+        echo "$_fe_out"
+        if [ $_fe_rc -eq 2 ]; then
+            echo "CHECK_RESULT fea=SKIP"
+            log_check "fea" 0 "check_fea.py" "SKIP: no FEA venv (setup_env.sh --fea) or no cases"
+        elif [ $_fe_rc -eq 0 ]; then
+            echo "CHECK_RESULT fea=PASS"
+            log_check "fea" 0 "check_fea.py" "PASS"
+        elif [ $_fe_rc -eq 5 ]; then
+            echo "CHECK_RESULT fea=INCONCLUSIVE"
+            log_check "fea" 0 "check_fea.py" "INCONCLUSIVE: not converged or over the DOF cap"
+        else
+            echo "CHECK_RESULT fea=FAIL"
+            OVERALL_FAIL=1
+            log_check "fea" 1 "check_fea.py" "FAIL (exit $_fe_rc)"
+        fi
+    fi
 
     # dimensions/features are opt-in PER PART (// EXPECTED_BBOX / EXPECTED_HOLE),
     # and previously said nothing when no part declared them. Same silent-gap

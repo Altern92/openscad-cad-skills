@@ -40,12 +40,12 @@ review and was still wrong; each such case is logged in [`INCIDENTS.json`](INCID
 
 | Measure | Value |
 |---|---|
-| Regression suite (`scad-modeler/tests/run_all.sh`) | 168 tests (fixtures incl. 193 semantic mutants, plus the GenKit suite), all green; CI on every push |
+| Regression suite (`scad-modeler/tests/run_all.sh`) | 168 tests (fixtures incl. 201 semantic mutants, plus the GenKit suite), all green; CI on every push |
 | Planted-defect benchmark ([`bench/PIPELINE_BENCH_2026-11-01.md`](bench/PIPELINE_BENCH_2026-11-01.md)) | 35/35 defects caught by the named check, 0/9 false alarms on clean controls |
 | Agent evaluation ([`bench/AGENT_EVAL_2026-11-01.md`](bench/AGENT_EVAL_2026-11-01.md)) | 15/15 tasks passed (n = 3 × 5) |
-| Checkers | 32 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
+| Checkers | 33 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
 
-Known gaps (see [Limits](#limits)): strength is analytic (closed-form textbook formulas, no FEA yet), the slicer is an
+Known gaps (see [Limits](#limits)): strength is analytic (closed-form textbook formulas) plus optional linear static FEA, the slicer is an
 optional second opinion rather than a gate, no measured PETG tolerances yet, motion checking samples rather than proves. Planned work is tracked in
 [`NEXT.md`](NEXT.md) (the maintainer's work queue and roadmap).
 
@@ -87,6 +87,9 @@ Linux also needs `xvfb`), and [`uv`](https://docs.astral.sh/uv/) for the Python 
    # SKILLS=~/.claude/skills                                                                   # install.sh
    bash "$SKILLS/scad-modeler/scripts/setup_env.sh"
    ```
+
+   Optional, for `check_fea.py` (linear static FEA): `bash "$SKILLS/scad-modeler/scripts/setup_env.sh" --fea`
+   (~200 MB in `~/.local/share/scad-modeler/venv-fea`; gmsh in it is GPL and runs as a separate process).
 
 3. Check what this machine can do:
 
@@ -265,6 +268,7 @@ tree — which check applies to which situation):
 | `check_stackup.py` | `stackup.json`: tolerance chains worst-case and RSS, ISO 286 links; a gap that can go negative fails |
 | `check_relations.py` | `relations.json`: declared design intent between parts (coaxial, coplanar, parallel, perpendicular, mirror-symmetric), measured on the positioned meshes: a lid 0.3 mm proud, a bracket 3° off |
 | `check_metal_strength.py` | `metal_loads.json`: steel/aluminium fatigue (Marin factors, Goodman/Gerber/ASME), bolted joints (stiffness, preload, separation, bolt fatigue), fillet/butt welds under combined load (Shigley ch. 6, 8, 9) |
+| `check_fea.py` | `fea.json`: optional linear static FEA (gmsh + scikit-fem, `setup_env.sh --fea`): peak von Mises and deflection of a rendered part, accepted only when 3 mesh levels agree within 5 %; a singular fixed edge reports NOT CONVERGED instead of a number |
 | `check_metal_dfm.py` | `dfm.json`: CNC inside corners narrower than the tool, holes deeper than 4×d, pockets beyond the tool reach (measured on the mesh); sheet metal bend radius, hole-to-bend distance, K-factor flat length and a DXF flat pattern for laser/waterjet |
 | `slicer_oracle.py` | optional: slices with Bambu Studio's CLI and reports where the slicer needs support that `check_printability.py` passed |
 | `references/metal_parts.scad` | ISO 4762/4032/7089 screws, nuts, washers, 60xx/62xx bearings, DIN 6885 keys, IPE beams, RHS tubes, dimensions from cited tables; an unknown size stops the render instead of guessing |
@@ -342,11 +346,12 @@ Not implemented, or only partly:
 - **full assembly-sequence planning** — `check_assembly_sequence.py` only tries
   greedy straight-line disassembly; screwing, bending and multi-step paths are
   not planned (see `SKILL.md` §0.6's belt-drive incident);
-- **FEA** — `check_strength.py` and `check_metal_strength.py` use closed-form
-  formulas only (each case type lists what it does not model in
-  `references/validation.md`); a shape those formulas don't describe is not
-  analysed, creep is not modelled, and printed parts are anisotropic in a way
-  generic values capture only roughly;
+- **FEA** — `check_fea.py` is linear static only (small displacement, isotropic,
+  no contact, buckling, plasticity or fatigue; mesh from the faceted STL) and
+  needs the optional FEA venv; `check_strength.py` and `check_metal_strength.py`
+  use closed-form formulas (each case type lists what it does not model in
+  `references/validation.md`); creep is not modelled, and printed parts are
+  anisotropic in a way generic values capture only roughly;
 - **only what is declared is checked** — loads, relations, tolerance chains and
   materials come from the user; an undeclared load or intent is not checked;
 - **machine safety and certification** — no EN ISO 12100 risk assessment,
