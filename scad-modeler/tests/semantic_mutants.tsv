@@ -192,3 +192,16 @@ dfm_hole_bend_ignored	check_metal_dfm	            if g < nt * t - 1e-9:	        
 dfm_hole_bend_from_centre	check_metal_dfm	        gaps = [(max(z0 - (hx + d / 2), (hx - d / 2) - z1), i)	        gaps = [(max(z0 - hx, hx - z1), i)	metal_dfm
 dfm_hole_d_halved	check_metal_dfm	        if d < t - 1e-9:	        if d < t / 2 - 1e-9:	metal_dfm
 dfm_dxf_bend_at_tangent	check_metal_dfm	        msp.add_line(((z0 + z1) / 2, 0), ((z0 + z1) / 2, width)	        msp.add_line((z0, 0), (z0, width)	metal_dfm
+dfm_flange_ignored	check_metal_dfm	        if f < FLANGE_T * t - 1e-9:	        if f < 0:	metal_dfm
+dfm_flange_2t	check_metal_dfm	FLANGE_T, EDGE_THIN_T, EDGE_THIN_MM, EDGE_MM = 4.0, 0.914, 1.574, 3.175	FLANGE_T, EDGE_THIN_T, EDGE_THIN_MM, EDGE_MM = 2.0, 0.914, 1.574, 3.175	metal_dfm
+dfm_edge_thin_ignored	check_metal_dfm	e = EDGE_THIN_MM if t <= EDGE_THIN_T else EDGE_MM	e = EDGE_MM	metal_dfm
+dfm_edge_from_centre	check_metal_dfm	ge = min(hx, x - hx, hy, w - hy) - d / 2	ge = min(hx, x - hx, hy, w - hy)	metal_dfm
+dfm_edge_y_ignored	check_metal_dfm	ge = min(hx, x - hx, hy, w - hy) - d / 2	ge = min(hx, x - hx) - d / 2	metal_dfm
+dfm_relief_ignored	check_metal_dfm	        if bl < w - 1e-9:	        if False:	metal_dfm
+dfm_relief_width_ignored	check_metal_dfm	if rw < RELIEF_W_T * t - 1e-9:	if rw < 0:	metal_dfm
+dfm_relief_depth_no_r	check_metal_dfm	if rd < t + r + RELIEF_CLEAR_MM - 1e-9:	if rd < t + RELIEF_CLEAR_MM - 1e-9:	metal_dfm
+dfm_undercut_no_ray	check_metal_dfm	seen[j, k] = ~ri.intersects_any(org[k], np.tile(d, (len(k), 1)))	seen[j, k] = True	metal_dfm
+dfm_setups_count_all	check_metal_dfm	for n in range(1, len(dirs) + 1)	for n in [len(dirs)]	metal_dfm
+dfm_weld_no_standoff	check_metal_dfm	org = pt + s * d + ring	org = pt + ring	metal_dfm
+dfm_weld_axis_only	check_metal_dfm	for r in (D / 2, D / 4)	for r in ()	metal_dfm
+dfm_weld_length_ignored	check_metal_dfm	hit = dist <= L	hit = dist >= 0	metal_dfm

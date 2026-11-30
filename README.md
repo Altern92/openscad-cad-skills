@@ -40,7 +40,7 @@ review and was still wrong; each such case is logged in [`INCIDENTS.json`](INCID
 
 | Measure | Value |
 |---|---|
-| Regression suite (`scad-modeler/tests/run_all.sh`) | 168 tests (fixtures incl. 193 semantic mutants, plus the GenKit suite), all green; CI on every push |
+| Regression suite (`scad-modeler/tests/run_all.sh`) | 168 tests (fixtures incl. 206 semantic mutants, plus the GenKit suite), all green; CI on every push |
 | Planted-defect benchmark ([`bench/PIPELINE_BENCH_2026-11-01.md`](bench/PIPELINE_BENCH_2026-11-01.md)) | 35/35 defects caught by the named check, 0/9 false alarms on clean controls |
 | Agent evaluation ([`bench/AGENT_EVAL_2026-11-01.md`](bench/AGENT_EVAL_2026-11-01.md)) | 15/15 tasks passed (n = 3 × 5) |
 | Checkers | 32 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
@@ -265,7 +265,7 @@ tree — which check applies to which situation):
 | `check_stackup.py` | `stackup.json`: tolerance chains worst-case and RSS, ISO 286 links; a gap that can go negative fails |
 | `check_relations.py` | `relations.json`: declared design intent between parts (coaxial, coplanar, parallel, perpendicular, mirror-symmetric), measured on the positioned meshes: a lid 0.3 mm proud, a bracket 3° off |
 | `check_metal_strength.py` | `metal_loads.json`: steel/aluminium fatigue (Marin factors, Goodman/Gerber/ASME), bolted joints (stiffness, preload, separation, bolt fatigue), fillet/butt welds under combined load (Shigley ch. 6, 8, 9) |
-| `check_metal_dfm.py` | `dfm.json`: CNC inside corners narrower than the tool, holes deeper than 4×d, pockets beyond the tool reach (measured on the mesh); sheet metal bend radius, hole-to-bend distance, K-factor flat length and a DXF flat pattern for laser/waterjet |
+| `check_metal_dfm.py` | `dfm.json`: CNC inside corners narrower than the tool, holes deeper than 4×d, pockets beyond the tool reach (measured on the mesh); CNC undercuts not reachable from the declared setups; sheet metal bend radius, minimum flange, bend relief, hole-to-bend and hole-to-edge distance, K-factor flat length and a DXF flat pattern for laser/waterjet; weld torch access |
 | `slicer_oracle.py` | optional: slices with Bambu Studio's CLI and reports where the slicer needs support that `check_printability.py` passed |
 | `references/metal_parts.scad` | ISO 4762/4032/7089 screws, nuts, washers, 60xx/62xx bearings, DIN 6885 keys, IPE beams, RHS tubes, dimensions from cited tables; an unknown size stops the render instead of guessing |
 | `check_rules.py` | runs the whole rules manifest and requires its output be cited before a final report — see `references/rules_enforcement.md` for why prompts alone don't hold up under context load |
