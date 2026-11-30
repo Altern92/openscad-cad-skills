@@ -112,17 +112,20 @@ check always fails."
 | `motion_sign_fail` | `motion_sweep.py` refuses to sweep a `gear_mesh` pair whose drivers share the same sign |
 | `motion_sign_pass` | a correctly opposite-signed `gear_mesh` pair is not false-flagged |
 | `motion_sign_internal_optout` | `"internal_gear_mesh"` opts a genuinely same-direction pair out of the sign check |
+| `p32_bevel_apex_fail` | P32 rest: BOSL2 12T/20T m2 bevel pair with `bevel_ref`: correct pair apexes 0.000 mm apart (no bias); wheel slid +1 / -1 / +0.2 mm along its axis FAILs with that gap; wrong tooth count in `bevel_ref` = NOT CHECKED; none = NOT CHECKED; `anchor` in the call = usage error |
 | `p32_gear_kinds` | P32 AC-G1/G2/G3: `gear_mesh` `"kind":"bevel"` (axes 0.3 mm apart, 88 vs 90 deg FAIL) and `"worm"` (+0.2 mm off `worm_dist()`, 88 deg FAIL); correct pairs OK; no `kind` stays NOT CHECKED |
 | `margin_wrong_variable_fail` / `_pass` | `check_margin_provenance.py`'s wrong-variable-family mode catches the real `nas_deck_v3` incident shape (INCIDENTS.json, 2026-09-02) and passes once fixed |
 | `fasteners_engage_pass` / `fasteners_engage_short_warn` / `fasteners_engage_short_alu_fail` | AC-H1: 16 mm M4 in plastic passes; 4.5 mm WARNs (◇ 1.5 d, exit 0); 4.5 mm in `"into_material": "aluminium"` FAILs (2 d). Builder: `fasteners_engage/make.py` |
 | `fasteners_insert_short_fail` / `fasteners_insert_pass` | AC-H1: a screw reaching less than the heat-set insert's `L` (inserts.json) FAILs; a long one passes |
 | `fasteners_bottom_out_fail` | AC-H1: blind pilot shallower than the screw: "screw bottoms out" |
 | `fasteners_mount_two_plane_fail` | AC-H2: part on two planes covers a host hole under the smaller one; `covered_ok` clears it |
+| `bore_reachability_wall_fail` | Audit A6 rest: no `diameter` -> width inferred from the hole wall at the seat; a ledge 1.5 mm into a Ø8 wall (centreline clear) FAILs; open through bore (end outside the part) and a counterbore pass; an open slot FAILs as `UNDECLARED` |
+| `attachment_elsewhere_fail` | Audit A8 rest: panel with its boss elsewhere, point on the plain panel FAILs (no feature within `tol_mm`); the boss and a point 3 mm from a through hole pass |
 | `fail_hints` | P39: every FAIL block of a `check_*.py` / `motion_sweep.py` contains `Hint:` (what to change). Runs the FAIL-producing fixtures (the list in its `run_test.sh` plus every `*_fail*`) with the checkers behind `tools/hint_audit.py` shims, requires > 50 blocks seen and none hint-less; a new fixture that prints FAIL goes into that list. ~5 min; under the semantic-mutant runner only `fits` runs |
 
 Not yet covered here (older checks, predating this suite — add a fixture
 when touching one of these next): `check_connectivity.py`,
-`check_dimensions.py`, `check_features.py`, `check_bore_reachability.py`,
+`check_dimensions.py`, `check_features.py`,
 `check_subfeature_overlap.py`, `check_dependencies.py`'s edit
 classification, `check_assumptions.py`,
 `check_service_envelope.py`, `check_plan.py`, `check_intake.py`,

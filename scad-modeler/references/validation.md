@@ -385,7 +385,14 @@ For non-parallel axes declare `"kind"`: `"bevel"` (optional `"shaft_angle"`, def
 two axes intersect (<= 0.05 mm) at that angle (+-0.1 deg); `"worm"` (`"module"`, `"worm_diam"` = worm pitch
 diameter, optional `"worm"` = worm part name, default first of `pair`; the worm driver's `teeth` = its starts)
 FAILs unless the axes are 90 deg +-0.1 and their common normal equals BOSL2 `worm_dist()` +-0.05 mm.
-Without `"kind"`, non-parallel axes stay `NOT CHECKED`. Bevel pitch-cone apex position along the axes is not checked.
+Without `"kind"`, non-parallel axes stay `NOT CHECKED`. Bevel pitch-cone apex (P32 rest): add
+`"bevel_ref": {"<part>": "bevel_gear(teeth=.., mate_teeth=.., mod=.., ...)", ...}`, each part's own BOSL2 call with
+every gear parameter it was made with (no `anchor`/`orient`). The check renders each call at `anchor="apex"`,
+registers the part's tooth-tip line (the convex hull of its axial/radial profile, matched by length) against that
+render and FAILs when the two apexes are more than 0.1 mm apart, naming how far each sits along its own axis from
+the axes' intersection. Identical parameters fit to 1e-5 mm; a tip line that does not match the reference (other
+parameters) is `NOT CHECKED`, as is a pair without `bevel_ref`. Limits: BOSL2 `bevel_gear` only; a feature that
+reaches past the tooth tips changes the hull. Fixture `p32_bevel_apex_fail`.
 
 Give `teeth` on every revolute driver and the sweep collapses to one tooth
 pitch — 18° instead of 360° for a 20-tooth gear, a 20× saving — applied only
@@ -431,6 +438,14 @@ exists, checking every rendered part STL. Manually:
 ```bash
 python3 scripts/check_bore_reachability.py --bores bores.json build/*.stl
 ```
+
+The axis is ray-cast (no sampling gap), and the bore's full width is checked too: a ring of rays at
+`diameter`/2 when the entry declares `diameter` (`bore_candidates.py` writes it), otherwise at the width
+inferred from the hole wall at the seat (radial rays, across-flats; NOTE printed). So a ledge cutting into
+the wall with the centreline still clear FAILs. An entry without `diameter` and with no closed hole wall
+near its seat (an open slot) FAILs as `UNDECLARED`. Limit: an obstruction at the seat itself shrinks the
+inferred width; declare `diameter` when the size matters. Fixtures: `bore_reachability_skin_fail`,
+`bore_reachability_wall_fail`.
 
 A wall centered exactly on a perpendicular tower's own axis is the
 specific geometry that hides this: reaching the tower's true (curved)
@@ -1055,6 +1070,12 @@ around `at` is also sampled, which separates a real boss from a sliver that
 happens to cross one point. Fewer than half the ring solid reports "likely a
 sliver" — advisory wording, because it is not certain.
 
+The feature must be at the point, not just somewhere on the part: a part that fills its own
+bounding box FAILs as a bare block, and when everything within `tol_mm` (optional, default
+max(5, `min_material_mm`)) of `at` is one plain axis-aligned block (a panel face while the boss sits
+elsewhere) it FAILs too. A boss wall, a hole or a step within `tol_mm` passes. Raise `tol_mm` for a
+feature wider than that. Limit: a plain slab rotated off the axes reads as a feature.
+
 `validate_scad.sh --all` picks the check up automatically once the file exists,
 the same convention `bores.json` uses. A declared point with no material fails
 closed: a fastener cannot go through air. Getting the point wrong (declaring it
@@ -1064,7 +1085,8 @@ direction.
 Requires `trimesh`, `numpy`, `rtree` (`pip install trimesh numpy rtree`).
 Regression fixtures: `tests/fixtures/attachment_missing_fail` (real incident
 shape) and `attachment_present_pass` — a true A/B pair on the same declared
-point.
+point; `attachment_bare_fail` (bare block) and `attachment_elsewhere_fail` (boss elsewhere,
+point on the plain panel).
 
 ## Log verbosity
 

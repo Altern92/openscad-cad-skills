@@ -137,6 +137,20 @@ def ring(start, d, radius, n=16):
     return np.array([start + radius * (math.cos(t) * a + math.sin(t) * b) for t in np.linspace(0, 2 * math.pi, n, endpoint=False)])
 
 
+def seat_diameter(m, axis_pts, d, n=72):
+    """Audit A6: the bore's across-flats at the seat, from radial rays to the hole wall, for an entry without
+    "diameter". Walks back from `end` to the first axis point fully enclosed by material (a through bore's `end`
+    may sit outside the part). shortcut: an obstruction AT the seat shrinks the inferred size; declare
+    "diameter" when that matters."""
+    dirs = ring(np.zeros(3), d, 1.0, n)
+    for p in axis_pts[::-1]:
+        locs, idx, _ = m.ray.intersects_location(np.tile(p, (n, 1)), dirs, multiple_hits=False)
+        if len(set(idx.tolist())) == n:
+            # x cos(pi/n): a ray between two wall facets' normals overshoots the inradius by at most 1/cos(pi/n)
+            return 2.0 * float(np.linalg.norm(locs - p, axis=1).min()) * math.cos(math.pi / n)
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                       formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -189,10 +203,18 @@ def main():
                 hit = m.ray.intersects_location(s0[None, :], dvec[None, :], multiple_hits=False)[0][0]
                 blocked = hit[None, :]
             dia = entry.get("diameter")
-            if dia is None:
-                print(f"NOTE: '{entry['name']}' has no \"diameter\" -- only its centreline is checked; a pinhole would pass")
-            elif not len(blocked) and length and ray_hits(m, ring(s0, dvec, float(dia) / 2 - 0.01), dvec, length):
-                failures.append(f"BLOCKED: '{entry['name']}' in {os.path.basename(stl_path)} -- narrower than the declared "
+            if dia is None and not len(blocked) and length:
+                dia = seat_diameter(m, axis_pts, dvec)
+                if dia is None:
+                    failures.append(f"UNDECLARED: '{entry['name']}' in {os.path.basename(stl_path)} has no \"diameter\" and "
+                                    f"no closed hole wall was found near its seat to infer one -- only a centreline "
+                                    f"would be checked, and a pinhole passes that")
+                    continue
+                print(f"NOTE: '{entry['name']}' has no \"diameter\" -- inferred {dia:.2f} mm from the hole wall at the seat "
+                      f"and checked that width along the path; declare \"diameter\" for the size the part really needs")
+            if dia is not None and not len(blocked) and length and ray_hits(m, ring(s0, dvec, float(dia) / 2 - 0.01), dvec, length):
+                kind = "declared" if "diameter" in entry else "seat (inferred)"
+                failures.append(f"BLOCKED: '{entry['name']}' in {os.path.basename(stl_path)} -- narrower than the {kind} "
                                 f"diameter {dia:g}: a ray at radius {float(dia) / 2:g} mm from the axis hits material before the seat")
                 continue
             if len(blocked) > 0:
@@ -212,8 +234,9 @@ def main():
     if failures:
         print("FAIL:")
         for f in failures:
-            print(f"  - {f} -- Hint: extend the bore/pocket geometry in the part's .scad so material is removed "
-                  f"along the whole declared path (or correct the bore's start/end in bores.json)")
+            print(f"  - {f} -- Hint: " + ("add \"diameter\" (the size of what goes in) to this entry in bores.json"
+                  if f.startswith("UNDECLARED") else "extend the bore/pocket geometry in the part's .scad so material "
+                  "is removed along the whole declared path (or correct the bore's start/end in bores.json)"))
         print("Fix at the source -- extend the bore/pocket geometry so material "
               "is actually removed along the whole declared path. Do not shorten "
               "the declared 'end' just to make this pass; 'end' is the real seat "

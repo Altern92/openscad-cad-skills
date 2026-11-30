@@ -12,7 +12,7 @@ r open 'difference(){cube([20,20,20]); translate([-1,10,10]) rotate([0,90,0]) cy
 b() { echo '[{"name": "bore", "part": "'$1'", "start": [-5, 10, 10], "end": [18, 10, 10]'"$2"'}]' > $1.json
       o=$(python3 "$SCAD_MODELER_SCRIPTS/check_bore_reachability.py" --bores $1.json $1.stl 2>&1); rc=$?; }
 fail=0
-b skin ''; [ $rc -eq 3 ] && grep -q "BLOCKED" <<< "$o" || { echo "0.2 mm skin passed (rc $rc): $o"; fail=1; }
+b skin ''; [ $rc -eq 3 ] && grep -q "along the bore axis" <<< "$o" || { echo "0.2 mm skin passed (rc $rc): $o"; fail=1; }
 b pin ', "diameter": 8'; [ $rc -eq 3 ] && grep -q "narrower than the declared diameter 8" <<< "$o" || { echo "Ø1 pinhole passed as Ø8 (rc $rc): $o"; fail=1; }
 b open ', "diameter": 8'; [ $rc -eq 0 ] || { echo "open Ø8 bore failed (rc $rc): $o"; fail=1; }
 b pin ''; [ $rc -eq 0 ] && grep -q "no \"diameter\"" <<< "$o" || { echo "pinhole without diameter: centreline only must say so (rc $rc): $o"; fail=1; }

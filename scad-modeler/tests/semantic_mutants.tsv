@@ -118,10 +118,10 @@ behavior_idle_count_only	check_behavior	elif cnt > free.get(n, 0):	elif False:	k
 behavior_idle_static_ok	check_behavior	if n not in free:	if False:	kinematics_gates
 features_slot_as_hole	check_features	if corners > flats / math.cos(math.radians(30)) + args.tol:	if False:	features_slot_fail
 bore_sampling_only	check_bore_reachability	if not len(blocked) and length and ray_hits(m, s0[None, :], dvec, length):	if False:	bore_reachability_skin_fail
-bore_diameter_ignored	check_bore_reachability	elif not len(blocked) and length and ray_hits(m, ring(	elif False and ray_hits(m, ring(	bore_reachability_skin_fail
+bore_diameter_ignored	check_bore_reachability	if dia is not None and not len(blocked) and length and ray_hits(m, ring(	if False and ray_hits(m, ring(	bore_reachability_skin_fail
 strength_insert_median	check_strength	d = ds[k] if not all(D3 - 0.05 <= x <= D3 + 0.35 for x in ds) else float(np.median(ds))	d = float(np.median(ds))	strength_gates
 strength_slit_unseen	check_strength	if gap and gap[2] < 0.1:	if False:	strength_gates
-attachment_bare_ok	check_attachment	failed = (not has_material) or too_thin or bare	failed = (not has_material) or too_thin	attachment_bare_fail
+attachment_bare_ok	check_attachment	failed = (not has_material) or too_thin or bare or no_feature	failed = (not has_material) or too_thin or no_feature	attachment_bare_fail
 subfeature_exempt_substring	check_subfeature_overlap	if (n1 == a and n2 == b) or (n1 == b and n2 == a):	if (n1 in path_a and n2 in path_b) or (n1 in path_b and n2 in path_a):	subfeature_names_exact
 printability_layer_support_off	check_printability	if free_a >= MIN_REGION_MM2 and (worst is None or free_a > worst[0]):	if False:	printability_layer_support
 printability_cantilever_as_bridge	check_printability	if bad == 0:	if True:	printability_layer_support
@@ -230,3 +230,7 @@ bom_mass_units	check_drawing	        mass = f"{vol * dens / 1000.0:.2f}"	       
 gdt_form_datum_ok	check_drawing	        if cls == "form" and ds:	        if False:	drawing_bom
 mass_tol_ignored	volume_formula	            tol = grams * mass_tol_pct / 100	            tol = tol	dimensions_volume
 mass_tol_unlocked	check_limits	EXPECTED_(VOLUME|MASS)_TOL\s*:	EXPECTED_(VOLUME)_TOL\s*:	limits_lock
+bore_seat_not_inferred	check_bore_reachability	if dia is None and not len(blocked) and length:	if False:	bore_reachability_wall_fail
+bore_undeclared_passes	check_bore_reachability	failures.append(f"UNDECLARED: '	print(f"UNDECLARED: '	bore_reachability_wall_fail
+attachment_feature_elsewhere_ok	check_attachment	failed = (not has_material) or too_thin or bare or no_feature	failed = (not has_material) or too_thin or bare	attachment_elsewhere_fail
+p32_apex_unchecked	motion_sweep	if gap > APEX_TOL_MM:	if False:	p32_bevel_apex_fail
