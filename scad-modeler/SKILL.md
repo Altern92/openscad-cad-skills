@@ -23,7 +23,10 @@ $(bash $S/resolve_python.sh --print) $S/check_rules.py --project-dir .
 
 Exit 0 = every executed check passed (the last line counts the not-applicable ones);
 1 = a check failed; 2 = `NOT VERIFIED`, a check could not determine its answer, which
-is never a pass; 5 = environment.
+is never a pass; 5 = environment; 6 = `ERROR: checker crash` (a checker raised a Python
+exception: a bug in the checker, not a verdict on the design; report the traceback, do not
+change the design). Each checker: 0 pass, 2 not checked, 3 fail, 4 usage, 5 inconclusive,
+1 only on a crash (`references/validation.md` "Exit codes").
 
 `CHECK_RESULT env=FAIL` (exit 5): a Python module, OpenSCAD, an included library, or
 the library version in `libs.lock` is wrong, so nothing reported is about the

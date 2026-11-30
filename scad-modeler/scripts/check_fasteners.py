@@ -68,7 +68,7 @@ Checks per fastener (rings of 12 points, every 0.5 mm):
   pilot   : thread_from..length, ring r = 0.35 d empty in all parts (pilot)     -> "no pilot"
   bite    : bite_from..length, ring r = d/2 solid in `into`                   -> "no thread material"
 Pairwise: head and shank cylinders of two fasteners closer than r1 + r2 + 0.5 mm -> "fasteners cross".
-Exit 0 all OK, 3 any failure, 2 bad input, 4 unknown "insert" / "into_material" value.
+Exit 0 all OK, 3 any failure, 2 nothing checked (no positioned STLs, a render failed), 4 bad input (bad JSON, unknown "insert" / "into_material" value, missing venv).
 shortcut: rings sample 12 points; a feature narrower than ~30 deg of arc can slip between them.
 """
 import argparse, glob, itertools, json, math, os, re, subprocess, sys
@@ -82,7 +82,7 @@ except ImportError:
     import mesh_python
     mesh_python.reexec()
     print("check_fasteners.py needs numpy + trimesh (scad-modeler venv)", file=sys.stderr)
-    sys.exit(2)
+    sys.exit(4)
 
 STEP, N, CROSS_MARGIN = 0.5, 12, 0.5
 # ISO 261 coarse pitch by nominal d (mm); a fine thread sets "pitch" on the fastener
@@ -448,7 +448,7 @@ def main():
                 raise ValueError(f"fastener {f['name']!r}: position_tol on a screw into a part needs thread_from "
                                  "(where the clearance hole ends and the thread starts)")
     except (OSError, ValueError, KeyError, TypeError) as e:
-        print(f"bad {a.fasteners}: {e}", file=sys.stderr); return 2
+        print(f"bad {a.fasteners}: {e}", file=sys.stderr); return 4
     ins = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references", "inserts.json")))
     ok_ins = sorted(k for k in ins if not k.startswith("_"))
     for f in fs:   # wave2 review: an unknown key used to be skipped silently, i.e. the check never ran

@@ -8,7 +8,7 @@ and every included file a checker may parse, e.g. $fn from params.scad); every s
 and the helpers it imports); the checker's name and arguments; the interpreter and mesh library versions.
 Saved in <stl dir>/.cache/verdicts/<stl name>.<checker>. A replay prints `VERDICT CACHED: ...` first.
 Not cached (always run): SCAD_NO_CACHE=1, no render key (unresolvable include, import()/surface()), a run
-that wrote to stderr or exited other than 0/1 (errors, crashes). A stale verdict must never be replayed.
+that wrote to stderr or exited other than 0/3 (PASS/FAIL; 1 = crash, 2/4/5 = no verdict). A stale verdict must never be replayed.
 """
 import glob
 import hashlib
@@ -61,7 +61,7 @@ def main(argv):
     try:
         with open(cf, encoding="utf-8") as fh:
             saved_key, rc, out = fh.readline().strip(), fh.readline().strip(), fh.read()
-        if saved_key == k and rc in ("0", "1"):
+        if saved_key == k and rc in ("0", "3"):
             print(f"VERDICT CACHED: {os.path.basename(checker)} on {stl} (STL, .scad closure, checker code and args unchanged)")
             sys.stdout.write(out)
             return int(rc)
@@ -71,7 +71,7 @@ def main(argv):
     sys.stdout.write(r.stdout)
     sys.stdout.flush()
     sys.stderr.write(r.stderr)
-    if r.returncode in (0, 1) and not r.stderr:
+    if r.returncode in (0, 3) and not r.stderr:  # PASS or FAIL; never 1 (a crash)
         os.makedirs(os.path.dirname(cf), exist_ok=True)
         tmp = f"{cf}.{os.getpid()}"
         with open(tmp, "w", encoding="utf-8") as fh:

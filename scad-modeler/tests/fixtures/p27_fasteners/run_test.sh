@@ -32,7 +32,7 @@ s1='{"name":"s1","start":[3,0,5],"axis":[0,0,-1],"d":4,"length":16,"head_d":7,"h
 echo "[$scr,$s1]" > h0.json; run h0.json
 grep -q "fasteners cross" <<< "$o" || { echo "AC-7: head_h 0 hid a crossing: $o" >&2; fail=1; }
 echo '[{"name":"typo","strat":[0,0,5],"axis":[0,0,-1],"d":4,"length":16}]' > nostart.json; run nostart.json
-[ $r -eq 2 ] && grep -q "typo" <<< "$o" || { echo "AC-8: entry without start not bad input (rc $r): $o" >&2; fail=1; }
+[ $r -eq 4 ] && grep -q "typo" <<< "$o" || { echo "AC-8: entry without start not bad input (rc $r): $o" >&2; fail=1; }
 python3 -c "import trimesh; m=trimesh.load('build/positioned/plate.stl'); m.update_faces([i for i in range(len(m.faces)) if i]); m.export('build/positioned/plate.stl')"
 run plain.json; [ $r -eq 2 ] && grep -q "watertight" <<< "$o" || { echo "AC-9: open mesh accepted (rc $r): $o" >&2; fail=1; }
 asm 3.9; rm build/positioned/cover.stl

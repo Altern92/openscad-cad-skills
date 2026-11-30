@@ -124,8 +124,15 @@ Gemini's model was ad hoc).
   PASS); `docs/demo/test_demo.sh` (CI lint job) checks references, sizes (2 MB/file, 5 MB total), README counts,
   pinned CDN, no leaked paths, with 4 negative cases. `docs/.nojekyll` so Jekyll does not touch the other docs.
   Still open: maintainer enables Pages (Settings → Pages → Deploy from a branch → `main` / `/docs`).
-- [ ] **Exit-code unification.** Deliberately not done: `validate_scad.sh` and fixtures rely on the
-  current codes. Only together with a `check_*.py` v2 and a compatibility layer.
+- [x] **Exit-code unification** (2026-11-30, branch `exit-codes`). Contract for every `check_*.py`,
+  `acceptance.py`, `motion_sweep.py`: 0 pass, 2 not checked, 3 fail, 4 usage, 5 inconclusive; 1 = only
+  an uncaught exception. Changed: FAIL 1 → 3 in `check_assumptions`, `check_connectivity`,
+  `check_dimensions`, `check_features`, `check_plan`, `check_service_envelope`; bad input 2 → 4 in
+  `check_fasteners` and `check_dependencies`; `verdict_cache.py` caches 0/3 (not 0/1). `validate_scad.sh`
+  CHECK_RESULT lines unchanged (it read these checkers as 0 / non-0); a checker crash now prints `CRASH:`
+  and ends the run `ERROR`, exit 6. Audit table + contract: `references/validation.md` "Exit codes".
+  Guard: fixture `exit_code_contract` + 6 `exitcode_*` semantic mutants. No compatibility layer:
+  user scripts testing `-eq 1` on those six checkers must test `-eq 3`.
 - [ ] **P33 STEP export** → now part of the long-term goal, see P50 in §3.
 - **P34 Not planned:** commercial-quality freeform surfaces. (Full FEA moved to §3 P51 on the
   maintainer's request 2026-11-29; still not a replacement for an engineer's analysis.)

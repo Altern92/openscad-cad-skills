@@ -42,6 +42,27 @@ MODE=${1:---all}
 # Every `python3` below now means the interpreter that has the mesh libraries (P1, 2026-11-01).
 . "$SCRIPT_DIR/resolve_python.sh"
 
+# Exit-code contract (references/validation.md): a checker exits 0 PASS, 2 not checked, 3 FAIL, 4 usage,
+# 5 inconclusive -- never 1. Exit 1 is Python's own code for an uncaught exception, so it is a crash: a bug
+# in the checker, not a verdict on the design. Every checker call goes through this function, which records
+# the crash in a file (calls inside $(...) are subshells) so the run ends as ERROR (exit 6), not as a FAIL.
+CRASH_LOG="$BUILD_DIR/.checker_crashes"
+mkdir -p "$BUILD_DIR" 2>/dev/null && : > "$CRASH_LOG" 2>/dev/null
+python3() {
+    command python3 "$@"
+    local rc=$? a
+    if [ "$rc" -eq 1 ]; then
+        for a in "$1" "${2:-}"; do
+            case "$a" in */check_*.py|*/acceptance.py|*/motion_sweep.py)
+                echo "CRASH: ${a##*/} raised an exception (exit 1) -- a bug in the checker, not a verdict on the design; see the traceback above" >&2
+                echo "${a##*/}" >> "$CRASH_LOG" 2>/dev/null
+                break ;;
+            esac
+        done
+    fi
+    return "$rc"
+}
+
 OVERALL_FAIL=0
 
 # Best-effort validation-run logging (added 2026-08-21, see INCIDENTS.md):
@@ -1568,6 +1589,9 @@ fi
 if [ "$OVERALL_FAIL" -ne 0 ] || [ "$CHK_FAIL" -gt 0 ]; then VERDICT=FAIL
 elif [ "$CHK_INC" -gt 0 ]; then VERDICT=INCONCLUSIVE
 else VERDICT=PASS; fi
+# A crashed checker outranks every verdict: its FAIL line above is the crash, not the design.
+CRASHED=$(sort -u "$CRASH_LOG" 2>/dev/null | tr '\n' ' ')
+[ -n "$CRASHED" ] && VERDICT=ERROR
 mkdir -p "$BUILD_DIR" 2>/dev/null || true
 if [ -d "$BUILD_DIR" ] && [ -w "$BUILD_DIR" ]; then
     state="$BUILD_DIR/.validation_state.json"
@@ -1664,6 +1688,10 @@ elif [ "$VERDICT" = INCONCLUSIVE ]; then
     echo "NOT VERIFIED: $CHK_INC check(s) could not determine an answer -- see the INCONCLUSIVE lines above."
     log_check "validate_scad_all" 2 "validate_scad.sh $MODE" "inconclusive"
     exit 2
+elif [ "$VERDICT" = ERROR ]; then
+    echo "ERROR: checker crash (exit 1, Python traceback): $CRASHED-- a bug in the checker, not a verdict on the design. Its CHECK_RESULT reads FAIL only so the run cannot pass; the other CHECK_RESULT lines still stand. Hint: report the traceback; do not change the design to silence it." >&2
+    log_check "validate_scad_all" 6 "validate_scad.sh $MODE" "checker crash: $CRASHED"
+    exit 6
 fi
 echo "FAIL: at least one check above failed -- see CHECK_RESULT lines for which -- Hint: fix the checks listed as FAIL, then re-run." >&2
 log_check "validate_scad_all" 1 "validate_scad.sh $MODE" "at least one CHECK_RESULT above is FAIL"

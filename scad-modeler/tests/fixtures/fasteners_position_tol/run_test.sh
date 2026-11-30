@@ -30,14 +30,14 @@ python3 - "$t/f.json" <<'PY2'
 import json, sys; f = json.load(open(sys.argv[1])); del f[0]["thread_from"]; f[0]["bite_from"] = 10; json.dump(f, open(sys.argv[1], "w"))
 PY2
 o=$(python3 "$SCAD_MODELER_SCRIPTS/check_fasteners.py" --fasteners "$t/f.json" "$t"/*.stl 2>&1); r=$?
-want 2 "fixed without thread_from"
+want 4 "fixed without thread_from"
 echo '[{"name": "n", "start": [0,0,20], "axis": [0,0,-1], "d": 19.9, "length": 20, "position_tol": NaN}]' > "$t/f.json"
 o=$(python3 "$SCAD_MODELER_SCRIPTS/check_fasteners.py" --fasteners "$t/f.json" "$t"/*.stl 2>&1); r=$?
-want 2 "NaN position_tol"
+want 4 "NaN position_tol"
 # bad input: a negative tolerance is a usage error, not a silent skip
 python3 - "$t/f.json" <<'PY'
 import json, sys; f = json.load(open(sys.argv[1])); f[0]["position_tol"] = -0.03; json.dump(f, open(sys.argv[1], "w"))
 PY
 o=$(python3 "$SCAD_MODELER_SCRIPTS/check_fasteners.py" --fasteners "$t/f.json" "$t"/*.stl 2>&1); r=$?
-want 2 "negative position_tol"
+want 4 "negative position_tol"
 exit 0

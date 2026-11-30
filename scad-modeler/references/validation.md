@@ -670,34 +670,50 @@ the key and one extra Python start (~0.05 s per check, about +10 s cold at 50 pa
 200 parts is dominated by re-rendering the 200 positioned parts through `assembly.scad` (render cache
 limit above), not by checks.
 
-## Exit codes are NOT uniform across checkers — read this before writing a fixture
+## Exit codes: one contract for every checker (2026-11-30)
 
-A trap worth stating plainly: **half the checkers use exit 1 for a failure, half
-use exit 3.** This was found the hard way — two fixtures written in one session
-both assumed 3 and both failed, for no reason other than the assumption.
+Every `check_*.py`, `acceptance.py` and `motion_sweep.py` exits with one of these, and nothing else:
 
-| Exit code | Checkers |
-|---|---|
-| **1** on failure | `check_assumptions`, `check_connectivity`, `check_dimensions`, `check_features`, `check_plan`, `check_service_envelope` |
-| **3** on failure | `check_attachment`, `check_bore_reachability`, `check_collisions`, `check_intake`, `check_rules`, `check_subfeature_overlap` |
-| 4 on usage/runtime error | most checkers |
-| 2 = degraded | **not just `check_collisions`.** Also `check_intake` (no manifest at all),
-`check_subfeature_overlap`, `check_printability`, `motion_sweep` and `doctor`. Always
-**treat as not checked, not as pass** — the meaning is "I could not measure this", which
-is the one verdict that must never be read as success. |
+| Exit | Meaning | `validate_scad.sh` reports |
+|---|---|---|
+| 0 | PASS (a WARN line is still 0; nothing declared and not required is 0 too) | PASS (or SKIP when the checker printed `SKIP`) |
+| 2 | not checked: nothing declared, degraded mesh, no positioned STLs, render failed | SKIP or INCONCLUSIVE by context (R-25 turns `check_strength` 2 into FAIL) |
+| 3 | FAIL: the design is wrong | FAIL |
+| 4 | usage / declaration error: missing file, bad JSON, unknown value, missing venv | FAIL (the gate did not get a valid question) |
+| 5 | inconclusive: ran, could not decide (`check_fea`, `check_dynamics`: not converged) | INCONCLUSIVE |
+| **1** | **never on purpose**: Python's own code for an uncaught exception (traceback) | `CRASH: <checker> raised an exception` at once; the run ends `ERROR: checker crash`, exit 6 |
 
-`motion_sweep.py`, `check_margin_provenance.py`, `check_param_context.py`,
-`check_printability.py` and `check_dependencies.py` compute their own codes —
-read the docstring of the one you are testing rather than guessing.
+So exit 1 always means a bug in the checker, never a verdict on the design. The crashed check's own
+`CHECK_RESULT` line still reads FAIL (so nothing passes and `check_rules.py` sees no PASS), but the run
+verdict is `ERROR`, the receipt says `"verdict":"ERROR"`, and the last line is not the design-FAIL line.
+Known exception: argparse exits 2 for a missing or unknown flag (stdlib); `validate_scad.sh` passes fixed
+flags, so only hand-written calls see it. `env_gate.py` is a gate, not a checker: 0 or 5 (environment).
+The verdict cache (`verdict_cache.py`) stores only exit 0 and 3 runs, never a crash.
 
-**Do not "fix" this by changing the codes.** `validate_scad.sh` and any
-user-side script branch on these values; a silent renumbering would break them.
-The correct move when adding a checker is to document its code and add a fixture
-that pins it.
+`tests/fixtures/exit_code_contract` pins this: a static scan (no `EXIT_*` constant, `sys.exit` /
+`SystemExit` literal or `main()` return outside {0, 2, 3, 4, 5}), PASS / FAIL / usage runs of the checkers
+that changed, and a `validate_scad.sh` run with an injected crash (exit 6) next to a real FAIL (exit 1).
+Semantic mutants `exitcode_*` put a FAIL code back to 1 and must be KILLED.
 
-When writing a fixture, do not assume — derive the expected code by running the
-checker once and reading what it actually returns. That is what caught both
-mistakes above.
+**Audit before unification** (integ-wave5 `aabdafb`; codes from `EXIT_*` constants, `sys.exit` and `main()` returns):
+
+| Checker | PASS | not checked | FAIL | usage | other | Changed |
+|---|---|---|---|---|---|---|
+| `check_assumptions`, `check_connectivity`, `check_dimensions`, `check_features`, `check_plan`, `check_service_envelope` | 0 | – | **1** | 4 | – | FAIL 1 → 3 |
+| `check_fasteners` | 0 | 2 | 3 | 4 (unknown insert/material); **2** (bad JSON, missing `start`, bad `position_tol` or `nut_h`, bad `-D` key, missing venv) | – | bad input 2 → 4 |
+| `check_dependencies` | 0 | – | – | 4; **2** (`--change` variable not found) | – | 2 → 4 |
+| `check_collisions`, `check_subfeature_overlap`, `check_printability`, `check_assembly_sequence`, `motion_sweep` | 0 | 2 (degraded) | 3 | 4 | – | – |
+| `check_intake` | 0 | 2 (no manifest) | 3 | 4 | – | – |
+| `check_strength`, `check_stackup`, `check_metal_strength`, `check_metal_dfm`, `check_relations`, `check_limits`, `check_step`, `acceptance` | 0 | 2 (none declared) | 3 | 4 | – | – |
+| `check_fea`, `check_dynamics` | 0 | 2 | 3 | 4 | 5 inconclusive | – |
+| `check_attachment`, `check_bore_reachability`, `check_rules`, `check_fits`, `check_behavior`, `check_joint_graph`, `check_drawing`, `check_proportions`, `check_sensitivity`, `check_silhouette`, `check_scad_lint`, `check_topology`, `check_margin_provenance`, `check_param_context` | 0 | – (exit 0, SKIP line where it applies) | 3 | 4 | – | – |
+| every checker on an uncaught exception | | | | | 1 (Python) | was indistinguishable from FAIL in the six above |
+
+`validate_scad.sh` keeps its per-checker mapping: 2 legitimately means SKIP in one place and INCONCLUSIVE
+or FAIL in another, so one table cannot replace it. Its `CHECK_RESULT` lines for 0 / 2 / 3 / 4 / 5 did not change.
+
+Script against old codes? A script that tested `-eq 1` for a FAIL of the six checkers above must test
+`-eq 3` (or `-ne 0`); `check_fasteners` / `check_dependencies` bad input is now 4, not 2.
 
 ---
 

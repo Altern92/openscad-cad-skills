@@ -11,7 +11,7 @@ mk round 'cylinder(d=8/cos(180/90), h=12, $fn=90)'
 mk hex 'cylinder(d=8/cos(30), h=12, $fn=6)'
 fail=0
 o=$(python3 "$SCAD_MODELER_SCRIPTS/check_features.py" --stl slot.stl --scad slot.scad 2>&1); r=$?
-[ $r -eq 1 ] && grep -q "not round: across corners 30.000 mm" <<< "$o" || { echo "slot passed as a hole (rc $r): $o"; fail=1; }
+[ $r -eq 3 ] && grep -q "not round: across corners 30.000 mm" <<< "$o" || { echo "slot passed as a hole (rc $r): $o"; fail=1; }
 for c in round hex; do
     o=$(python3 "$SCAD_MODELER_SCRIPTS/check_features.py" --stl $c.stl --scad $c.scad 2>&1); r=$?
     [ $r -eq 0 ] || { echo "$c hole failed (rc $r): $o"; fail=1; }

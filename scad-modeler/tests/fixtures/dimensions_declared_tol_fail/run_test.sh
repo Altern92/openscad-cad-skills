@@ -9,7 +9,7 @@ CHK="$SCAD_MODELER_SCRIPTS/check_dimensions.py"
 fail() { echo "$1" >&2; echo "$2" >&2; rm -f part.stl loose.scad nodecl.scad; exit 1; }
 
 out=$(python3 "$CHK" --stl part.stl --scad part.scad 2>&1); rc=$?
-[ "$rc" -eq 1 ] || fail "declared tol: expected exit 1, got $rc" "$out"
+[ "$rc" -eq 3 ] || fail "declared tol: expected exit 3, got $rc" "$out"
 
 grep -v EXPECTED_BBOX_TOL part.scad > nodecl.scad
 out=$(python3 "$CHK" --stl part.stl --scad nodecl.scad 2>&1); rc=$?

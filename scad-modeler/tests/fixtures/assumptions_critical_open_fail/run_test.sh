@@ -6,8 +6,8 @@
 set -uo pipefail
 out=$(python3 "$SCAD_MODELER_SCRIPTS/check_assumptions.py" --calc calculations.md 2>&1)
 actual=$?
-if [ "$actual" -ne 1 ]; then
-    echo "expected exit 1, got $actual" >&2
+if [ "$actual" -ne 3 ]; then
+    echo "expected exit 3, got $actual" >&2
     echo "$out" >&2
     exit 1
 fi

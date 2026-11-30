@@ -55,7 +55,7 @@ Usage:
 
 Exit codes:
     0  pass (or skipped -- no EXPECTED_HOLE declared)
-    1  a hole measured outside tolerance
+    3  a hole measured outside tolerance
     4  usage/runtime error, or a declared hole could not be measured
 """
 import argparse
@@ -68,7 +68,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from markers import unparsed
 
 EXIT_OK = 0
-EXIT_MISMATCH = 1
+EXIT_MISMATCH = 3  # exit-code contract: 1 is reserved for an uncaught exception
 EXIT_USAGE = 4
 
 try:

@@ -296,3 +296,9 @@ datum_triangle_inward	check_drawing	out = to2(v, lo + n3) - to2(v, lo)	out = to2
 asme_not_third_angle	check_drawing	cfg.get("projection", "third" if std == "ASME" else "first") == "third"	cfg.get("projection") == "third"	drawing_details
 asme_iso_tolerance	check_drawing	'not declared' if asme else 'ISO 2768-m'	'ISO 2768-m'	drawing_details
 standard_unknown_ok	check_drawing	    if std not in ("ISO", "ASME"):	    if False:	drawing_details
+exitcode_dims_fail1	check_dimensions	EXIT_MISMATCH = 3  # exit-code contract: 1 is reserved for an uncaught exception	EXIT_MISMATCH = 1	exit_code_contract
+exitcode_features_fail1	check_features	EXIT_MISMATCH = 3  # exit-code contract: 1 is reserved for an uncaught exception	EXIT_MISMATCH = 1	exit_code_contract
+exitcode_plan_fail1	check_plan	EXIT_MISMATCH = 3  # exit-code contract: 1 is reserved for an uncaught exception	EXIT_MISMATCH = 1	exit_code_contract
+exitcode_lint_fail1	check_scad_lint	EXIT_OK, EXIT_FAIL, EXIT_USAGE = 0, 3, 4	EXIT_OK, EXIT_FAIL, EXIT_USAGE = 0, 1, 4	exit_code_contract
+exitcode_fasteners_fail1	check_fasteners	return 3 if nbad or cross or mbad else 0	return 1 if nbad or cross or mbad else 0	exit_code_contract
+exitcode_deps_usage2	check_dependencies	        return 4	        return 2	exit_code_contract
