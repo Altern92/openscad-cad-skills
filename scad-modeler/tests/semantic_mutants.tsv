@@ -216,3 +216,8 @@ dfm_weld_length_ignored	check_metal_dfm	hit = dist <= L	hit = dist >= 0	metal_df
 cache_key_ignores_includes	render_key	            todo.append(p)	            pass	render_cache
 cache_key_ignores_args	render_key	"\0".join(args).encode()	b""	render_cache
 cache_unresolved_include_cached	render_key	return None  # an include we cannot see could change the output: render, never reuse	continue	render_cache
+step_no_solid_check	check_step	    if d["solids"] < 1 or d["faces"] < 1:	    if False:	step_gates
+step_faces_only	check_step	if d["solids"] < 1 or d["faces"] < 1:	if d["faces"] < 1:	step_gates
+step_no_volume_compare	check_step	    if abs(vb - vs) > bound:	    if False:	step_gates
+step_bound_10x	check_step	bound = area * TOL + 1e-6 * abs(vb)	bound = area * TOL * 10 + 1e-6 * abs(vb)	step_gates
+joints_py_parts_ignored	check_joint_graph	 + glob.glob(os.path.join(d, "parts", "*.py"))	 + []	step_parts

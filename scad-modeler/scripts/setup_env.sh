@@ -27,6 +27,22 @@ if [ "${1:-}" = "--fea" ]; then
     exit 0
 fi
 
+# P50: `--step` makes the optional STEP venv for parts/<name>.py build123d parts (step_part.py, check_step.py;
+# override SCAD_STEP_VENV=/path). OpenCASCADE wheels are large (spike: ~740 MB). Pin checked on PyPI 2026-11-30.
+if [ "${1:-}" = "--step" ]; then
+    S="${SCAD_STEP_VENV:-$HOME/.local/share/scad-modeler/venv-step}"
+    STEP_PKGS="build123d==0.13.0"
+    if [ -x "$S/bin/python" ] && "$S/bin/python" -c "import build123d" 2>/dev/null; then
+        echo "already complete: $S"
+        exit 0
+    fi
+    [ -x "$S/bin/python" ] || uv venv -q --python 3.12 "$S"
+    uv pip install -q --python "$S/bin/python" $STEP_PKGS
+    "$S/bin/python" -c "import build123d" || { echo "ERROR: build123d does not import in $S" >&2; exit 1; }
+    echo "installed into $S: $STEP_PKGS (Apache-2.0; OpenCASCADE through cadquery-ocp-novtk, LGPL-2.1)"
+    exit 0
+fi
+
 missing() {  # modules doctor.py reports as not ok, under the venv interpreter
     "$V/bin/python" "$SCRIPT_DIR/doctor.py" --json 2>/dev/null | "$V/bin/python" -c \
         "import json,sys; print(' '.join(m for m,d in json.load(sys.stdin)['python'].items() if d['status']!='ok'))" || true

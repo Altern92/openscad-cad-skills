@@ -23,4 +23,12 @@ out=$(SCAD_VENV="$v" bash "$S/setup_env.sh" 2>&1); rc=$?
 after=$(ls -i "$v/pyvenv.cfg" | awk '{print $1}')
 [ "$before" = "$after" ] || { echo "second run recreated the venv" >&2; exit 1; }
 grep -qi <<< "$out" 'already' || { echo "second run did not say the env was already complete" >&2; echo "$out" >&2; exit 1; }
+# P50: --step on an existing STEP venv (installing one here would take ~575 MB) changes nothing
+sv="${SCAD_STEP_VENV:-$HOME/.local/share/scad-modeler/venv-step}"
+if [ -x "$sv/bin/python" ]; then
+    out=$(SCAD_STEP_VENV="$sv" bash "$S/setup_env.sh" --step 2>&1); rc=$?
+    [ "$rc" -eq 0 ] && grep -q <<< "$out" "already complete: $sv" || { echo "--step on a complete venv: exit $rc: $out" >&2; exit 1; }
+else
+    echo "SKIP env_setup --step: no STEP venv at $sv"
+fi
 exit 0

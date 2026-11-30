@@ -56,7 +56,7 @@ rules:
     # directory scored a PASS on the connectivity rule (INCIDENTS.md,
     # 2026-09-12). A rule that cannot be exercised is N/A, not PASS -- and a
     # vacuous PASS is worse than a FAIL because it claims work that never ran.
-    applies: "glob_exists:parts/*.scad,assembly.scad"
+    applies: "glob_exists:parts/*.scad,parts/*.py,assembly.scad"
     kind: auto
     gate: "bash {skill_dir}/scripts/validate_scad.sh --all"
     success_pattern: "CHECK_RESULT connectivity=PASS"

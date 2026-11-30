@@ -117,10 +117,20 @@ mutant that must FAIL. Boundary that stays: certified or safety-critical equipme
 pressure, guarding) still needs a responsible engineer and the applicable standards; the skill
 prepares and checks, it does not sign off.
 
-- [ ] **P50 STEP / B-rep output (second kernel).** Spike ✅ 2026-11-29 (`docs/research/2026-11-29-p50-step-spike.md`): build123d 0.13 writes STEP, its STL feeds every checker unchanged, B-rep volume = hand value; STL→STEP conversion writes 0 faces silently (rejected); venv 738 MB. **Architecture awaits the maintainer's approval.** **Was:** CadQuery or build123d (OpenCASCADE) beside
-  OpenSCAD, so parts leave as STEP for CNC shops and other CAD. First a spike: can the existing
-  checkers run unchanged on the B-rep's tessellation, and how much of `patterns.scad` must be
-  ported. Check both libraries' licences and maintenance in their registries before choosing.
+- [x] **P50 STEP / B-rep output (second kernel).** ✅ 2026-11-30 (branch `p50-step`, not pushed): a part may be
+  `parts/<name>.py` (build123d, `result = <Part>`, declarations as `# EXPECTED_*` comments). `validate_scad.sh` builds it
+  in the optional venv from `setup_env.sh --step` (build123d 0.13.0, Apache-2.0; 574 MB measured) in its own process
+  (`step_part.py`) into `build/<name>.stl` (every mesh checker, unchanged) + `build/<name>.step`, not render-cached.
+  `check_step.py` (gate `step`): the STEP re-imports with >= 1 solid and faces, B-rep volume = STL volume within
+  area x 0.01 mm (the spike's 0-face STEP FAILs with a Hint). Placement stays in `layout.scad`; `assembly.scad`
+  imports `build/<name>.stl`, so collisions etc. see both kernels; `check_joint_graph.py` counts `.py` parts. No venv:
+  the part is SKIPPED by name, render/connectivity/step/collisions-pass INCONCLUSIVE, stale STL deleted. Fixtures
+  `step_gates` (stub venv) and `step_parts` (real; venv subcases SKIP without it); 5 semantic mutants KILLED.
+  **Limits:** `SENSITIVE_TO` not supported on `.py` parts (FAIL); bbox tolerance of a `.py` part still from OpenSCAD's
+  default `$fa`/`$fs` (looser than the 0.01 mm deflection); `bore_candidates.py` and sub-features read `.scad` only.
+  **Not planned:** OpenSCAD mesh -> STEP conversion (spike: an empty
+  STEP, and a triangulated one would be useless to a CNC shop); STEP for organic parts; build123d twins of
+  `patterns.scad` helpers unless a part needs one.
 - [x] **P51 Linear static FEA.** ✅ 2026-11-30: `check_fea.py` (gate `fea`, `fea.json`), `fea_solve.py` + `fea_mesh.py` in the optional venv from `setup_env.sh --fea` (gmsh 4.15.2 GPL as a separate process only, scikit-fem 12.0.2, pyamg 5.4.1; ~200 MB). P2 tets, >= 3 mesh levels, peak von Mises (outside `singular_mm` of fixed/loaded regions) and max |u| must change < 5 % on both last pairs, else NOT CONVERGED (INCONCLUSIVE); DOF cap default 400000. Fixtures `fea_gates` (stub, no venv) and `fea_accuracy` (cantilever +0.33 % vs PL³/3EI, plate Kt +1.8 %, clamp edge NOT CONVERGED). **Limits:** linear elastic, small displacement, isotropic; no contact, buckling, plasticity, fatigue; mesh from the faceted STL; plane/box selectors only (no cylinder/bolt-hole selector); one part per case (no assemblies). Spike: `spike-p51/REPORT.md` (outside the repo).
 - [x] **P52 Metal DFM.** ✅ 2026-11-29 (partial): `check_metal_dfm.py` (gate `dfm`, `dfm.json`): CNC inside corner radius vs tool radius (mesh sections + opening), pocket depth vs tool reach, hole depth/d (Hubs 4x); sheet min bend radius (required), hole-to-bend 4t and hole d >= t (Protolabs), K-factor flat length, DXF R12 flat pattern; fixture `metal_dfm`. ✅ 2026-11-30 (P52b): sheet minimum flange 4t and hole-to-edge 1.574 / 3.175 mm (Protolabs sheet guide), bend relief width >= t/2, depth >= t + r + 0.5 mm for a bend shorter than the blank (SendCutSend); CNC undercut = faces no declared `setups` direction sees (ray per face centre, stock-box faces exempt) + smallest setup count; `weld` torch access (33 rays along a declared torch cylinder, torch size / standoff required). **Open:** weld joint types (fillet size, groove prep: needs per-joint declarations and AWS D1.1 tables, not read), weld distortion, T-slot / lollipop side features, tool diameter and holder in the undercut check (one centre ray per face), corner relief where two flanges meet, relief slots in the DXF outline. **Was:** Rules per process with cited numbers: CNC (tool reach, inside-corner radius
   ≥ tool radius, hole depth/diameter), sheet metal (minimum bend radius, K-factor flat pattern,

@@ -159,12 +159,49 @@ RENDER_FAILED_FILES=""
 LIB_COUNT=0
 CONN_RAN=0
 LIB_SKIPPED=""
+STEP_DECLARED=0   # P50: parts/<name>.py build123d parts (STL + STEP from the optional STEP venv)
+STEP_FAIL=0       # .py parts whose STEP is not proven (a failed build counts too)
+STEP_SKIPPED=""
+STEP_PY="${SCAD_STEP_VENV:-$HOME/.local/share/scad-modeler/venv-step}/bin/python"
+
+# P50 gate `step`: every .py part's STEP re-imports as a solid of the STL's volume (check_step.py)
+report_step() {
+    if [ -n "$STEP_SKIPPED" ]; then
+        echo "CHECK_RESULT step=INCONCLUSIVE"
+        log_check "step" 0 "check_step.py" "INCONCLUSIVE: no STEP venv (setup_env.sh --step), not built:$STEP_SKIPPED"
+    elif [ "$STEP_DECLARED" -eq 0 ]; then
+        echo "CHECK_RESULT step=SKIP"
+        log_check "step" 0 "n/a" "SKIP: no parts/*.py build123d part"
+    elif [ "$STEP_FAIL" -eq 0 ]; then
+        echo "CHECK_RESULT step=PASS"
+        log_check "step" 0 "check_step.py" "PASS ($STEP_DECLARED part(s))"
+    else
+        echo "CHECK_RESULT step=FAIL"
+        OVERALL_FAIL=1
+        log_check "step" 1 "check_step.py" "FAIL: see check_step.py output above"
+    fi
+}
 
 validate_file() {
+    local src="$1"   # the part file; for a .py part $scad below is its declarations as // lines
     local scad="$1"
     local stl="$2"
     local this_failed=0
-    echo "--- Validating $scad -> $stl ---"
+    echo "--- Validating $src -> $stl ---"
+    if [[ "$src" == *.py ]]; then
+        rm -f "$stl" "${stl%.stl}.step"   # never leave an earlier run's mesh for the checkers
+        if [ ! -x "$STEP_PY" ]; then
+            echo "SKIP: $src is a build123d part and there is no STEP venv -- run setup_env.sh --step; this part was not rendered or checked"
+            STEP_SKIPPED="$STEP_SKIPPED $src"
+            return 0
+        fi
+        STEP_DECLARED=$((STEP_DECLARED + 1))
+        STEP_FAIL=$((STEP_FAIL + 1))   # until check_step.py passes below
+        # the checkers read `// NAME:` declarations; a .py part writes them as `# NAME:` comments
+        scad="$BUILD_DIR/.decl/$(basename "$src" .py).scad"
+        mkdir -p "$(dirname "$scad")"
+        sed -n 's|^\([[:space:]]*\)#|\1//|p' "$src" > "$scad"
+    fi
 
     # A preview file renders several variants side by side so a human can
     # compare them; it is NOT one printable part. Its bbox is the bounding box
@@ -200,10 +237,15 @@ validate_file() {
     # nothing". Captured rather than streamed so the two very different causes
     # below can be told apart; still echoed in full either way.
     render_out="$(mktemp)"
-    scad_render "$stl" "$scad" --backend="$BACKEND" \
-        --hardwarnings \
-        --check-parameters=true \
-        --check-parameter-ranges=true >"$render_out" 2>&1
+    if [[ "$src" == *.py ]]; then
+        # P50: not cached (a build123d run takes seconds); writes the STL and the STEP side by side
+        "$STEP_PY" "$SCRIPT_DIR/step_part.py" build "$src" "$stl" "${stl%.stl}.step" >"$render_out" 2>&1
+    else
+        scad_render "$stl" "$scad" --backend="$BACKEND" \
+            --hardwarnings \
+            --check-parameters=true \
+            --check-parameter-ranges=true >"$render_out" 2>&1
+    fi
     render_rc=$?
     render_log < "$render_out"
 
@@ -230,9 +272,9 @@ validate_file() {
     rm -f "$render_out"
 
     if [ "$render_rc" -ne 0 ]; then
-        echo "ERROR: render failed: $scad" >&2
+        echo "ERROR: render failed: $src" >&2
         RENDER_FAIL=1
-        RENDER_FAILED_FILES="$RENDER_FAILED_FILES $scad"
+        RENDER_FAILED_FILES="$RENDER_FAILED_FILES $src"
         return 1
     fi
     if [ ! -s "$stl" ]; then
@@ -260,6 +302,13 @@ validate_file() {
         return 1
     fi
     echo "OK: $(du -h "$stl" | cut -f1)"
+    if [[ "$src" == *.py ]]; then
+        if python3 "$SCRIPT_DIR/check_step.py" --step "${stl%.stl}.step" --stl "$stl"; then
+            STEP_FAIL=$((STEP_FAIL - 1))
+        else
+            this_failed=1
+        fi
+    fi
 
     # Connectivity check: MANDATORY by default for parts/*.scad (not
     # assembly.scad, which is legitimately many disconnected printed parts
@@ -271,7 +320,7 @@ validate_file() {
     # nothing checked for it because no check looked for it). Declare
     # `// EXPECTED_BODIES: N` in the part file for the rare intentional case.
     # P26 / AC-6 (Fable audit e7): a lone file (the openscad-cad path) printed connectivity=PASS without the check
-    if [ "$is_preview" -eq 0 ] && { [[ "$scad" == parts/* ]] || { [ "$MODE" != "--all" ] && [ "$(basename "$scad")" != "assembly.scad" ]; }; }; then
+    if [ "$is_preview" -eq 0 ] && { [[ "$src" == parts/* ]] || { [ "$MODE" != "--all" ] && [ "$(basename "$src")" != "assembly.scad" ]; }; }; then
         CONN_RAN=1
         if ! python3 "$SCRIPT_DIR/check_connectivity.py" --stl "$stl" --scad "$scad"; then
             PART_CONNECTIVITY_FAIL=1
@@ -284,9 +333,9 @@ validate_file() {
     # 2026-11-01). Every printable part must declare, or say in writing why not.
     if [ "$is_preview" -eq 0 ] && [ "$(basename "$scad")" != "assembly.scad" ]; then
         grep -Eq '^[[:space:]]*//[[:space:]]*(EXPECTED_BBOX[[:space:]]*:|NO_BBOX[[:space:]]*:[[:space:]]*[^[:space:]])' "$scad" \
-            || DECL_MISSING="$DECL_MISSING  $scad: no // EXPECTED_BBOX: [x, y, z] (or // NO_BBOX: <reason>)\n"
+            || DECL_MISSING="$DECL_MISSING  $src: no // EXPECTED_BBOX: [x, y, z] (or // NO_BBOX: <reason>)\n"
         grep -Eq '^[[:space:]]*//[[:space:]]*(EXPECTED_THROUGH_HOLES[[:space:]]*:|NO_THROUGH_HOLES_CHECK[[:space:]]*:[[:space:]]*[^[:space:]])' "$scad" \
-            || DECL_MISSING="$DECL_MISSING  $scad: no // EXPECTED_THROUGH_HOLES: N (or // NO_THROUGH_HOLES_CHECK: <reason>)\n"
+            || DECL_MISSING="$DECL_MISSING  $src: no // EXPECTED_THROUGH_HOLES: N (or // NO_THROUGH_HOLES_CHECK: <reason>)\n"
     fi
 
     # Bounding-box check: only runs if the part declares an expected size via
@@ -327,7 +376,11 @@ validate_file() {
     # hard-codes a number where it claims to follow the parameter.
     if [ "$is_preview" -eq 0 ] && grep -q '^[[:space:]]*//[[:space:]]*SENSITIVE_TO' "$scad"; then
         SENS_DECLARED=$((SENS_DECLARED + 1))
-        if ! python3 "$SCRIPT_DIR/check_sensitivity.py" --stl "$stl" --scad "$scad"; then
+        if [[ "$src" == *.py ]]; then
+            echo "FAIL: $src declares SENSITIVE_TO, which re-renders through OpenSCAD -- Hint: not supported for a .py part; remove the line"
+            this_failed=1
+            SENS_FAIL=1
+        elif ! python3 "$SCRIPT_DIR/check_sensitivity.py" --stl "$stl" --scad "$scad"; then
             this_failed=1
             SENS_FAIL=1
         fi
@@ -495,7 +548,7 @@ fi
 # in the plan) rather than existing only as prose a model could skip under
 # pressure -- the same gap that let the rear_axle incident happen in the
 # first place (INCIDENTS.md, 2026-08-18). Opt-in by plan.md's existence.
-shopt -s nullglob; _plan_parts=(parts/*.scad); shopt -u nullglob
+shopt -s nullglob; _plan_parts=(parts/*.scad parts/*.py); shopt -u nullglob
 if [ ! -f plan.md ] && [ ${#_plan_parts[@]} -ge 3 ]; then
     # P15: §0.5 makes the plan mandatory for 3+ parts; check_plan.py returned 0 without one.
     echo "CHECK_RESULT plan=FAIL"
@@ -547,7 +600,7 @@ fi
 
 if [[ "$MODE" == "--all" ]]; then
     shopt -s nullglob
-    parts=(parts/*.scad)
+    parts=(parts/*.scad parts/*.py)
     shopt -u nullglob
     if [ ${#parts[@]} -eq 0 ]; then
         # A run that rendered nothing is not a pass. Following the skill's own
@@ -557,7 +610,7 @@ if [[ "$MODE" == "--all" ]]; then
         # 'All validations passed.' with nothing rendered, measured or checked
         # (INCIDENTS.md 2026-09-12, found by an adversarial review). Measured on
         # that exact layout today: exit 0, 17 checks reported, 0 parts.
-        echo "ERROR: no parts/*.scad found under $(pwd) -- NOTHING was rendered or checked. Either run this from the project root (the directory that contains parts/ and assembly.scad), or the project has no parts yet. Reporting this as a failure, because a green run that examined nothing is the one verdict worse than a red one." >&2
+        echo "ERROR: no parts/*.scad (or parts/*.py) found under $(pwd) -- NOTHING was rendered or checked. Either run this from the project root (the directory that contains parts/ and assembly.scad), or the project has no parts yet. Reporting this as a failure, because a green run that examined nothing is the one verdict worse than a red one." >&2
         if [ ! -d parts ] && [ -d scad/parts ]; then
             echo "  -> found scad/parts/ instead. validate_scad.sh operates on the project ROOT: cd scad && bash .../validate_scad.sh --all" >&2
         fi
@@ -570,17 +623,24 @@ if [[ "$MODE" == "--all" ]]; then
     # hitting this directly (INCIDENTS.md, 2026-08-19). This idiom is the
     # standard cross-version-safe empty-array guard.
     for scad in ${parts[@]+"${parts[@]}"}; do
-        base="$(basename "$scad" .scad)"
+        base="$(basename "${scad%.*}")"
         validate_file "$scad" "$BUILD_DIR/$base.stl" || OVERALL_FAIL=1
     done
-    if [ -f assembly.scad ]; then
+    if [ -f assembly.scad ] && [ -n "$STEP_SKIPPED" ]; then
+        # P50: the assembly imports the unbuilt .py part's STL; a render error here would only repeat that
+        echo "SKIP: assembly.scad not rendered -- it needs the STL of the unbuilt build123d part(s):$STEP_SKIPPED"
+    elif [ -f assembly.scad ]; then
         validate_file "assembly.scad" "$BUILD_DIR/assembly.stl" || OVERALL_FAIL=1
     fi
 
     # Render is the precondition of every geometry check below: a part that
     # produced no STL was never examined by any of them, so it gets its own
     # check and it vetoes connectivity=PASS below (INCIDENTS.md, 2026-09-12).
-    if [ "$RENDER_FAIL" -eq 0 ]; then
+    if [ "$RENDER_FAIL" -eq 0 ] && [ -n "$STEP_SKIPPED" ]; then
+        echo "CHECK_RESULT render=INCONCLUSIVE"
+        echo "  -> not rendered (no STEP venv, run setup_env.sh --step):$STEP_SKIPPED"
+        log_check "render" 0 "validate_scad.sh --all" "INCONCLUSIVE: no STEP venv, not rendered:$STEP_SKIPPED"
+    elif [ "$RENDER_FAIL" -eq 0 ]; then
         echo "CHECK_RESULT render=PASS"
         if [ "$LIB_COUNT" -gt 0 ]; then
             echo "INFO: $LIB_COUNT file(s) are shared module libraries (define modules, instantiate none) -- skipped, not printable parts."
@@ -602,6 +662,9 @@ if [[ "$MODE" == "--all" ]]; then
     elif [ "$RENDER_FAIL" -ne 0 ]; then
         echo "CHECK_RESULT connectivity=FAIL"
         log_check "connectivity" 1 "validate_scad.sh --all" "FAIL:$RENDER_FAILED_FILES never rendered, so connectivity was never measured"
+    elif [ "$PART_CONNECTIVITY_FAIL" -eq 0 ] && [ -n "$STEP_SKIPPED" ]; then
+        echo "CHECK_RESULT connectivity=INCONCLUSIVE"
+        log_check "connectivity" 0 "validate_scad.sh --all" "INCONCLUSIVE: never measured on$STEP_SKIPPED (no STEP venv)"
     elif [ "$PART_CONNECTIVITY_FAIL" -eq 0 ]; then
         echo "CHECK_RESULT connectivity=PASS"
         log_check "connectivity" 0 "validate_scad.sh --all" "PASS (${#parts[@]} part(s), $PREVIEW_COUNT preview file(s) excluded)"
@@ -844,7 +907,7 @@ sys.exit(0 if motion else 1)
             positioned_stls=()
             prlog="$(mktemp)"
             for scad in ${parts[@]+"${parts[@]}"}; do
-                base="$(basename "$scad" .scad)"
+                base="$(basename "${scad%.*}")"
                 pstl="$BUILD_DIR/positioned/$base.stl"
                 scad_render "$pstl" assembly.scad --backend="$BACKEND" --hardwarnings \
                     -D 'MODE="part"' -D "PART=\"$base\"" >"$prlog" 2>&1
@@ -948,8 +1011,13 @@ print(n if n >= 2 else 0)  # P26 / AC-4: one enclosure may span the assembly; co
                 [ -f joints.json ] && contacts_arg="--expected-contacts joints.json"
                 if python3 "$SCRIPT_DIR/check_collisions.py" $contacts_arg \
                     ${positioned_stls[@]+"${positioned_stls[@]}"} ; then
-                    echo "CHECK_RESULT collisions=PASS"
-                    log_check "collisions" 0 "check_collisions.py (via validate_scad.sh)" "PASS"
+                    if [ -n "$STEP_SKIPPED" ]; then   # P50: a pass without the unrendered .py part is not a pass
+                        echo "CHECK_RESULT collisions=INCONCLUSIVE"
+                        log_check "collisions" 0 "INCONCLUSIVE" "INCONCLUSIVE: no STEP venv, never positioned:$STEP_SKIPPED"
+                    else
+                        echo "CHECK_RESULT collisions=PASS"
+                        log_check "collisions" 0 "check_collisions.py (via validate_scad.sh)" "PASS"
+                    fi
                 else
                     echo "CHECK_RESULT collisions=FAIL"
                     OVERALL_FAIL=1
@@ -1015,7 +1083,7 @@ print(n if n >= 2 else 0)  # P26 / AC-4: one enclosure may span the assembly; co
                     fi
                 fi
             elif [ "$positioned_bogus" -eq 0 ] && [ "$has_motion" != "yes" ] && \
-                 [ "$(grep -L '^[[:space:]]*//[[:space:]]*PREVIEW_FILE' parts/*.scad </dev/null 2>/dev/null | wc -l)" -le 1 ]; then
+                 [ "$(grep -L '^[[:space:]]*//[[:space:]]*PREVIEW_FILE' parts/*.scad parts/*.py </dev/null 2>/dev/null | wc -l)" -le 1 ]; then
                 # one printable part: nothing to collide with (P8 agent eval, 2026-11-01)
                 echo "CHECK_RESULT collisions=SKIP"
                 log_check "collisions" 0 "n/a" "SKIP: one printable part, no pair to check"
@@ -1164,6 +1232,7 @@ sys.exit(0 if motion else 1)
         OVERALL_FAIL=1
         log_check "dfm" 1 "check_metal_dfm.py" "FAIL (exit $_df_rc)"
     fi
+    report_step
     # P51: linear static FEA (fea.json) in the optional FEA venv; not converged / DOF cap = INCONCLUSIVE, never PASS
     if [ -f fea.json ]; then
         _fe_out=$(python3 "$SCRIPT_DIR/check_fea.py" --project-dir . --build-dir "$BUILD_DIR" 2>&1); _fe_rc=$?
@@ -1310,12 +1379,15 @@ sys.exit(0 if motion else 1)
 else
     # A path ending in .scad is a lone part outside parts/ -- openscad-cad's single
     # bracket goes through this same gate instead of hand-run checkers (P10).
-    if [[ "$MODE" == *.scad ]]; then scad="$MODE"; else scad="parts/$MODE.scad"; fi
+    if [[ "$MODE" == *.scad || "$MODE" == *.py ]]; then scad="$MODE"
+    elif [ -f "parts/$MODE.py" ] && [ ! -f "parts/$MODE.scad" ]; then scad="parts/$MODE.py"
+    else scad="parts/$MODE.scad"; fi
     if [ ! -f "$scad" ]; then
         echo "ERROR: $scad not found" >&2
         exit 1
     fi
-    validate_file "$scad" "$BUILD_DIR/$(basename "$scad" .scad).stl" || OVERALL_FAIL=1
+    validate_file "$scad" "$BUILD_DIR/$(basename "${scad%.*}").stl" || OVERALL_FAIL=1
+    report_step
     # Single-part mode must report like every other run. SKILL.md tells the
     # reader to trust the CHECK_RESULT lines and the COVERAGE line, and this
     # mode used to print NEITHER for the per-part checks -- it emitted only the

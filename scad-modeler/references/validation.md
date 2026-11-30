@@ -45,6 +45,7 @@ manual.
 | `check_subfeature_overlap.py` | yes, opt-in via `// SUBFEATURES: a, b, c` (2+ names) — renders each solo through the part file's guarded `SUBFEATURE` switch, per part |
 | `check_printability.py` | **no** — manual, standalone |
 | `check_fea.py` (`fea`, P51) | yes, when fea.json exists: linear static FEA with a 3-level convergence gate; no FEA venv = SKIP, not converged / DOF cap = INCONCLUSIVE |
+| `check_step.py` (`step`, P50) | yes, for every `parts/<name>.py` build123d part: the STEP re-imports with >= 1 solid and its B-rep volume matches the STL volume within area x 0.01 mm; no `.py` part = SKIP, no STEP venv = INCONCLUSIVE (the part is not built) |
 | `check_intake.py` (`intake`) | yes, when `design_manifest.json` exists (S-4, 2026-11-01); `requirements.json` alone stays SKIP (GenKit generator input, another schema) |
 
 **`check_subfeature_overlap.py` was written and tested but never fed.** It needs the
@@ -848,6 +849,49 @@ Verdict logic without the venv: fixture `fea_gates` (stub solver).
 **Not modelled:** linear elastic and small displacement only; no contact, buckling, plasticity, creep, fatigue or
 anisotropy (printed parts are weaker across layers: keep `check_strength.py` for that); the mesh comes from the faceted
 STL (a low-`$fn` corner is singular too); plane/box selectors only; gmsh meshes differ by 0.1-1 % between runs.
+
+## STEP output: build123d parts (`check_step.py`, gate `step`, P50, added 2026-11-30)
+
+OpenSCAD cannot write STEP, and converting its mesh to STEP gives an empty file (spike 2026-11-29: `import_stl` ->
+`export_step` wrote 0 faces with no error). A part that must leave as STEP (CNC shop, other CAD) is therefore written in
+build123d as `parts/<name>.py` instead of `parts/<name>.scad`. Optional: `bash scripts/setup_env.sh --step` makes
+`~/.local/share/scad-modeler/venv-step` (build123d 0.13.0, Apache-2.0, on OpenCASCADE; ~575 MB measured).
+
+**Contract.** The script is plain build123d that leaves the finished solid in a top-level `result` (a Part, Solid,
+Compound or the `BuildPart` context). It must not export files itself. Declarations are the `.scad` ones written as
+Python comments, read by the same checkers: `# EXPECTED_BBOX: [60, 40, 5]`, `# EXPECTED_THROUGH_HOLES: 4`,
+`# EXPECTED_HOLE: ...`, `# NO_JOINT: <why>` (`SENSITIVE_TO` is a FAIL: it re-renders through OpenSCAD).
+
+```python
+# EXPECTED_BBOX: [60, 40, 5]
+# EXPECTED_THROUGH_HOLES: 4
+from build123d import BuildPart, Box, GridLocations, Hole, Align
+with BuildPart() as p:
+    Box(60, 40, 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    with GridLocations(50, 30, 2, 2):
+        Hole(2.75)
+result = p
+```
+
+`validate_scad.sh` runs it with the STEP venv's Python in its own process (`step_part.py build`) and gets
+`build/<name>.stl` (STL linear deflection 0.01 mm, fed to every existing checker unchanged) and `build/<name>.step`. Not
+render-cached: it rebuilds every run. Then `check_step.py` re-imports the STEP (`step_part.py inspect`) and FAILs when it
+has 0 solids or 0 faces, or when |V_brep - V_stl| > area_brep x 0.01 mm (each facet lies within the deflection of the
+surface, so the meshed volume cannot differ by more) -- a stale STL or two different objects exported. **Assembly:**
+placement stays in `layout.scad`; `assembly.scad` brings the part in as `import("build/<name>.stl")` in its
+`part_by_name()`, so collisions, contacts, fits and motion see both kernels' parts (an `import()` file is never
+render-cached).
+
+**Without the venv:** the `.py` part prints `SKIP: parts/<name>.py is a build123d part and there is no STEP venv -- run
+setup_env.sh --step`, its old STL/STEP are deleted, `assembly.scad` is not rendered, and `render`, `connectivity`,
+`step` and a `collisions` pass become INCONCLUSIVE (never PASS on a part that was not built).
+
+Fixtures: `step_gates` (verdicts with a stub venv), `step_parts` (real build123d: mixed project, collisions on both
+parts, the 0-face STEP; its venv subcases SKIP without the venv).
+
+**Not done:** OpenSCAD mesh -> STEP (rejected: empty or triangulated STEP); STEP for organic parts; build123d twins of
+`patterns.scad` helpers (only when a part needs them); `check_sensitivity.py` on `.py` parts; the bbox tolerance of a
+`.py` part is still derived from OpenSCAD's default `$fa`/`$fs` (looser than its 0.01 mm deflection).
 
 ## Part relations (`check_relations.py`, gate `relations`, P49b, added 2026-11-29)
 

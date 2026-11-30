@@ -40,7 +40,7 @@ review and was still wrong; each such case is logged in [`INCIDENTS.json`](INCID
 
 | Measure | Value |
 |---|---|
-| Regression suite (`scad-modeler/tests/run_all.sh`) | 171 tests (fixtures incl. 217 semantic mutants, plus the GenKit suite), all green; CI on every push |
+| Regression suite (`scad-modeler/tests/run_all.sh`) | 173 tests (fixtures incl. 222 semantic mutants, plus the GenKit suite), all green; CI on every push |
 | Planted-defect benchmark ([`bench/PIPELINE_BENCH_2026-11-01.md`](bench/PIPELINE_BENCH_2026-11-01.md)) | 35/35 defects caught by the named check, 0/9 false alarms on clean controls |
 | Agent evaluation ([`bench/AGENT_EVAL_2026-11-01.md`](bench/AGENT_EVAL_2026-11-01.md)) | 15/15 tasks passed (n = 3 × 5) |
 | Checkers | 33 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
@@ -90,6 +90,9 @@ Linux also needs `xvfb`), and [`uv`](https://docs.astral.sh/uv/) for the Python 
 
    Optional, for `check_fea.py` (linear static FEA): `bash "$SKILLS/scad-modeler/scripts/setup_env.sh" --fea`
    (~200 MB in `~/.local/share/scad-modeler/venv-fea`; gmsh in it is GPL and runs as a separate process).
+
+   Optional, for STEP output (build123d parts `parts/<name>.py`): `bash "$SKILLS/scad-modeler/scripts/setup_env.sh" --step`
+   (~575 MB in `~/.local/share/scad-modeler/venv-step`: build123d 0.13.0 on OpenCASCADE).
 
 3. Check what this machine can do:
 
@@ -272,6 +275,7 @@ tree — which check applies to which situation):
 | `check_relations.py` | `relations.json`: declared design intent between parts (coaxial, coplanar, parallel, perpendicular, mirror-symmetric), measured on the positioned meshes: a lid 0.3 mm proud, a bracket 3° off |
 | `check_metal_strength.py` | `metal_loads.json`: steel/aluminium fatigue (Marin factors, Goodman/Gerber/ASME), bolted joints (stiffness, preload, separation, bolt fatigue), fillet/butt welds under combined load (Shigley ch. 6, 8, 9) |
 | `check_fea.py` | `fea.json`: optional linear static FEA (gmsh + scikit-fem, `setup_env.sh --fea`): peak von Mises and deflection of a rendered part, accepted only when 3 mesh levels agree within 5 %; a singular fixed edge reports NOT CONVERGED instead of a number |
+| `check_step.py` | a build123d part's STEP (`parts/<name>.py`, `setup_env.sh --step`) that is empty (0 faces: what STL -> STEP conversion writes without an error) or not the same shape as its STL (B-rep vs mesh volume within area x 0.01 mm); the part's STL goes through every mesh check above |
 | `check_metal_dfm.py` | `dfm.json`: CNC inside corners narrower than the tool, holes deeper than 4×d, pockets beyond the tool reach (measured on the mesh); CNC undercuts not reachable from the declared setups; sheet metal bend radius, minimum flange, bend relief, hole-to-bend and hole-to-edge distance, K-factor flat length and a DXF flat pattern for laser/waterjet; weld torch access |
 | `slicer_oracle.py` | optional: slices with Bambu Studio's CLI and reports where the slicer needs support that `check_printability.py` passed |
 | `references/metal_parts.scad` | ISO 4762/4032/7089 screws, nuts, washers, 60xx/62xx bearings, DIN 6885 keys, IPE beams, RHS tubes, dimensions from cited tables; an unknown size stops the render instead of guessing |
@@ -322,7 +326,7 @@ saves a `.bak.<time>` copy, refuses a settings file that is not valid JSON).
 ## Development
 
 ```bash
-bash scad-modeler/tests/run_all.sh   # 171 tests, 30-75 minutes
+bash scad-modeler/tests/run_all.sh   # 173 tests, 30-75 minutes
 bash scripts/test_install.sh         # installer guard
 bash scripts/test_plugin.sh          # plugin install from a local marketplace (needs the claude CLI)
 ```
@@ -355,6 +359,9 @@ Not implemented, or only partly:
   use closed-form formulas (each case type lists what it does not model in
   `references/validation.md`); creep is not modelled, and printed parts are
   anisotropic in a way generic values capture only roughly;
+- **STEP** — only parts written in build123d (`parts/<name>.py`, optional STEP venv)
+  leave as STEP; OpenSCAD parts and organic parts do not (mesh -> STEP gives an empty
+  file), and `patterns.scad` has no build123d twins yet;
 - **only what is declared is checked** — loads, relations, tolerance chains and
   materials come from the user; an undeclared load or intent is not checked;
 - **machine safety and certification** — no EN ISO 12100 risk assessment,
