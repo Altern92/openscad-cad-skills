@@ -98,7 +98,7 @@ firing silently on every run.
 | linear static FEA | `check_fea.py` (`fea`, P51): `fea.json` cases on `build/<part>.stl`, gmsh + scikit-fem P2 in the optional FEA venv, >= 3 mesh levels must agree within 5 %; linear elastic only, no contact or buckling |
 | dynamics | `check_dynamics.py` (`dynamics`, P59): `dynamics.json` mass / centre of mass / inertia per body and assembly, rotary and linear actuator sizing vs the motor datasheet, modal f1 vs a minimum in the FEA venv; rigid bodies, no damping, transient or nonlinear |
 | metal DFM | `check_metal_dfm.py` (`dfm`, P52): `dfm.json` per part `cnc` (inside corner radius vs tool radius, pocket depth vs tool reach, hole depth / d, on the part mesh) or `sheet` (min bend radius, hole-to-bend 4t, hole d >= t, min flange 4t, hole-to-edge, bend relief, K-factor flat length, DXF flat pattern), CNC undercut vs declared `setups`, `weld` torch access; no weld joint types |
-| manufacturing drawing / BOM | `check_drawing.py` (P57; gate `drawing` with drawing.json): 3 orthographic views (ISO first angle, `--third-angle`) with hidden (dashed) and inner edges, sections with hatch, cutting-plane arrows and wall runs, overall size + declared holes dimensioned (optional ordinate), per-dimension tolerances (± or ISO 286) linked to the P45 stack-up, title block, declared ISO 1101 frames only with leaders, DXF + SVG, no overlapping text; every stated dimension re-measured on the STL; `--bom` qty / mass / fasteners; no detail views or ASME |
+| manufacturing drawing / BOM | `check_drawing.py` (P57; gate `drawing` with drawing.json): 3 orthographic views (ISO first angle, `--third-angle`) with hidden (dashed) and inner edges, sections with hatch, cutting-plane arrows and wall runs, overall size + declared holes dimensioned (optional ordinate), per-dimension tolerances (± or ISO 286) linked to the P45 stack-up, title block, declared ISO 1101 frames only with leaders, DXF + SVG, no overlapping text; every stated dimension re-measured on the STL; `--bom` qty / mass / fasteners / purchased parts; declared feature dimensions, detail views, datum triangles, ASME variant (P57d) |
 
 ---
 
@@ -924,6 +924,18 @@ and `parts/<name>.scad`, writes `build/drawings/<name>.dxf` (ezdxf R2000, `$INSU
   per hole coordinate) puts each view axis's hole coordinates on one shared row: a `0` at the datum edge (layer
   `ORD`), one extension line and text per distinct coordinate; holes sharing it share the text, whose key lists them
   (`DIM_H2_X+H3_X`, `data-dim="H2_X+H3_X"`). No jogged extension lines: coordinates under ~3 mm apart overlap.
+- Declared feature dimensions (P57d, drawing.json `parts.<name>.features`, e.g. `"STEP": {"axis": "Z", "from":
+  [20, 20, 10], "to": [44, 20, 15]}`; name = capitals / digits, `_D` suffix prints Ø, never an automatic key): the
+  drawing states the declared `|to - from|` along the axis (front view for X / Z, top view for Y); the gate measures
+  the mesh surface nearest each end on the line through it parallel to the axis (read on a Y = const cut, X = const
+  for a Y feature) -- step heights, slot widths, boss diameters. A model that moved off its declaration FAILs.
+- Detail views (P57d, `parts.<name>.details` `[{"letter": "C", "view": "front" | "top" | "side", "center": [h, v],
+  "radius": r, "scale": 4}]`, centre in the parent view's model axes): circle + letter on the parent view (layer
+  `DETAIL_C`), the parent's outline / edges / hole circles inside it enlarged about its centre in a row after the
+  sections (hidden ones on `HIDDEN_DETAIL_C`), label `DETAIL C (4:1)` (`DIM_SCALE_C`, `data-dim="SCALE_C"`), and
+  every linear dimension of the parent view with both ends inside the circle repeated as `C_<key>` (true size). The
+  gate compares the label with the declared scale and re-measures each `C_<key>` like its parent. A letter used by a
+  section, radius / scale <= 0, unknown view = exit 4. Hole Ø labels are not repeated in a detail.
 - Tolerances per dimension (drawing.json `parts.<name>.tolerances`, keyed by the dimension keys above):
   `[lower, upper]` mm or an ISO 286 class (`"H7"`, deviations from `check_fits.py`'s table at the stated size).
   Printed after the value, upper deviation first: `60.00 +0.100/-0.100`, `Ø8.00 H7 +0.015/+0.000` (that order is
@@ -944,10 +956,18 @@ and `parts/<name>.scad`, writes `build/drawings/<name>.dxf` (ezdxf R2000, `$INSU
 - Layout: dimension rows sorted shortest-first per view side, the gap between views widened to `6 x rows + 12` mm
   (at least 25); each hole's Ø / name label goes to the first diagonal spot, stepping outward, whose text box hits no
   other text. Text boxes are estimated at 0.6 x height per character.
+- Datum feature symbols (P57d): every declared datum gets a filled triangle (DXF SOLID, SVG filled polygon, layer
+  `DATUM_<letter>`) with its base on the feature (a face's edge-on line in the front view, the top view for ±Y; a hole's
+  rim), pointing away from the material, and a leader to its framed letter on the first spot free of text. The shape
+  follows the common ISO 5459 / ASME Y14.5 datum feature symbol; neither standard read (unverified).
 - GD&T only as declared in drawing.json `parts.<name>.datums` / `gdt` (example in the script docstring), drawn as text
   frames that name their feature, each with a leader and arrow to it (layer `LEADER_<n>`, n = order in `gdt`): a face's
   edge-on line in the front view (the top view for ±Y), a hole's rim in its axis view. ISO 1101 rules enforced (exit 4): form tolerances take no datum, orientation and
   runout need one, flatness on a face, circularity / cylindricity on a hole, tol > 0, datums declared.
+- ASME variant (P57d, drawing.json `"standard": "ASME"`): third angle unless `"projection": "first"`, title block
+  line `DIMENSIONING ASME Y14.5-2018`, no ISO 5456-2 label, general tolerance "not declared" unless given. Units stay
+  mm; the frames, datum symbols and symbol glyphs are the same as the ISO ones (ASME Y14.5 not read; unverified that
+  nothing else differs). Any other `standard` = exit 4.
 
 **The gate.** After writing (or with `--check-only` on the files on disk), every dimension text is read back from the
 DXF and the SVG and compared with a fresh measurement: bounding box, hole across-flats (`measure_hole`) and the hole
@@ -958,14 +978,18 @@ declaration (the drawing states the declared position, the mesh disagrees) all f
 **BOM.** `--bom` writes `build/drawings/bom.csv` (item, qty, material, volume_mm3, mass_g_each, notes): qty per part file
 = LAYOUT entries in layout.scad using it (a name without its own `parts/<name>.scad` needs drawing.json
 `"instances": {"peg_l": "peg"}`, else exit 4); mass = STL volume x `density_g_cm3` (else the density of the part's
-`EXPECTED_MASS`, else empty -- never guessed); fasteners.json screws grouped by `spec` / d / length.
+`EXPECTED_MASS`, else empty -- never guessed); fasteners.json screws grouped by `spec` / d / length. Purchased parts
+(P57d): every fasteners.json `"purchased"` body (qty 1) and every drawing.json `"purchased": {"bearing":
+{"designation": "608-2Z", "qty": 2, "mass_g": 12}}` entry (it overrides a body of the same name) is a row with its
+designation (else the name), qty and the declared mass or blank -- never volume x density; qty not an integer >= 1,
+a negative mass or a non-string designation = exit 4.
 
-**Not done:** detail views, edges behind the cutting plane, dimensions beyond the bounding box, declared holes and
-section mid-line runs (a wall face exactly on a mid-line makes that run ambiguous), datum triangles and datum leaders,
-jogged ordinate extension lines, the stack-up nominal (only its tolerance is linked), ASME Y14.5 symbols, purchased
-parts in the BOM, multi-sheet layout, text that overlaps lines (only text-on-text is avoided). Hidden-line
-cost is pieces x triangles (fine for a few thousand faces, slow on a 100k-face mesh). Fixtures `drawing_bom`,
-`drawing_views`, `drawing_tol_sections`.
+**Not done:** edges behind the cutting plane, automatic dimensions beyond the bounding box, declared holes, declared
+features and section mid-line runs (a wall face exactly on a mid-line makes that run ambiguous), jogged ordinate
+extension lines, the stack-up nominal (only its tolerance is linked), ASME-specific symbols and decimal inch,
+multi-sheet layout, text that overlaps lines (only text-on-text is avoided; a datum leader may cross a dimension line).
+Hidden-line cost is pieces x triangles (fine for a few thousand faces, slow on a 100k-face mesh). Fixtures
+`drawing_bom`, `drawing_views`, `drawing_tol_sections`, `drawing_details`.
 
 ## Linear static FEA (`check_fea.py`, gate `fea`, P51, added 2026-11-30)
 

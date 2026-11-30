@@ -18,12 +18,22 @@ DRAWING  (--part NAME): reads build/NAME.stl and parts/NAME.scad, writes build/d
     (check_features.py): Ø d as declared, centre position from the datum corner (bounding-box minimum),
     in the view that looks along the hole axis. "hole_dims": "ordinate" puts each view axis's hole coordinates on
     one shared row from a "0" at the datum edge; holes on the same coordinate share one text (key "H1_X+H4_X").
+  * declared feature dimensions (drawing.json parts.<name>.features {"STEP": {"axis": "Z", "from": [x, y, z],
+    "to": [x, y, z]}}; "_D" suffix prints Ø): the drawing states |to - from| along the axis (front view for X / Z,
+    top for Y); the gate measures the mesh surfaces nearest from and to on lines along the axis.
+  * detail views (parts.<name>.details [{"letter": "C", "view": "front", "center": [h, v], "radius": r, "scale": 4}],
+    centre in the parent view's model axes): circle + letter on the parent (layer DETAIL_C), its lines inside the circle
+    enlarged in a row after the sections, label "DETAIL C (4:1)" (key SCALE_C, compared with the declared scale), and
+    each linear dimension of the parent view with both ends inside repeated as C_<key> and re-measured.
   * per-dimension tolerances (drawing.json parts.<name>.tolerances {"X": [-0.1, 0.1], "H1_D": "H7"}, keys as the
     drawing's dimension keys; ISO 286 classes from check_fits.py's table) printed after the value, upper deviation
     first: "Ø8.00 H7 +0.015/+0.000". A stackup.json (P45) link with "drawing": "<part>.<key>" must carry the same
     deviations as the drawing, else FAIL.
   * title block: part, material, scale 1:1, units mm, projection label + symbol, general tolerance
-    (ISO 2768-m unless drawing.json says otherwise).
+    (ISO 2768-m unless drawing.json says otherwise). "standard": "ASME": third angle unless "projection": "first",
+    "DIMENSIONING ASME Y14.5-2018", general tolerance "not declared" unless given; still mm (ASME text not read).
+  * datum feature symbols: each declared datum gets a filled triangle (DXF SOLID, layer DATUM_<letter>) with its base
+    on the feature, pointing out of the material, and a leader to the framed letter (ISO 5459 not read).
   * GD&T only as declared in drawing.json (ISO 1101 feature control frames, drawn as text frames). Nothing is
     invented: no declaration, no frame. Each frame has a leader (layer LEADER_<n>, n = order in "gdt") with an
     arrow on its feature: a face's edge-on line in the front (top for +-Y) view, or a hole's rim.
@@ -38,7 +48,9 @@ BOM  (--bom): build/drawings/bom.csv for the assembly in layout.scad. One row pe
   LAYOUT entries using it (an entry whose name is not a parts/*.scad file needs drawing.json "instances"
   {"peg_l": "peg"}; unmapped = exit 4), volume from build/<part>.stl, mass = volume x density (drawing.json
   density_g_cm3, else the `@ <g/cm3>` of the part's EXPECTED_MASS; neither = empty, not guessed). Fasteners from
-  fasteners.json, grouped by spec / d / length.
+  fasteners.json, grouped by spec / d / length. Purchased parts: fasteners.json "purchased" bodies (qty 1) and
+  drawing.json "purchased" {"bearing": {"designation": "608-2Z", "qty": 2, "mass_g": 12}} -> designation, qty and
+  the declared mass or blank (never volume x density).
 
 drawing.json (project root, optional):
   {"projection": "first" | "third", "general_tolerance": "ISO 2768-m",
@@ -54,10 +66,10 @@ drawing.json (project root, optional):
 --all (validate_scad.sh --all, only when drawing.json exists): every part in drawing.json "parts"; a drawing
 already on disk is re-checked (--check-only), a missing one is made.
 
-NOT DONE: detail views, visible edges behind the cutting plane in the section view, auto-dimensioning beyond the
-bounding box, declared holes and section mid-line runs, datum triangles / leaders for datums, ASME Y14.5 variant,
-jogged ordinate extension lines (coordinates under ~3 mm apart overlap), a stack-up link checking the nominal as
-well as the tolerance. Wall runs are read on the mid-lines only: a wall
+NOT DONE: visible edges behind the cutting plane in the section view, auto-dimensioning beyond the bounding box,
+declared holes / features and section mid-line runs, hole Ø labels in detail views, ASME-specific symbols and inch,
+jogged ordinate extension lines (coordinates under ~3 mm apart overlap), text-over-line clashes, a stack-up link
+checking the nominal as well as the tolerance. Wall runs are read on the mid-lines only: a wall
 face lying exactly on a mid-line makes that run ambiguous.
 
 Usage:
@@ -102,6 +114,10 @@ SHARP_DEG = 20.0   # dihedral above which a mesh edge is a drawn edge (a $fn >= 
 PIECE = 0.5    # mm: drawn edges are classified visible / hidden in pieces this long
 HATCH = 2.0    # mm between section hatch lines
 LOOKV = {"Z": (0, 1), "Y": (0, 2), "X": (1, 2)}   # cut plane normal -> (horizontal, vertical) axes of the cut face
+LOOK = {"Z": "TOP", "X": "SIDE", "Y": "FRONT"}      # hole axis -> the view that looks along it
+FEATV = {"X": "FRONT", "Z": "FRONT", "Y": "TOP"}    # feature dimension axis -> the view it is drawn in
+VIEWAX = {"front": ("FRONT", 0, 2), "top": ("TOP", 0, 1), "side": ("SIDE", 1, 2)}   # detail parent: (view, h, v)
+FEAT_RE = re.compile(r"(?!H\d+_D$)[A-Z][A-Z0-9]+(_D)?")   # never an automatic key (X, H1_X, A_W1, C_SLOT, SCALE_C)
 
 
 class Usage(Exception):
@@ -158,7 +174,81 @@ def hole_centre(mesh, h):
     return (to3d @ [poly.centroid.x, poly.centroid.y, 0.0, 1.0])[:3]
 
 
-def measure(mesh, holes, secs=()):
+def num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def get_features(spec):
+    """drawing.json parts.<name>.features {"STEP": {"axis": "Z", "from": [x, y, z], "to": [x, y, z]}} -> [(name, axis,
+    from, to)]. The dimension is the distance along axis between the mesh surfaces nearest from and to."""
+    out = []
+    for name, f in spec.get("features", {}).items():
+        ok = (isinstance(f, dict) and f.get("axis") in AX and all(isinstance(f.get(e), list) and len(f[e]) == 3
+                                                                   and all(map(num, f[e])) for e in ("from", "to")))
+        if not FEAT_RE.fullmatch(name) or not ok:
+            raise Usage(f'feature {name!r}: needs a name like "STEP" / "BOSS_D" (capitals and digits, _D for a '
+                        'diameter, not an automatic key like H1_D) and {"axis": "X"|"Y"|"Z", "from": [x, y, z], "to": [x, y, z]}')
+        k = AX.index(f["axis"])
+        a, b = np.array(f["from"], float), np.array(f["to"], float)
+        if abs(b[k] - a[k]) < 1e-6:
+            raise Usage(f"feature {name}: from and to are at the same {f['axis']}; the dimension runs along its axis")
+        out.append((name, f["axis"], a, b))
+    return out
+
+
+def surface_at(mesh, axis, p):
+    """Coordinate along axis of the mesh surface nearest p on the line through p parallel to axis (inf: none),
+    read on the cut face of a plane through p (Y = p.y, or X = p.x for a Y feature)."""
+    P = "Y" if axis != "Y" else "X"
+    hi_, vi = LOOKV[P]
+    k = AX.index(axis)
+    lo, hi = mesh.bounds
+    reg = section_region(mesh, P, p[AX.index(P)], hi_, vi)
+    c, other = (0, vi) if k == hi_ else (1, hi_)
+    ends = [[lo[k] - 1, p[other]], [hi[k] + 1, p[other]]]
+    x = reg.boundary.intersection(LineString(ends if c == 0 else [e[::-1] for e in ends]))
+    vals = [q[c] for g in getattr(x, "geoms", [x]) if not g.is_empty for q in g.coords]
+    return min(vals, key=lambda v: abs(v - p[k]), default=float("inf"))
+
+
+def base_dims(lo, hi, holes, feats):
+    """Linear dimensions (view, axis, 3D a, 3D b, key): overall size, hole centres from the datum faces, features."""
+    dims = [("FRONT", "X", lo, [hi[0], lo[1], lo[2]], "X"), ("FRONT", "Z", lo, [lo[0], lo[1], hi[2]], "Z"),
+            ("TOP", "Y", lo, [lo[0], hi[1], lo[2]], "Y")]
+    for i, h in enumerate(holes, 1):
+        for k in range(3):
+            if AX[k] != h["axis"]:
+                b = np.array(h["point"], dtype=float)
+                a = b.copy(); a[k] = lo[k]          # from the datum face to the hole centre
+                dims.append((LOOK[h["axis"]], AX[k], a, b, f"H{i}_{AX[k]}"))
+    for name, axis, a, b in feats:
+        dims.append((FEATV[axis], axis, a, b, name))
+    return dims
+
+
+def get_details(spec, holes, feats, secs, lo, hi):
+    """drawing.json parts.<name>.details [{"letter": "C", "view": "front", "center": [h, v], "radius": r, "scale": 5}]
+    (center in the parent view's model axes: front X-Z, top X-Y, side Y-Z) -> [(letter, view, h, v, center, r,
+    scale, {"C_<key>": key})]: every linear dimension of that view with both ends inside the circle is repeated."""
+    out, used = [], {q[0] for q in secs}
+    for d in spec.get("details", []):
+        L, v, c, r, sc = (d.get(k) for k in ("letter", "view", "center", "radius", "scale"))
+        if not (re.fullmatch(r"[A-Z]", str(L)) and v in VIEWAX and isinstance(c, list) and len(c) == 2
+                and all(map(num, c)) and num(r) and r > 0 and num(sc) and sc > 0):
+            raise Usage('detail needs {"letter": "C", "view": "front" | "top" | "side", "center": [h, v], '
+                        '"radius": > 0, "scale": > 0}')
+        if L in used:
+            raise Usage(f"detail {L}: letter already used by a section or another detail; give each its own")
+        used.add(L)
+        V, h_, v_ = VIEWAX[v]
+        inside = lambda p: np.hypot(p[h_] - c[0], p[v_] - c[1]) <= r
+        keys = {f"{L}_{key}": key for view, _, a, b, key in base_dims(lo, hi, holes, feats)
+                if view == V and inside(a) and inside(b)}
+        out.append((L, V, h_, v_, np.array(c, float), float(r), float(sc), keys))
+    return out
+
+
+def measure(mesh, holes, secs=(), feats=(), dets=()):
     """Every dimension key the drawing may state -> value measured on the mesh now."""
     lo, hi = mesh.bounds
     m = {AX[i]: float(hi[i] - lo[i]) for i in range(3)}
@@ -173,10 +263,15 @@ def measure(mesh, holes, secs=()):
                 m[f"H{i}_{AX[k]}"] = float(c[k] - lo[k])
     for sec in secs:
         m.update({k: float(b - a) for k, (a, b, _) in section_dims(mesh, sec).items()})
+    for name, axis, a, b in feats:
+        m[name] = abs(surface_at(mesh, axis, b) - surface_at(mesh, axis, a))
+    for L, _, _, _, _, _, sc, keys in dets:
+        m.update({dk: m[k] for dk, k in keys.items()})
+        m["SCALE_" + L] = sc
     return m
 
 
-def stated(mesh, holes, secs=()):
+def stated(mesh, holes, secs=(), feats=(), dets=()):
     """What the drawing writes: measured bounding box, declared hole Ø and declared centre from the datum corner,
     section wall runs as cut from the mesh."""
     lo, hi = mesh.bounds
@@ -188,6 +283,11 @@ def stated(mesh, holes, secs=()):
                 s[f"H{i}_{AX[k]}"] = h["point"][k] - lo[k]
     for sec in secs:
         s.update({k: float(b - a) for k, (a, b, _) in section_dims(mesh, sec).items()})
+    for name, axis, a, b in feats:
+        s[name] = abs(b[AX.index(axis)] - a[AX.index(axis)])
+    for L, _, _, _, _, _, sc, keys in dets:
+        s.update({dk: s[k] for dk, k in keys.items()})
+        s["SCALE_" + L] = sc
     return s
 
 
@@ -216,13 +316,16 @@ class Sheet:
     def text(self, p, s, layer="NOTE", rot=0, key=None, h=TXT):
         self.items.append(("text", (float(p[0]), float(p[1]), s, rot, key, h), layer))
 
+    def solid(self, pts, layer):
+        self.items.append(("solid", [tuple(map(float, p)) for p in pts], layer))
+
     def box(self, x0, y0, x1, y1, layer="TITLE"):
         self.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], layer)
 
     def bounds(self):
         pts = []
         for kind, g, _ in self.items:
-            if kind in ("poly", "line"):
+            if kind in ("poly", "line", "solid"):
                 pts += g
             elif kind == "circle":
                 pts += [(g[0] - g[2], g[1] - g[2]), (g[0] + g[2], g[1] + g[2])]
@@ -258,6 +361,8 @@ class Sheet:
                 msp.add_line(*g, dxfattribs=a)
             elif kind == "circle":
                 msp.add_circle(g[:2], g[2], dxfattribs=a)
+            elif kind == "solid":
+                msp.add_solid(g, dxfattribs=a)
             else:
                 x, y, s, rot, key, h = g
                 msp.add_text(re.sub(r"[^\x00-\xff]", "", s).strip(), height=h, rotation=rot,
@@ -287,6 +392,9 @@ class Sheet:
             elif kind == "line":
                 (x0, y0), (x1, y1) = g
                 out.append(f'<line x1="{X(x0):.3f}" y1="{Y(y0):.3f}" x2="{X(x1):.3f}" y2="{Y(y1):.3f}" {st}/>')
+            elif kind == "solid":
+                pts = " ".join(f"{X(x):.3f},{Y(y):.3f}" for x, y in g)
+                out.append(f'<polygon class="{layer}" points="{pts}" fill="#000" stroke="none"/>')
             elif kind == "circle":
                 out.append(f'<circle cx="{X(g[0]):.3f}" cy="{Y(g[1]):.3f}" r="{g[2]:.3f}" fill="none" {st}/>')
             else:
@@ -499,28 +607,25 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
     lo, hi = mesh.bounds
     size = hi - lo
     secs = get_sections(spec, mesh)
-    s = stated(mesh, holes, secs)
+    feats = get_features(spec)
+    dets = get_details(spec, holes, feats, secs, lo, hi)
+    s = stated(mesh, holes, secs, feats, dets)
     ordinate = spec.get("hole_dims") == "ordinate"
     side_hs = 1 if third else -1      # third: view from the right (+Y to the right); first: from the left (-Y)
     # view: horizontal axis, its sign, vertical axis, depth axis, sign of the depth axis toward the viewer
     geo = {"FRONT": (0, 1, 2, 1, -1), "TOP": (0, 1, 1, 2, 1), "SIDE": (1, side_hs, 2, 0, side_hs)}
-    look = {"Z": "TOP", "X": "SIDE", "Y": "FRONT"}
+    look = LOOK
     for sec in secs:
         geo["SECTION_" + sec[0]] = geo[look[sec[1]]]
     # dimensions first (view, axis, a, b, key), so the gaps between views fit their rows; in each row group the
     # shortest dimension sits nearest the view (extension lines do not cross other dimension texts)
-    dims = [("FRONT", "X", lo, [hi[0], lo[1], lo[2]], "X"), ("FRONT", "Z", lo, [lo[0], lo[1], hi[2]], "Z"),
-            ("TOP", "Y", lo, [lo[0], hi[1], lo[2]], "Y")]
-    ords = {}       # ordinate: (view, axis) -> [(key, 3D centre)], one shared row per group
-    for i, h in enumerate(holes, 1):
-        for k in range(3):
-            if AX[k] != h["axis"]:
-                b = np.array(h["point"], dtype=float)
-                a = b.copy(); a[k] = lo[k]          # from the datum face to the hole centre
-                if ordinate:
-                    ords.setdefault((look[h["axis"]], AX[k]), []).append((f"H{i}_{AX[k]}", b))
-                else:
-                    dims.append((look[h["axis"]], AX[k], a, b, f"H{i}_{AX[k]}"))
+    ords, dims = {}, []     # ordinate: (view, axis) -> [(key, 3D centre)], one shared row per group
+    bd = {d[4]: d for d in base_dims(lo, hi, holes, feats)}
+    for d in bd.values():
+        if ordinate and re.fullmatch(r"H\d+_[XYZ]", d[4]):
+            ords.setdefault((d[0], d[1]), []).append((d[4], d[3]))
+        else:
+            dims.append(d)
     for sec in secs:
         k, (hi_, vi) = AX.index(sec[1]), LOOKV[sec[1]]
         for key, (a_, b_, mid) in section_dims(mesh, sec).items():
@@ -549,6 +654,16 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
         x += gap(v, False)
         org[v] = (x, 0.0)
         x += size[geo[v][0]]
+    drow = {}
+    for L, V, _, _, _, r, sc, keys in dets:     # detail views after the sections; org = the detail circle's centre
+        v = "DETAIL_" + L
+        for dk in sorted(keys, key=lambda k: abs(s[k])):
+            g = (v, AX.index(bd[keys[dk]][1]) == geo[V][0])
+            drow[dk] = nrows.get(g, 0)
+            nrows[g] = drow[dk] + 1
+        x += gap(v, False)
+        org[v] = (x + r * sc, r * sc)
+        x += 2 * r * sc
     sh = Sheet()
 
     def to2(view, p):
@@ -587,16 +702,18 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
 
     def dim(view, axis, a, b, key, value, n):
         """Linear dimension between 3D points a and b along `axis`, row n below (horizontal) or left (vertical)."""
-        hi_, _, _, _, _ = geo[view]
-        ox, oy = org[view]
-        pa, pb = to2(view, a), to2(view, b)
-        if AX.index(axis) == hi_:
-            y = oy - 8 - 6 * n
+        horiz = AX.index(axis) == geo[view][0]
+        dimension(to2(view, a), to2(view, b), horiz, org[view][1 if horiz else 0], key, value, n)
+
+    def dimension(pa, pb, horiz, base, key, value, n):
+        """Dimension between sheet points pa and pb, row n below y = base (horizontal) or left of x = base."""
+        if horiz:
+            y = base - 8 - 6 * n
             sh.line((pa[0], pa[1]), (pa[0], y - 1)); sh.line((pb[0], pb[1]), (pb[0], y - 1))
             sh.line((pa[0], y), (pb[0], y))
             sh.text(((pa[0] + pb[0]) / 2 - 3, y + 0.8), dim_txt(key, value, tols), "DIM_" + key, key=key)
         else:
-            x = ox - 8 - 6 * n
+            x = base - 8 - 6 * n
             sh.line((pa[0], pa[1]), (x - 1, pa[1])); sh.line((pb[0], pb[1]), (x - 1, pb[1]))
             sh.line((x, pa[1]), (x, pb[1]))
             sh.text((x - 0.8, (pa[1] + pb[1]) / 2 - 3), dim_txt(key, value, tols), "DIM_" + key, rot=90, key=key)
@@ -645,6 +762,27 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
         sh.line(c + 0.7 * r * np.array([dx, dy]), corner)
         sh.text((x, y + 2.7), lab, f"DIM_H{i}_D", key=f"H{i}_D")
         sh.text((x, y), f"hole{i}", h=1.8)
+    for L, V, h_, v_, c, r, sc, keys in dets:
+        # detail: circle + letter on the parent view; the parent's lines inside it, enlarged sc times about its centre
+        c3 = lo.copy(); c3[h_], c3[v_] = c
+        C, D0, R = to2(V, c3), np.array(org["DETAIL_" + L]), r * sc
+        disk = Point(C).buffer(r, 64)
+        tf = lambda q: D0 + sc * (np.asarray(q) - C)
+        for kind, g, layer in list(sh.items):
+            if layer not in ("VIEW_" + V, "EDGES_" + V, "HIDDEN_" + V, "HOLES", "CENTER") or kind == "text":
+                continue
+            g = list(Point(g[:2]).buffer(g[2], 64).exterior.coords) if kind == "circle" else g
+            lay = (layer.split("_")[0] + "_" if layer.startswith(("HIDDEN", "CENTER")) else "") + "DETAIL_" + L
+            for pl in polylines(LineString(g).intersection(disk), 1e-6):
+                sh.poly([tf(q) for q in pl], lay)
+        sh.circle(C, r, "DETAIL_" + L)
+        sh.text(C + 0.7071 * r + 1, L, "DETAIL_" + L)
+        sh.circle(D0, R, "DETAIL_" + L)
+        sh.text((D0[0] - R, D0[1] + R + 3), f"DETAIL {L} ({sc:g}:1)", "DIM_SCALE_" + L, key="SCALE_" + L)
+        for dk, k in keys.items():
+            _, axis, a, b, _ = bd[k]
+            horiz = AX.index(axis) == geo[V][0]
+            dimension(tf(to2(V, a)), tf(to2(V, b)), horiz, D0[1] - R if horiz else D0[0] - R, dk, s[dk], drow[dk])
     for nm, axis, at in secs:   # cutting plane: chain line where the plane is seen edge-on, arrows, letter at both ends
         k = AX.index(axis)
         v = "FRONT" if axis == "Z" else "TOP"
@@ -683,6 +821,22 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
     y = lo2[1] - 8
     for d, on in sorted(datums.items()):
         sh.text((lo2[0], y), f"DATUM {d}: {'face ' + on if on in FACES else on.replace('hole', 'hole ')}"); y -= 5
+        # datum feature symbol: filled triangle with its base on the feature, leader to the framed letter, outside
+        tip = anchor(on)
+        if on in FACES:
+            n3 = np.zeros(3); n3[AX.index(on[1])] = 1 if on[0] == "+" else -1
+            v = "TOP" if on[1] == "Y" else "FRONT"
+            out = to2(v, lo + n3) - to2(v, lo)
+        else:
+            out = np.array([-1.0, -1.0])
+        out /= np.linalg.norm(out)
+        t = np.array([-out[1], out[0]])
+        spots = [tuple(tip + (8.1 + 4 * j) * out - 2.5) for j in range(8)]      # letter box: first spot free of text
+        q = np.array(spots[sh.free(spots, 5, 5)]) + 2.5
+        sh.solid([tip + 1.5 * t, tip - 1.5 * t, tip + 2.6 * out], f"DATUM_{d}")
+        sh.line(tip + 2.6 * out, q - 2.5 * out, f"DATUM_{d}")
+        sh.box(q[0] - 2.5, q[1] - 2.5, q[0] + 2.5, q[1] + 2.5, f"DATUM_{d}")
+        sh.text((q[0] - 0.75, q[1] - 1.25), d, f"DATUM_{d}")
     for j, g in enumerate(frames, 1):
         cells = [g["symbol"].upper(), ("Ø" if g.get("diameter") else "") + f"{g['tol_mm']:g}"] + list(g.get("datums", []))
         feat = "face " + g["on"] if g["on"] in FACES else g["on"].replace("hole", "hole ")
@@ -697,9 +851,11 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
         sh.poly([tip, tip - 2.5 * u + 0.8 * nrm, tip - 2.5 * u - 0.8 * nrm, tip], f"LEADER_{j}")
         y -= 6
     # title block, lower right
-    proj = "THIRD ANGLE (ISO 5456-2)" if third else "FIRST ANGLE (ISO 5456-2)"
+    asme = cfg.get("standard") == "ASME"
+    proj = ("THIRD ANGLE" if third else "FIRST ANGLE") + ("" if asme else " (ISO 5456-2)")
     lines = [f"PART {name}", f"MATERIAL {spec.get('material', 'not declared')}", "SCALE 1:1", "UNITS mm",
-             f"GENERAL TOLERANCE {cfg.get('general_tolerance', 'ISO 2768-m')}", proj]
+             f"GENERAL TOLERANCE {cfg.get('general_tolerance', 'not declared' if asme else 'ISO 2768-m')}", proj]
+    lines += ["DIMENSIONING ASME Y14.5-2018"] if asme else []
     lo2, hi2 = sh.bounds()
     x0, y0 = max(hi2[0] - 95, lo2[0]), min(y, lo2[1]) - 6 - 6 * len(lines)
     sh.box(x0, y0, x0 + 95, y0 + 6 * len(lines) + 2)
@@ -741,6 +897,13 @@ def gate(meas, sources, tol, tols):
                 fails.append(f"FAIL: {src}: dimension {key} = {txt} matches no measured feature -- Hint: "
                              f"declare the feature (EXPECTED_HOLE) or regenerate the drawing")
                 continue
+            if key.startswith("SCALE_"):
+                m = re.fullmatch(r"DETAIL ([A-Z]) \((\d+(?:\.\d+)?):1\)", txt.strip())
+                if not m or m.group(1) != key[6:] or abs(float(m.group(2)) - meas[key]) > 1e-9:
+                    fails.append(f"FAIL: {src}: {key} label '{txt}', drawing.json declares DETAIL {key[6:]} "
+                                 f"({meas[key]:g}:1) -- Hint: regenerate the drawing; set a detail's scale in "
+                                 f"drawing.json, never on the drawing")
+                continue
             m = DIM_RE.fullmatch(txt.strip())
             if not m:
                 fails.append(f"FAIL: {src}: dimension {key} text '{txt}' is not a number -- Hint: regenerate")
@@ -780,15 +943,22 @@ def drawing(args, cfg):
     secs = get_sections(spec, mesh)
     if spec.get("hole_dims", "ordinate") != "ordinate":
         raise Usage(f"hole_dims {spec['hole_dims']!r}: only \"ordinate\" (default: one row per hole coordinate)")
-    tols = tolerances(spec, stated(mesh, holes, secs))
-    third = args.third_angle or cfg.get("projection") == "third"
+    std = cfg.get("standard", "ISO")
+    if std not in ("ISO", "ASME"):
+        raise Usage(f"standard {std!r}: \"ISO\" (default) or \"ASME\"")
+    feats = get_features(spec)
+    dets = get_details(spec, holes, feats, secs, *mesh.bounds)
+    tols = tolerances(spec, stated(mesh, holes, secs, feats, dets))
+    for L, _, _, _, _, _, _, keys in dets:      # a detail repeats its parent dimension's tolerance
+        tols.update({dk: tols[k] for dk, k in keys.items() if k in tols})
+    third = args.third_angle or cfg.get("projection", "third" if std == "ASME" else "first") == "third"
     out_dir = os.path.join(args.build_dir, "drawings")
     dxf, svg = os.path.join(out_dir, args.part + ".dxf"), os.path.join(out_dir, args.part + ".svg")
     if not args.check_only:
         make(args.part, mesh, holes, spec, cfg, third, out_dir, tols)
     elif not (os.path.isfile(dxf) and os.path.isfile(svg)):
         raise Usage(f"--check-only: no {dxf} / {svg}")
-    meas = measure(mesh, holes, secs)
+    meas = measure(mesh, holes, secs, feats, dets)
     fails = gate(meas, read_dims(dxf, svg), args.tol, tols) + stack_fails(args.project_dir, args.part, meas, tols)
     for f in fails:
         print(f)
@@ -827,13 +997,23 @@ def bom(args, cfg):
         mass = f"{vol * dens / 1000.0:.2f}" if dens is not None else ""     # mm3 x g/cm3 / 1000 = g
         rows.append([part, qty[part], spec.get("material", ""), f"{vol:.1f}", mass, "part"])
     fpath = os.path.join(args.project_dir, "fasteners.json")
+    fj = json.load(open(fpath, encoding="utf-8")) if os.path.isfile(fpath) else {}
     groups = {}
-    if os.path.isfile(fpath):
-        for f in json.load(open(fpath, encoding="utf-8")).get("fasteners", []):
-            k = (f.get("spec", ""), float(f["d"]), float(f["length"]))
-            groups.setdefault(k, []).append(f.get("name", "?"))
+    for f in fj.get("fasteners", []):
+        k = (f.get("spec", ""), float(f["d"]), float(f["length"]))
+        groups.setdefault(k, []).append(f.get("name", "?"))
     for (spec_, d, L), ns in sorted(groups.items()):
         rows.append([f"M{d:g}x{L:g}", len(ns), "", "", "", f"fastener {spec_}".strip() + f" ({', '.join(ns)})"])
+    # purchased parts: fasteners.json "purchased" bodies (1 each) + drawing.json "purchased"; mass only as declared
+    purch = {n: {} for n in fj.get("purchased", {})}
+    for n, p in cfg.get("purchased", {}).items():
+        purch[n] = p
+    for n, p in sorted(purch.items()):
+        q, m, des = p.get("qty", 1), p.get("mass_g"), p.get("designation", n)
+        if (isinstance(q, bool) or not isinstance(q, int) or q < 1 or not isinstance(des, str)
+                or m is not None and (isinstance(m, bool) or not isinstance(m, (int, float)) or m < 0)):
+            raise Usage(f"purchased {n!r}: give {{\"designation\": str, \"qty\": int >= 1, \"mass_g\": number >= 0 (optional)}}")
+        rows.append([des, q, "", "", f"{m:.2f}" if m is not None else "", f"purchased ({n})"])
     out_dir = os.path.join(args.build_dir, "drawings")
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, "bom.csv")
@@ -842,7 +1022,7 @@ def bom(args, cfg):
         w.writerow(["item", "qty", "material", "volume_mm3", "mass_g_each", "notes"])
         w.writerows(rows)
     print(f"PASS: {out}: {len(qty)} part file(s), {sum(qty.values())} placed, "
-          f"{sum(len(v) for v in groups.values())} fastener(s)")
+          f"{sum(len(v) for v in groups.values())} fastener(s), {len(purch)} purchased item(s)")
     return EXIT_OK
 
 

@@ -280,3 +280,19 @@ drawing_sections_first_only	check_drawing	        m.update({k: float(b - a) for 
 drawing_section_dup_letter	check_drawing	        if name in [o[0] for o in out]:	        if False:	drawing_tol_sections
 drawing_arrow_reversed	check_drawing	        q2[k] -= geo["SECTION_" + nm][4]	        q2[k] += geo["SECTION_" + nm][4]	drawing_tol_sections
 drawing_ordinate_first_key	check_drawing	if e.dxf.layer.startswith("DIM_") for k in e.dxf.layer[4:].split("+")}	if e.dxf.layer.startswith("DIM_") for k in e.dxf.layer[4:].split("+")[:1]}	drawing_tol_sections
+bom_purchased_ignored	check_drawing	    for n, p in sorted(purch.items()):	    for n, p in sorted({}.items()):	drawing_bom
+bom_purchased_fasteners_json_ignored	check_drawing	purch = {n: {} for n in fj.get("purchased", {})}	purch = {}	drawing_bom
+bom_purchased_qty_one	check_drawing	q, m, des = p.get("qty", 1), p.get("mass_g")	q, m, des = 1, p.get("mass_g")	drawing_bom
+bom_purchased_unvalidated	check_drawing	        if (isinstance(q, bool) or not isinstance(q, int)	        if False and (isinstance(q, bool) or not isinstance(q, int)	drawing_bom
+feature_hit_not_nearest	check_drawing	return min(vals, key=lambda v: abs(v - p[k]), default=float("inf"))	return max(vals, default=float("inf"))	drawing_details
+feature_stated_from_mesh	check_drawing	        s[name] = abs(b[AX.index(axis)] - a[AX.index(axis)])	        s[name] = abs(surface_at(mesh, axis, b) - surface_at(mesh, axis, a))	drawing_details
+feature_name_unchecked	check_drawing	if not FEAT_RE.fullmatch(name) or not ok:	if not ok:	drawing_details
+detail_all_view_dims	check_drawing	if view == V and inside(a) and inside(b)}	if view == V}	drawing_details
+detail_scale_not_compared	check_drawing	if not m or m.group(1) != key[6:] or abs(float(m.group(2)) - meas[key]) > 1e-9:	if not m or m.group(1) != key[6:]:	drawing_details
+detail_not_enlarged	check_drawing	tf = lambda q: D0 + sc * (np.asarray(q) - C)	tf = lambda q: D0 + (np.asarray(q) - C)	drawing_details
+detail_dims_not_remeasured	check_drawing	        m.update({dk: m[k] for dk, k in keys.items()})	        m.update({dk: 6.0 for dk, k in keys.items()})	drawing_details
+detail_letter_dup_ok	check_drawing	        if L in used:	        if False:	drawing_details
+datum_triangle_inward	check_drawing	out = to2(v, lo + n3) - to2(v, lo)	out = to2(v, lo - n3) - to2(v, lo)	drawing_details
+asme_not_third_angle	check_drawing	cfg.get("projection", "third" if std == "ASME" else "first") == "third"	cfg.get("projection") == "third"	drawing_details
+asme_iso_tolerance	check_drawing	'not declared' if asme else 'ISO 2768-m'	'ISO 2768-m'	drawing_details
+standard_unknown_ok	check_drawing	    if std not in ("ISO", "ASME"):	    if False:	drawing_details

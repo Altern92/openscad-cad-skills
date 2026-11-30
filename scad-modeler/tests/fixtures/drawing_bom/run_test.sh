@@ -157,6 +157,23 @@ B=build/drawings/bom.csv
 for w in "base,1,S235JR,8000.0,62.80" "peg,2,EN AW-6060,1000.0,2.70" 'M4x20,3,,,,"fastener (a, b, c)"' "M3x10,1,,,,fastener (d)"; do
     grep -qF "$w" $B || bad "bom.csv lacks '$w': $(cat $B)"
 done
+# P57d purchased parts: fasteners.json "purchased" bodies + drawing.json "purchased" -> one row each with the
+# designation (else the name), qty (default 1) and the declared mass_g or blank -- never volume x density
+echo "{\"purchased\": {\"servo\": {\"MODE\": \"vit\", \"VIT\": \"servo\"}}, \"fasteners\": [$(f a 4 20)]}" > fasteners.json
+echo '{"instances": {"peg_l": "peg"}, "parts": {"base": {"density_g_cm3": 7.85}, "bearing": {"density_g_cm3": 7.85}},
+ "purchased": {"bearing": {"designation": "608-2Z", "qty": 2, "mass_g": 12}, "insert": {"designation": "M3 heat-set insert", "qty": 8},
+               "servo": {"designation": "MG90S"}}}' > drawing.json
+out=$(run --bom); rc=$?
+[ $rc -eq 0 ] || bad "purchased BOM exit $rc: $out"
+for w in "608-2Z,2,,,12.00,purchased (bearing)" "M3 heat-set insert,8,,,,purchased (insert)" "MG90S,1,,,,purchased (servo)" "M4x20,1,"; do
+    grep -qF "$w" $B || bad "bom.csv lacks '$w': $(cat $B)"
+done
+echo '{"instances": {"peg_l": "peg"}}' > drawing.json
+run --bom >/dev/null; grep -qF "servo,1,,,,purchased (servo)" $B || bad "fasteners.json purchased body without drawing.json entry: $(cat $B)"
+for pj in '{"x": {"qty": 0}}' '{"x": {"qty": 1.5}}' '{"x": {"mass_g": -1}}' '{"x": {"designation": 5}}'; do
+    echo "{\"instances\": {\"peg_l\": \"peg\"}, \"purchased\": $pj}" > drawing.json
+    out=$(run --bom); rc=$?; [ $rc -eq 4 ] || bad "bad purchased $pj: exit $rc, want 4: $out"
+done
 # undeclared density: mass left empty, not guessed; an instance with no part file and no mapping exits 4
 echo '{"instances": {"peg_l": "peg"}}' > drawing.json
 run --bom >/dev/null; grep -qF "base,1,,8000.0," $B || bad "undeclared density not empty: $(cat $B)"
