@@ -319,7 +319,7 @@ saves a `.bak.<time>` copy, refuses a settings file that is not valid JSON).
 ## Development
 
 ```bash
-bash scad-modeler/tests/run_all.sh   # 120 tests, a few minutes
+bash scad-modeler/tests/run_all.sh   # 170 tests, 30-75 minutes
 bash scripts/test_install.sh         # installer guard
 bash scripts/test_plugin.sh          # plugin install from a local marketplace (needs the claude CLI)
 ```
