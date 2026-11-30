@@ -148,7 +148,17 @@ prepares and checks, it does not sign off.
   disagree between sources), an RHS size list, DIN 6885-1:2021 check. **Was:** ISO/DIN bolts, nuts, washers,
   bearings (6000/6200 series), shafts with keyways (DIN 6885), aluminium extrusion profiles, steel sections
   (IPE, RHS), with dimensions from the standards; unknown values assert, never default.
-- [ ] **P57 Manufacturing drawings.** 2D views with dimensions and ISO 1101 GD&T (flatness,
+- [ ] **P57 Manufacturing drawings.** Partial ✅ 2026-11-30: `scripts/check_drawing.py` (on demand, not a
+  validate gate), fixture `drawing_bom`, 7 semantic mutants. Done: DXF (R2000, mm) + SVG with front / top / side views
+  from mesh silhouettes, ISO first angle (`--third-angle`), overall size + every `EXPECTED_HOLE` (Ø, centre from the
+  bbox-min datum corner) dimensioned, title block (part, material, 1:1, mm, projection symbol, ISO 2768-m unless
+  declared), ISO 1101 frames and datums only as declared in `drawing.json` (form / orientation / runout datum rules
+  enforced); gate re-measures every stated number from the STL (stale / edited / hole-off-declaration drawing FAILs);
+  `--bom` bom.csv (qty from LAYOUT + `instances` map, mass = volume x declared density, fasteners.json grouped).
+  Open: hidden lines, section / detail views, visible inner edges (steps, blind holes off the axis view), dimensions
+  beyond bbox + declared holes, leaders from frames to features, per-dimension tolerances and the P45 stack-up link,
+  ASME Y14.5 variant, purchased parts in the BOM, crowded views (dimension rows overlap with many holes), not wired into
+  `validate_scad.sh --all`. **Was:** 2D views with dimensions and ISO 1101 GD&T (flatness,
   position, runout) generated from the model, plus a BOM; ties into the P45 tolerance stack-up.
 - [ ] **P58 Scale.** Partial ✅ 2026-11-29: bounding-box broad phase in `check_collisions.py` (fixture `scale_broadphase`,
   semantic mutants `collisions_no_broadphase` / `collisions_broadphase_no_margin`, generator `tests/tools/synth_assembly.py`;

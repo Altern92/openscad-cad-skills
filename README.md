@@ -40,7 +40,7 @@ review and was still wrong; each such case is logged in [`INCIDENTS.json`](INCID
 
 | Measure | Value |
 |---|---|
-| Regression suite (`scad-modeler/tests/run_all.sh`) | 173 tests (fixtures incl. 222 semantic mutants, plus the GenKit suite), all green; CI on every push |
+| Regression suite (`scad-modeler/tests/run_all.sh`) | 174 tests (fixtures incl. 229 semantic mutants, plus the GenKit suite), all green; CI on every push |
 | Planted-defect benchmark ([`bench/PIPELINE_BENCH_2026-11-01.md`](bench/PIPELINE_BENCH_2026-11-01.md)) | 35/35 defects caught by the named check, 0/9 false alarms on clean controls |
 | Agent evaluation ([`bench/AGENT_EVAL_2026-11-01.md`](bench/AGENT_EVAL_2026-11-01.md)) | 15/15 tasks passed (n = 3 × 5) |
 | Checkers | 33 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
@@ -277,6 +277,7 @@ tree — which check applies to which situation):
 | `check_fea.py` | `fea.json`: optional linear static FEA (gmsh + scikit-fem, `setup_env.sh --fea`): peak von Mises and deflection of a rendered part, accepted only when 3 mesh levels agree within 5 %; a singular fixed edge reports NOT CONVERGED instead of a number |
 | `check_step.py` | a build123d part's STEP (`parts/<name>.py`, `setup_env.sh --step`) that is empty (0 faces: what STL -> STEP conversion writes without an error) or not the same shape as its STL (B-rep vs mesh volume within area x 0.01 mm); the part's STL goes through every mesh check above |
 | `check_metal_dfm.py` | `dfm.json`: CNC inside corners narrower than the tool, holes deeper than 4×d, pockets beyond the tool reach (measured on the mesh); CNC undercuts not reachable from the declared setups; sheet metal bend radius, minimum flange, bend relief, hole-to-bend and hole-to-edge distance, K-factor flat length and a DXF flat pattern for laser/waterjet; weld torch access |
+| `check_drawing.py` | manufacturing drawing on demand: DXF + SVG with three ISO views (first or third angle), overall size and declared holes dimensioned, title block, only the GD&T you declare; every number on the drawing is re-measured on the STL, a stale or edited drawing fails. `--bom`: bom.csv with qty from the layout, mass from volume × density, fasteners |
 | `slicer_oracle.py` | optional: slices with Bambu Studio's CLI and reports where the slicer needs support that `check_printability.py` passed |
 | `references/metal_parts.scad` | ISO 4762/4032/7089 screws, nuts, washers, 60xx/62xx bearings, DIN 6885 keys, IPE beams, RHS tubes, dimensions from cited tables; an unknown size stops the render instead of guessing |
 | `check_rules.py` | runs the whole rules manifest and requires its output be cited before a final report — see `references/rules_enforcement.md` for why prompts alone don't hold up under context load |
@@ -326,7 +327,7 @@ saves a `.bak.<time>` copy, refuses a settings file that is not valid JSON).
 ## Development
 
 ```bash
-bash scad-modeler/tests/run_all.sh   # 173 tests, 30-75 minutes
+bash scad-modeler/tests/run_all.sh   # 174 tests, 30-75 minutes
 bash scripts/test_install.sh         # installer guard
 bash scripts/test_plugin.sh          # plugin install from a local marketplace (needs the claude CLI)
 ```

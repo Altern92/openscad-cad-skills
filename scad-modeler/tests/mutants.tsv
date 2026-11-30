@@ -54,3 +54,4 @@ check_relations	relations_declared
 check_metal_dfm	metal_dfm
 check_fea	fea_gates
 check_step	step_gates
+check_drawing	drawing_bom

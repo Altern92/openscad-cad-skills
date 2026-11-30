@@ -221,3 +221,10 @@ step_faces_only	check_step	if d["solids"] < 1 or d["faces"] < 1:	if d["faces"] <
 step_no_volume_compare	check_step	    if abs(vb - vs) > bound:	    if False:	step_gates
 step_bound_10x	check_step	bound = area * TOL + 1e-6 * abs(vb)	bound = area * TOL * 10 + 1e-6 * abs(vb)	step_gates
 joints_py_parts_ignored	check_joint_graph	 + glob.glob(os.path.join(d, "parts", "*.py"))	 + []	step_parts
+drawing_no_compare	check_drawing	            if abs(stated_v - got) > tol:	            if False:	drawing_bom
+drawing_svg_unread	check_drawing	    out[os.path.basename(svg_path)] = dict(	    _unused = dict(	drawing_bom
+drawing_missing_ok	check_drawing	        for key in sorted(set(meas) - set(dims)):	        for key in []:	drawing_bom
+drawing_hole_pos_declared	check_drawing	                m[f"H{i}_{AX[k]}"] = float(c[k] - lo[k])	                m[f"H{i}_{AX[k]}"] = holes[i - 1]["point"][k] - lo[k]	drawing_bom
+bom_qty_one	check_drawing	        qty[part] = qty.get(part, 0) + 1	        qty[part] = 1	drawing_bom
+bom_mass_units	check_drawing	        mass = f"{vol * dens / 1000.0:.2f}"	        mass = f"{vol * dens:.2f}"	drawing_bom
+gdt_form_datum_ok	check_drawing	        if cls == "form" and ds:	        if False:	drawing_bom
