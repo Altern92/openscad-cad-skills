@@ -1,0 +1,119 @@
+$ bash validate_scad.sh --all    # params.scad: center_distance = m*(z1+z2)/2 = 38.5 mm
+ENV python=python3
+CHECK_RESULT env=PASS
+OpenSCAD version 2026.10.11
+CHECK_RESULT analytic_bounds=PASS
+OK: 2 assert(s) in params.scad checked against 1 clearance variable(s); 3 file(s) checked for wrong-variable-family gaps -- nothing found.
+CHECK_RESULT margin_provenance=PASS
+OK: no use_param() declarations found -- nothing to check (opt-in, see SKILL.md §2).
+CHECK_RESULT param_context=PASS
+PASS: scad_lint, 5 file(s), no computed-default or rounded-standard findings
+CHECK_RESULT scad_lint=PASS
+WARNING: no decisions/assumptions log table (with a Criticality column) found in calculations.md; skipping.
+CHECK_RESULT assumptions=PASS
+CHECK_RESULT service_envelope=SKIP
+CHECK_RESULT plan=SKIP
+SKIP: acceptance, no acceptance.json
+CHECK_RESULT acceptance=SKIP
+LIMITS: 12 locked, 0 tightened, 1 new (unlocked), 0 loosened/removed, 0 open question(s)
+CHECK_RESULT limits=PASS
+--- Validating parts/pinion.scad -> build/pinion.stl ---
+Top level object is a 3D object (PolySet):
+   Convex:       no
+   Triangles:   1532
+OK: 356K
+OK: pinion.stl is 1 connected body (expected 1).
+OK: pinion.stl bbox [13.442, 13.580, 8.000] within [0.0050, 0.0050, 0.0056] mm (tessellation bound, $fn=0 $fa=2 $fs=0.3 (parsed from pinion.scad (or its includes)); facets/axis [141, 143, 84], floor 0.005 mm)
+  OK: Ø5 on Z at (0, 0, 0) [pinion.scad:8] -- across-flats 4.991 mm (across corners 5.000 mm)
+OK: 1 declared hole(s) within 0.05 mm across-flats.
+PASS: topology, 1 through-hole(s) (chi=0, components=1)
+PASS: sensitivity, parts/pinion.scad follows gear_thickness
+--- Validating parts/spur.scad -> build/spur.stl ---
+Top level object is a 3D object (PolySet):
+   Convex:       no
+   Triangles:   7604
+OK: 1.8M
+OK: spur.stl is 1 connected body (expected 1).
+OK: spur.stl bbox [67.950, 67.997, 8.000] within [0.0103, 0.0104, 0.0056] mm (tessellation bound, $fn=0 $fa=2 $fs=0.3 (parsed from spur.scad (or its includes)); facets/axis [180, 180, 84], floor 0.005 mm)
+  OK: Ø5 on Z at (0, 0, 0) [spur.scad:7] -- across-flats 4.991 mm (across corners 5.000 mm)
+OK: 1 declared hole(s) within 0.05 mm across-flats.
+PASS: topology, 1 through-hole(s) (chi=0, components=1)
+PASS: sensitivity, parts/spur.scad follows gear_thickness
+--- Validating assembly.scad -> build/assembly.stl ---
+ECHO: "BOM: pinion x1, spur x1, printed, module 1, ratio 6:1"
+OK: 2.1M
+CHECK_RESULT render=PASS
+CHECK_RESULT connectivity=PASS
+PASS: joints, 2 part(s) each have a joint (0 excused by NO_JOINT) and a declared retention (2 by NO_JOINT/NO_RETENTION)
+CHECK_RESULT joints=PASS
+joint pinion       <-> spur         widest gap   0.00 mm at nominal
+HOLDS: PASS
+MOVES: PASS
+STANDS: SKIP (no ground declared)
+KINEMATICS: SKIP (no joint "type", no "angle")
+BEHAVIOR: 1 pose(s), 2 bodies, 1 joints, 0 declared clearance pair(s), 0 failure(s)
+CHECK_RESULT behavior=PASS
+CHECK_RESULT bore_reachability=SKIP
+CHECK_RESULT attachment=SKIP
+CHECK_RESULT subfeature_overlap=SKIP
+  -> no part declares '// SUBFEATURES: a, b, c' (2+ names), so no sub-feature was compared. Add the line and give each name its own module; see templates/part_template.scad. Until then an overlap inside one part's own union() is invisible to every other check.
+--- Rendering positioned parts (assembly coordinates) for the collisions check ---
+Top level object is a 3D object (PolySet):
+   Convex:       no
+   Triangles:   1532
+Top level object is a 3D object (PolySet):
+   Convex:       no
+   Triangles:   7604
+  pairs: 0 of 0 clear pairs distance-tested exactly (the rest have bounding boxes more than 0.200 mm apart)
+FAIL:
+  - DECLARED INTERFERENCE OUT OF RANGE: pinion.stl <-> spur.stl is declared 'gear_mesh' (0.0-0.05 mm), but measured penetration depth is 0.096 mm -- Hint: change the fit size/position so the depth lands in the declared range, or correct expected_interference_mm in joints.json
+Fix these at the source -- a wrong parameter or a wrong layout position. Do not raise --min-clearance or add a contact declaration just to silence a real overlap.
+CHECK_RESULT collisions=FAIL
+PASS: contact_geometry, 1 declared joint(s) touch within 1.0 mm or are bridged by modelled purchased parts (INFO lines)
+CHECK_RESULT contact_geometry=PASS
+PASS: assembly_sequence, 2 part(s) can be removed one by one
+  1. pinion along (-1.00, +0.00, +0.00)
+  2. spur along (+1.00, +0.00, +0.00)
+Assembly order = reverse of the above. Straight translations only; one static check.
+CHECK_RESULT assembly_sequence=PASS
+SKIP: fits, no fit declared in joints.json and no undeclared near-contact -- nothing to check
+CHECK_RESULT fits=SKIP
+NOTE: no "static" list in the joints file -- parts not named by a driver are treated as static without a check (declare "static" to enforce assignment).
+OK: face overlap pinion<->spur 8.000 mm (need 8.000)
+FAIL: gear axis / centre distance check (before any sweep runs):
+  - axis: driver 'spur' in motion 'reduction_stage' turns about [np.float64(38.845), np.float64(0.0), np.float64(0.0)], but the part's real axis is 0.345 mm away (through [np.float64(38.5), np.float64(0.0), np.float64(0.0)]). The layout and joints.json disagree -- fix the one that is wrong; the sweep would rotate the part about a point it does not turn on. Hint: correct the driver origin in joints.json to the part's real axis, or move the part.
+  - centre distance pinion<->spur: axes are 38.500 mm apart (measured axes), BOSL2 gear_dist(module 1.0, 11T/66T, profile shift auto, helical 0.0) = 38.845 mm (-0.345 mm). Take the distance from gear_dist(), not m*(z1+z2)/2 (BOSL2 shifts small pinions automatically). Hint: move one gear to the gear_dist() centre distance in the layout.
+CHECK_RESULT mechanics=FAIL
+CHECK_RESULT fasteners=SKIP
+STRENGTH: nothing declared (no fasteners with "insert", no loads.json)
+CHECK_RESULT strength=SKIP
+SKIP stackup: no stackup.json (no tolerance chain declared)
+CHECK_RESULT stackup=SKIP
+SKIP metal: no metal_loads.json (no fatigue, bolted joint or weld case declared)
+CHECK_RESULT metal=SKIP
+SKIP relations: no relations.json (no relation between parts declared)
+CHECK_RESULT relations=SKIP
+SKIP dfm: no dfm.json (no metal process declared)
+CHECK_RESULT dfm=SKIP
+CHECK_RESULT step=SKIP
+CHECK_RESULT dimensions=PASS
+CHECK_RESULT features=PASS
+CHECK_RESULT topology=PASS
+CHECK_RESULT sensitivity=PASS
+CHECK_RESULT proportions=SKIP
+CHECK_RESULT silhouette=SKIP
+CHECK_RESULT printability=ADVISORY
+CHECK_RESULT intake=SKIP
+CHECK_RESULT dependencies=SKIP
+CHECK_RESULT declarations=PASS
+COVERAGE: 17 passed, 2 failed, 18 not-applicable, 0 inconclusive, 1 advisory (38 checks reported).
+  18 check(s) did not apply to this project -- each names the declaration or file it needs.
+render: 0 of 5 renders reused from cache (SCAD_NO_CACHE=1 renders all)
+checks: 0 of 8 per-part verdicts reused from cache (SCAD_NO_CACHE=1 reruns all)
+
+NEXT: python3 <repo>/scad-modeler/scripts/check_rules.py --project-dir .
+      This re-runs the pipeline above and reports every rule's verdict (including
+      MANUAL ones you must self-assess). It is not optional: a result nobody
+      re-ran is a result nobody checked.
+FAIL: at least one check above failed -- see CHECK_RESULT lines for which -- Hint: fix the checks listed as FAIL, then re-run.
+[exit 1]

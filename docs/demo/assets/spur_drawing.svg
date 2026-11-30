@@ -1,0 +1,579 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="198.2mm" height="185.5mm" viewBox="0 0 198.25 185.50" font-family="sans-serif">
+<rect width="198.25" height="185.50" fill="white"/>
+<polyline class="VIEW_FRONT" points="27.300,23.500 27.300,15.500 95.250,15.500 95.250,23.500 27.300,23.500" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="27.668,23.450 27.668,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="27.577,23.450 27.577,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="28.160,23.450 28.160,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="28.310,23.450 28.310,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="29.043,23.450 29.043,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="29.251,23.450 29.251,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="30.217,23.450 30.217,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="30.481,23.450 30.481,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="31.991,23.450 31.991,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="31.673,23.450 31.673,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="33.765,23.450 33.765,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="33.396,23.450 33.396,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="35.373,23.450 35.373,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="35.789,23.450 35.789,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="37.583,23.450 37.583,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="38.044,23.450 38.044,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="40.509,23.450 40.509,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="40.009,23.450 40.009,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="42.460,23.450 42.460,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="42.627,23.450 42.627,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="43.162,23.450 43.162,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="44.985,23.450 44.985,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="45.172,23.450 45.172,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="45.979,23.450 45.979,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="45.413,23.450 45.413,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="47.658,23.450 47.658,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="48.325,23.450 48.325,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="47.846,23.450 47.846,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="48.344,23.450 48.344,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="48.336,23.450 48.336,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="48.934,23.450 48.934,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="50.454,23.450 50.454,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="50.642,23.450 50.642,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="51.281,23.450 51.281,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="51.139,23.450 51.139,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="51.392,23.450 51.392,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="51.289,23.450 51.289,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="52.002,23.450 52.002,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="53.347,23.450 53.347,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="53.534,23.450 53.534,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="54.045,23.450 54.045,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="54.198,23.450 54.198,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="54.529,23.450 54.529,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="55.153,23.450 55.153,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="56.313,23.450 56.313,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="56.496,23.450 56.496,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="57.017,23.450 57.017,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="57.180,23.450 57.180,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="57.727,23.450 57.727,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="58.360,23.450 58.360,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="59.324,23.450 59.324,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="59.502,23.450 59.502,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="60.027,23.450 60.027,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="60.198,23.450 60.198,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="60.957,23.450 60.957,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="61.593,23.450 61.593,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="62.352,23.450 62.352,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="62.523,23.450 62.523,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="63.049,23.450 63.049,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="63.226,23.450 63.226,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="64.190,23.450 64.190,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="64.823,23.450 64.823,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="65.371,23.450 65.371,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="65.533,23.450 65.533,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="66.054,23.450 66.054,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="66.237,23.450 66.237,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="67.397,23.450 67.397,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="68.022,23.450 68.022,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="68.352,23.450 68.352,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="68.505,23.450 68.505,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="69.016,23.450 69.016,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="69.203,23.450 69.203,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="70.549,23.450 70.549,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="71.261,23.450 71.261,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="71.159,23.450 71.159,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="71.411,23.450 71.411,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="71.270,23.450 71.270,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="71.908,23.450 71.908,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="72.097,23.450 72.097,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="73.616,23.450 73.616,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="74.215,23.450 74.215,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="74.206,23.450 74.206,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="74.704,23.450 74.704,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="74.225,23.450 74.225,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="74.893,23.450 74.893,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="77.137,23.450 77.137,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="76.572,23.450 76.572,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="77.378,23.450 77.378,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="77.565,23.450 77.565,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="79.389,23.450 79.389,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="79.924,23.450 79.924,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="80.090,23.450 80.090,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="82.542,23.450 82.542,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="82.042,23.450 82.042,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="84.507,23.450 84.507,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="84.967,23.450 84.967,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="86.761,23.450 86.761,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="87.178,23.450 87.178,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="89.154,23.450 89.154,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="88.785,23.450 88.785,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="90.878,23.450 90.878,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="90.560,23.450 90.560,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="92.069,23.450 92.069,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="92.333,23.450 92.333,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="93.300,23.450 93.300,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="93.508,23.450 93.508,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="94.240,23.450 94.240,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="94.390,23.450 94.390,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="94.973,23.450 94.973,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_FRONT" points="94.882,23.450 94.882,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="HIDDEN_FRONT" points="29.453,23.450 29.453,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.453,23.450 29.453,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.525,23.450 29.525,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.525,23.450 29.525,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.555,23.450 29.555,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.555,23.450 29.555,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.639,23.450 29.639,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.639,23.450 29.639,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.644,23.450 29.644,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.644,23.450 29.644,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.694,23.450 29.694,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.694,23.450 29.694,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.945,23.450 29.945,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="29.945,23.450 29.945,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.049,23.450 30.049,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.049,23.450 30.049,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.111,23.450 30.111,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.111,23.450 30.111,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.149,23.450 30.149,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.149,23.450 30.149,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.619,23.450 30.619,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.619,23.450 30.619,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.737,23.450 30.737,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.737,23.450 30.737,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.865,23.450 30.865,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.865,23.450 30.865,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.885,23.450 30.885,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="30.885,23.450 30.885,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="31.570,23.450 31.570,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="31.570,23.450 31.570,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="31.895,23.450 31.895,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="31.895,23.450 31.895,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="31.897,23.450 31.897,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="31.897,23.450 31.897,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="32.790,23.450 32.790,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="32.790,23.450 32.790,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="32.934,23.450 32.934,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="32.934,23.450 32.934,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="33.175,23.450 33.175,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="33.175,23.450 33.175,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="33.191,23.450 33.191,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="33.191,23.450 33.191,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="34.268,23.450 34.268,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="34.268,23.450 34.268,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="34.423,23.450 34.423,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="34.423,23.450 34.423,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="34.708,23.450 34.708,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="34.708,23.450 34.708,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="34.741,23.450 34.741,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="34.741,23.450 34.741,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="35.991,23.450 35.991,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="35.991,23.450 35.991,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="36.155,23.450 36.155,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="36.155,23.450 36.155,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="36.481,23.450 36.481,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="36.481,23.450 36.481,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="36.532,23.450 36.532,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="36.532,23.450 36.532,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="37.942,23.450 37.942,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="37.942,23.450 37.942,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="38.115,23.450 38.115,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="38.115,23.450 38.115,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="38.478,23.450 38.478,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="38.478,23.450 38.478,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="38.546,23.450 38.546,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="38.546,23.450 38.546,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="40.105,23.450 40.105,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="40.105,23.450 40.105,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="40.284,23.450 40.284,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="40.284,23.450 40.284,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="40.682,23.450 40.682,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="40.682,23.450 40.682,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="40.767,23.450 40.767,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="40.767,23.450 40.767,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="43.073,23.450 43.073,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="43.073,23.450 43.073,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="45.628,23.450 45.628,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="45.628,23.450 45.628,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="45.743,23.450 45.743,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="45.743,23.450 45.743,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="48.454,23.450 48.454,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="48.454,23.450 48.454,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="48.459,23.450 48.459,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="48.459,23.450 48.459,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="58.777,23.450 58.777,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="63.775,23.450 63.775,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="74.091,23.450 74.091,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="74.091,23.450 74.091,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="74.096,23.450 74.096,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="74.096,23.450 74.096,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="76.807,23.450 76.807,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="76.807,23.450 76.807,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="76.922,23.450 76.922,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="76.922,23.450 76.922,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="79.478,23.450 79.478,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="79.478,23.450 79.478,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="81.783,23.450 81.783,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="81.783,23.450 81.783,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="81.868,23.450 81.868,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="81.868,23.450 81.868,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="82.266,23.450 82.266,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="82.266,23.450 82.266,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="82.445,23.450 82.445,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="82.445,23.450 82.445,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="84.004,23.450 84.004,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="84.004,23.450 84.004,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="84.072,23.450 84.072,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="84.072,23.450 84.072,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="84.435,23.450 84.435,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="84.435,23.450 84.435,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="84.608,23.450 84.608,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="84.608,23.450 84.608,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="86.018,23.450 86.018,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="86.018,23.450 86.018,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="86.070,23.450 86.070,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="86.070,23.450 86.070,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="86.395,23.450 86.395,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="86.395,23.450 86.395,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="86.560,23.450 86.560,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="86.560,23.450 86.560,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="87.809,23.450 87.809,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="87.809,23.450 87.809,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="87.843,23.450 87.843,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="87.843,23.450 87.843,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="88.127,23.450 88.127,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="88.127,23.450 88.127,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="88.282,23.450 88.282,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="88.282,23.450 88.282,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="89.359,23.450 89.359,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="89.359,23.450 89.359,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="89.375,23.450 89.375,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="89.375,23.450 89.375,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="89.616,23.450 89.616,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="89.616,23.450 89.616,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="89.760,23.450 89.760,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="89.760,23.450 89.760,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="90.653,23.450 90.653,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="90.653,23.450 90.653,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="90.655,23.450 90.655,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="90.655,23.450 90.655,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="90.980,23.450 90.980,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="90.980,23.450 90.980,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="91.665,23.450 91.665,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="91.665,23.450 91.665,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="91.685,23.450 91.685,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="91.685,23.450 91.685,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="91.813,23.450 91.813,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="91.813,23.450 91.813,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="91.932,23.450 91.932,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="91.932,23.450 91.932,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.402,23.450 92.402,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.402,23.450 92.402,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.439,23.450 92.439,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.439,23.450 92.439,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.501,23.450 92.501,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.501,23.450 92.501,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.605,23.450 92.605,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.605,23.450 92.605,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.856,23.450 92.856,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.856,23.450 92.856,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.906,23.450 92.906,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.906,23.450 92.906,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.912,23.450 92.912,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.912,23.450 92.912,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.995,23.450 92.995,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="92.995,23.450 92.995,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="93.025,23.450 93.025,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="93.025,23.450 93.025,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="93.097,23.450 93.097,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_FRONT" points="93.097,23.450 93.097,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<text x="27.300" y="12.500" font-size="2.5">FRONT VIEW</text>
+<polyline class="VIEW_TOP" points="27.300,83.799 27.473,83.711 27.650,83.632 27.827,83.554 28.005,83.478 28.184,83.402 28.362,83.327 28.544,83.260 28.728,83.198 28.912,83.137 29.096,83.077 29.282,83.020 29.453,82.936 29.525,82.762 29.525,82.235 29.453,82.061 29.282,81.977 29.096,81.920 28.912,81.860 28.728,81.799 28.544,81.738 28.362,81.670 28.184,81.595 28.005,81.519 27.827,81.443 27.650,81.365 27.473,81.287 27.300,81.198 27.330,80.563 27.510,80.492 27.694,80.430 27.879,80.370 28.063,80.311 28.248,80.252 28.433,80.195 28.620,80.145 28.809,80.101 28.998,80.058 29.187,80.016 29.377,79.977 29.555,79.909 29.644,79.742 29.694,79.219 29.639,79.038 29.476,78.938 29.297,78.864 29.119,78.786 28.942,78.708 28.765,78.630 28.590,78.545 28.420,78.454 28.249,78.361 28.079,78.268 27.910,78.174 27.741,78.079 27.577,77.975 27.668,77.345 27.854,77.291 28.043,77.248 28.232,77.205 28.421,77.164 28.611,77.123 28.800,77.083 28.992,77.051 29.184,77.026 29.376,77.001 29.568,76.977 29.761,76.956 29.945,76.906 30.049,76.748 30.149,76.231 30.111,76.046 29.958,75.931 29.787,75.840 29.618,75.746 29.449,75.652 29.280,75.557 29.114,75.456 28.953,75.349 28.792,75.240 28.632,75.132 28.472,75.022 28.313,74.911 28.160,74.792 28.310,74.174 28.500,74.138 28.692,74.112 28.885,74.088 29.077,74.065 29.270,74.043 29.462,74.021 29.656,74.007 29.849,74.000 30.043,73.994 30.237,73.988 30.430,73.986 30.619,73.953 30.737,73.806 30.885,73.301 30.865,73.113 30.724,72.984 30.563,72.877 30.403,72.768 30.243,72.658 30.084,72.547 29.929,72.431 29.779,72.309 29.629,72.186 29.480,72.062 29.331,71.938 29.183,71.812 29.043,71.679 29.251,71.078 29.443,71.061 29.637,71.053 29.831,71.048 30.025,71.043 30.218,71.039 30.412,71.035 30.606,71.040 30.799,71.051 30.993,71.063 31.186,71.076 31.379,71.092 31.570,71.078 31.702,70.942 31.897,70.454 31.895,70.265 31.767,70.123 31.616,70.002 31.468,69.877 31.319,69.752 31.172,69.627 31.028,69.497 30.890,69.361 30.753,69.224 30.616,69.087 30.480,68.949 30.344,68.810 30.217,68.664 30.481,68.086 30.675,68.087 30.868,68.098 31.062,68.110 31.255,68.124 31.448,68.138 31.642,68.153 31.834,68.177 32.025,68.206 32.217,68.237 32.408,68.268 32.599,68.302 32.790,68.306 32.934,68.184 33.175,67.716 33.191,67.528 33.077,67.374 32.939,67.239 32.802,67.101 32.667,66.963 32.531,66.824 32.401,66.681 32.276,66.532 32.153,66.383 32.029,66.233 31.907,66.083 31.786,65.932 31.673,65.775 31.991,65.224 32.183,65.243 32.375,65.273 32.566,65.304 32.757,65.335 32.948,65.368 33.139,65.401 33.329,65.443 33.516,65.491 33.704,65.539 33.892,65.588 34.078,65.640 34.268,65.662 34.423,65.554 34.708,65.112 34.741,64.926 34.643,64.762 34.517,64.614 34.395,64.464 34.273,64.314 34.151,64.163 34.035,64.008 33.925,63.848 33.816,63.688 33.708,63.527 33.600,63.366 33.494,63.204 33.396,63.036 33.765,62.518 33.955,62.556 34.143,62.603 34.331,62.653 34.518,62.702 34.705,62.753 34.892,62.804 35.076,62.864 35.259,62.929 35.441,62.995 35.623,63.062 35.804,63.132 35.991,63.171 36.155,63.079 36.481,62.665 36.532,62.483 36.449,62.311 36.339,62.152 36.231,61.991 36.124,61.829 36.017,61.667 35.916,61.502 35.822,61.333 35.729,61.163 35.636,60.992 35.544,60.822 35.454,60.650 35.373,60.475 35.789,59.994 35.975,60.049 36.157,60.114 36.339,60.181 36.521,60.249 36.702,60.317 36.883,60.386 37.061,60.462 37.237,60.545 37.412,60.628 37.587,60.711 37.760,60.798 37.942,60.855 38.115,60.779 38.478,60.398 38.546,60.222 38.480,60.043 38.386,59.874 38.294,59.703 38.202,59.532 38.112,59.361 38.027,59.187 37.949,59.009 37.873,58.831 37.797,58.653 37.721,58.474 37.647,58.295 37.583,58.112 38.044,57.673 38.223,57.746 38.399,57.828 38.574,57.912 38.748,57.996 38.922,58.081 39.096,58.167 39.266,58.260 39.433,58.359 39.599,58.458 39.765,58.558 39.929,58.661 40.105,58.736 40.284,58.676 40.682,58.331 40.767,58.162 40.718,57.978 40.640,57.800 40.565,57.622 40.490,57.443 40.416,57.264 40.348,57.082 40.288,56.898 40.228,56.714 40.170,56.529 40.112,56.344 40.055,56.159 40.009,55.970 40.509,55.577 40.680,55.667 40.847,55.765 41.013,55.865 41.179,55.966 41.344,56.067 41.509,56.169 41.669,56.278 41.826,56.392 41.982,56.507 42.138,56.622 42.292,56.740 42.460,56.831 42.644,56.788 43.073,56.483 43.173,56.323 43.142,56.135 43.081,55.951 43.023,55.766 42.966,55.581 42.909,55.395 42.859,55.208 42.816,55.019 42.775,54.830 42.734,54.640 42.694,54.451 42.655,54.261 42.627,54.069 43.162,53.725 43.324,53.831 43.481,53.945 43.637,54.060 43.792,54.176 43.947,54.292 44.101,54.410 44.251,54.533 44.396,54.662 44.540,54.791 44.684,54.920 44.826,55.052 44.985,55.159 45.172,55.134 45.628,54.871 45.743,54.721 45.730,54.530 45.687,54.341 45.647,54.152 45.607,53.962 45.569,53.772 45.536,53.581 45.512,53.389 45.488,53.196 45.466,53.004 45.444,52.811 45.424,52.619 45.413,52.425 45.979,52.134 46.131,52.254 46.276,52.382 46.420,52.512 46.564,52.642 46.707,52.773 46.849,52.904 46.986,53.041 47.118,53.183 47.250,53.325 47.381,53.468 47.510,53.613 47.658,53.734 47.846,53.727 48.325,53.508 48.454,53.370 48.459,53.179 48.434,52.987 48.412,52.795 48.391,52.602 48.370,52.409 48.356,52.216 48.350,52.022 48.345,51.829 48.341,51.635 48.337,51.441 48.336,51.247 48.344,51.054 48.934,50.817 49.074,50.952 49.206,51.093 49.338,51.236 49.468,51.379 49.598,51.523 49.728,51.667 49.851,51.817 49.969,51.970 50.086,52.124 50.204,52.279 50.318,52.435 50.453,52.570 50.642,52.581 51.139,52.409 51.281,52.283 51.304,52.094 51.297,51.900 51.294,51.706 51.291,51.513 51.289,51.319 51.293,51.125 51.306,50.932 51.319,50.738 51.333,50.545 51.348,50.352 51.365,50.159 51.392,49.967 52.002,49.788 52.128,49.935 52.246,50.088 52.363,50.243 52.480,50.398 52.595,50.553 52.711,50.709 52.819,50.870 52.922,51.034 53.024,51.198 53.126,51.363 53.225,51.530 53.347,51.677 53.534,51.706 54.045,51.581 54.198,51.470 54.239,51.284 54.251,51.090 54.266,50.897 54.282,50.704 54.298,50.511 54.321,50.318 54.352,50.127 54.383,49.936 54.416,49.745 54.449,49.554 54.484,49.363 54.529,49.175 55.153,49.054 55.265,49.213 55.368,49.377 55.470,49.542 55.571,49.707 55.671,49.873 55.771,50.039 55.864,50.209 55.951,50.382 56.037,50.556 56.123,50.730 56.205,50.905 56.313,51.063 56.496,51.109 57.017,51.034 57.180,50.938 57.238,50.756 57.268,50.565 57.302,50.374 57.336,50.183 57.370,49.992 57.411,49.803 57.460,49.615 57.510,49.428 57.560,49.241 57.611,49.054 57.664,48.868 57.727,48.684 58.360,48.624 58.456,48.792 58.543,48.965 58.629,49.139 58.714,49.313 58.798,49.488 58.882,49.663 58.958,49.841 59.028,50.022 59.097,50.202 59.166,50.384 59.232,50.566 59.324,50.733 59.502,50.797 60.027,50.772 60.198,50.692 60.274,50.516 60.322,50.329 60.373,50.142 60.425,49.955 60.478,49.768 60.537,49.584 60.603,49.402 60.670,49.220 60.738,49.038 60.807,48.857 60.877,48.677 60.957,48.500 61.593,48.500 61.673,48.677 61.743,48.857 61.812,49.038 61.880,49.220 61.947,49.402 62.014,49.584 62.072,49.768 62.125,49.955 62.177,50.142 62.228,50.329 62.276,50.516 62.352,50.692 62.523,50.772 63.049,50.797 63.227,50.733 63.319,50.566 63.384,50.384 63.453,50.202 63.523,50.022 63.593,49.841 63.669,49.663 63.752,49.488 63.836,49.313 63.921,49.139 64.007,48.965 64.094,48.792 64.190,48.624 64.823,48.684 64.886,48.868 64.939,49.054 64.990,49.241 65.040,49.428 65.090,49.615 65.139,49.803 65.180,49.992 65.215,50.183 65.248,50.374 65.282,50.565 65.312,50.756 65.371,50.938 65.533,51.034 66.054,51.109 66.237,51.063 66.345,50.905 66.428,50.730 66.513,50.556 66.600,50.382 66.686,50.209 66.779,50.039 66.879,49.873 66.979,49.707 67.080,49.542 67.182,49.377 67.285,49.213 67.397,49.054 68.022,49.175 68.067,49.363 68.101,49.554 68.135,49.745 68.167,49.936 68.199,50.127 68.230,50.318 68.252,50.511 68.268,50.704 68.284,50.897 68.299,51.090 68.311,51.284 68.352,51.470 68.505,51.581 69.016,51.706 69.203,51.677 69.325,51.530 69.424,51.363 69.526,51.198 69.628,51.034 69.731,50.870 69.840,50.709 69.955,50.553 70.071,50.398 70.187,50.243 70.304,50.088 70.422,49.935 70.549,49.788 71.159,49.967 71.186,50.159 71.202,50.352 71.217,50.545 71.231,50.738 71.244,50.932 71.257,51.125 71.261,51.319 71.259,51.513 71.256,51.706 71.253,51.900 71.246,52.094 71.270,52.283 71.411,52.409 71.908,52.581 72.097,52.570 72.232,52.435 72.347,52.279 72.464,52.124 72.581,51.970 72.700,51.817 72.823,51.667 72.952,51.523 73.082,51.379 73.213,51.236 73.344,51.093 73.476,50.952 73.616,50.817 74.206,51.054 74.215,51.247 74.213,51.441 74.209,51.635 74.205,51.829 74.200,52.022 74.194,52.216 74.180,52.409 74.159,52.602 74.138,52.795 74.116,52.987 74.091,53.179 74.096,53.370 74.225,53.508 74.704,53.727 74.893,53.734 75.040,53.613 75.169,53.468 75.300,53.325 75.432,53.183 75.564,53.041 75.701,52.904 75.844,52.773 75.987,52.642 76.130,52.512 76.274,52.382 76.420,52.254 76.572,52.134 77.137,52.425 77.127,52.619 77.106,52.811 77.085,53.004 77.062,53.196 77.038,53.389 77.014,53.581 76.982,53.772 76.943,53.962 76.903,54.152 76.863,54.341 76.820,54.530 76.807,54.721 76.922,54.871 77.378,55.134 77.565,55.159 77.724,55.052 77.866,54.920 78.010,54.791 78.155,54.662 78.300,54.533 78.449,54.410 78.603,54.292 78.758,54.176 78.913,54.060 79.069,53.945 79.226,53.831 79.389,53.725 79.924,54.069 79.895,54.261 79.857,54.451 79.817,54.640 79.776,54.830 79.734,55.019 79.692,55.208 79.641,55.395 79.584,55.581 79.527,55.766 79.469,55.951 79.408,56.135 79.377,56.323 79.478,56.483 79.906,56.788 80.090,56.831 80.258,56.740 80.412,56.622 80.568,56.507 80.724,56.392 80.881,56.278 81.041,56.169 81.206,56.067 81.371,55.966 81.537,55.865 81.703,55.765 81.870,55.667 82.042,55.577 82.542,55.970 82.495,56.159 82.439,56.344 82.381,56.529 82.322,56.714 82.262,56.898 82.202,57.082 82.134,57.264 82.060,57.443 81.986,57.622 81.910,57.800 81.832,57.978 81.783,58.162 81.868,58.331 82.266,58.676 82.445,58.736 82.621,58.661 82.785,58.558 82.951,58.458 83.118,58.359 83.285,58.260 83.454,58.167 83.628,58.081 83.802,57.996 83.977,57.912 84.152,57.828 84.327,57.746 84.507,57.673 84.967,58.112 84.903,58.295 84.829,58.474 84.754,58.653 84.678,58.831 84.601,59.009 84.523,59.187 84.439,59.361 84.348,59.532 84.257,59.703 84.165,59.874 84.070,60.043 84.004,60.222 84.072,60.398 84.435,60.779 84.608,60.855 84.790,60.798 84.963,60.711 85.138,60.628 85.313,60.545 85.489,60.462 85.667,60.386 85.848,60.317 86.029,60.249 86.211,60.181 86.393,60.114 86.576,60.049 86.761,59.994 87.178,60.475 87.096,60.650 87.006,60.822 86.914,60.992 86.821,61.163 86.728,61.333 86.634,61.502 86.533,61.667 86.426,61.829 86.319,61.991 86.212,62.152 86.101,62.311 86.018,62.483 86.070,62.665 86.395,63.079 86.560,63.171 86.746,63.132 86.927,63.062 87.109,62.995 87.291,62.929 87.474,62.864 87.658,62.804 87.845,62.753 88.032,62.702 88.220,62.653 88.407,62.603 88.595,62.556 88.785,62.518 89.154,63.036 89.056,63.204 88.950,63.366 88.842,63.527 88.734,63.688 88.625,63.848 88.515,64.008 88.399,64.163 88.277,64.314 88.155,64.464 88.033,64.614 87.908,64.762 87.809,64.926 87.843,65.112 88.127,65.554 88.282,65.662 88.472,65.640 88.659,65.588 88.846,65.539 89.034,65.491 89.222,65.443 89.411,65.401 89.602,65.368 89.793,65.335 89.984,65.304 90.175,65.273 90.367,65.243 90.560,65.224 90.878,65.775 90.765,65.932 90.643,66.083 90.521,66.233 90.398,66.383 90.274,66.532 90.149,66.681 90.019,66.824 89.884,66.963 89.748,67.101 89.612,67.239 89.473,67.374 89.359,67.528 89.375,67.716 89.616,68.184 89.760,68.306 89.951,68.302 90.142,68.268 90.333,68.237 90.525,68.206 90.716,68.177 90.909,68.153 91.102,68.138 91.295,68.124 91.489,68.110 91.682,68.098 91.875,68.087 92.069,68.086 92.333,68.664 92.206,68.810 92.071,68.949 91.934,69.087 91.798,69.224 91.660,69.361 91.522,69.497 91.379,69.627 91.231,69.752 91.083,69.877 90.934,70.002 90.783,70.123 90.655,70.265 90.653,70.454 90.849,70.942 90.980,71.078 91.171,71.092 91.364,71.076 91.557,71.063 91.751,71.051 91.944,71.040 92.138,71.035 92.332,71.039 92.526,71.043 92.719,71.048 92.913,71.053 93.107,71.061 93.300,71.078 93.508,71.679 93.367,71.812 93.219,71.938 93.070,72.062 92.921,72.186 92.771,72.309 92.621,72.431 92.466,72.547 92.307,72.658 92.147,72.768 91.987,72.877 91.826,72.984 91.685,73.113 91.665,73.301 91.813,73.806 91.932,73.953 92.120,73.986 92.314,73.988 92.507,73.994 92.701,74.000 92.895,74.007 93.088,74.021 93.281,74.043 93.473,74.065 93.665,74.088 93.858,74.112 94.050,74.138 94.240,74.174 94.390,74.792 94.237,74.911 94.078,75.022 93.919,75.132 93.758,75.240 93.597,75.349 93.436,75.456 93.271,75.557 93.102,75.652 92.932,75.746 92.763,75.840 92.592,75.931 92.439,76.046 92.402,76.231 92.501,76.748 92.605,76.906 92.789,76.956 92.982,76.977 93.174,77.001 93.367,77.026 93.559,77.051 93.750,77.083 93.939,77.123 94.129,77.164 94.318,77.205 94.507,77.248 94.696,77.291 94.882,77.345 94.973,77.975 94.809,78.079 94.641,78.174 94.471,78.268 94.301,78.361 94.131,78.454 93.960,78.545 93.786,78.630 93.608,78.708 93.431,78.786 93.253,78.864 93.074,78.938 92.912,79.038 92.856,79.219 92.906,79.742 92.995,79.909 93.173,79.977 93.363,80.016 93.552,80.058 93.741,80.101 93.930,80.145 94.117,80.195 94.302,80.252 94.487,80.311 94.672,80.370 94.856,80.430 95.040,80.492 95.220,80.563 95.250,81.198 95.078,81.287 94.901,81.365 94.723,81.443 94.545,81.519 94.366,81.595 94.188,81.670 94.006,81.738 93.822,81.799 93.638,81.860 93.454,81.920 93.269,81.977 93.097,82.061 93.025,82.235 93.025,82.762 93.097,82.936 93.269,83.020 93.454,83.077 93.638,83.137 93.822,83.198 94.006,83.260 94.188,83.327 94.366,83.402 94.545,83.478 94.723,83.554 94.901,83.632 95.078,83.711 95.250,83.799 95.220,84.434 95.040,84.505 94.856,84.567 94.672,84.627 94.487,84.686 94.302,84.745 94.117,84.802 93.930,84.852 93.741,84.896 93.552,84.939 93.363,84.981 93.173,85.020 92.995,85.088 92.906,85.255 92.856,85.778 92.912,85.959 93.074,86.059 93.253,86.133 93.431,86.211 93.608,86.289 93.786,86.367 93.960,86.452 94.131,86.543 94.301,86.636 94.471,86.729 94.641,86.823 94.809,86.918 94.973,87.022 94.882,87.652 94.696,87.706 94.507,87.749 94.318,87.792 94.129,87.833 93.939,87.874 93.750,87.914 93.559,87.946 93.367,87.971 93.174,87.996 92.982,88.020 92.789,88.041 92.605,88.091 92.501,88.249 92.402,88.766 92.439,88.951 92.592,89.066 92.763,89.157 92.932,89.251 93.102,89.345 93.271,89.440 93.436,89.541 93.597,89.648 93.758,89.757 93.919,89.865 94.078,89.975 94.237,90.086 94.390,90.205 94.240,90.823 94.050,90.859 93.858,90.885 93.665,90.909 93.473,90.932 93.281,90.954 93.088,90.976 92.895,90.990 92.701,90.997 92.507,91.003 92.314,91.009 92.120,91.011 91.932,91.044 91.813,91.191 91.665,91.696 91.685,91.884 91.826,92.013 91.987,92.120 92.147,92.229 92.307,92.339 92.466,92.450 92.621,92.566 92.771,92.688 92.921,92.811 93.070,92.935 93.219,93.059 93.367,93.185 93.508,93.318 93.300,93.919 93.107,93.936 92.913,93.944 92.719,93.949 92.526,93.954 92.332,93.958 92.138,93.962 91.944,93.957 91.751,93.946 91.557,93.934 91.364,93.921 91.171,93.905 90.980,93.919 90.849,94.055 90.653,94.543 90.655,94.732 90.783,94.874 90.934,94.996 91.083,95.120 91.231,95.245 91.379,95.370 91.522,95.500 91.660,95.636 91.798,95.773 91.934,95.910 92.071,96.048 92.206,96.187 92.333,96.333 92.069,96.911 91.875,96.910 91.682,96.899 91.489,96.887 91.295,96.873 91.102,96.859 90.909,96.844 90.716,96.820 90.525,96.791 90.333,96.760 90.142,96.729 89.951,96.695 89.760,96.691 89.616,96.813 89.375,97.281 89.359,97.469 89.473,97.623 89.612,97.758 89.748,97.896 89.884,98.034 90.019,98.173 90.149,98.316 90.274,98.465 90.398,98.614 90.521,98.764 90.643,98.914 90.765,99.065 90.878,99.222 90.560,99.773 90.367,99.754 90.175,99.724 89.984,99.693 89.793,99.662 89.602,99.629 89.411,99.596 89.222,99.554 89.034,99.506 88.846,99.458 88.659,99.409 88.472,99.357 88.282,99.335 88.127,99.443 87.843,99.885 87.809,100.071 87.908,100.235 88.033,100.383 88.155,100.533 88.277,100.683 88.399,100.834 88.515,100.989 88.625,101.149 88.734,101.309 88.842,101.470 88.950,101.631 89.056,101.793 89.154,101.961 88.785,102.479 88.595,102.441 88.407,102.394 88.220,102.344 88.032,102.295 87.845,102.244 87.658,102.193 87.474,102.133 87.291,102.068 87.109,102.002 86.927,101.935 86.746,101.865 86.560,101.826 86.395,101.918 86.070,102.332 86.018,102.514 86.101,102.686 86.212,102.845 86.319,103.006 86.426,103.168 86.533,103.330 86.634,103.495 86.728,103.664 86.821,103.834 86.914,104.005 87.006,104.175 87.097,104.347 87.178,104.522 86.761,105.003 86.576,104.948 86.393,104.883 86.211,104.816 86.029,104.748 85.848,104.680 85.667,104.611 85.489,104.535 85.313,104.452 85.138,104.369 84.963,104.286 84.790,104.199 84.608,104.142 84.435,104.218 84.072,104.599 84.004,104.775 84.070,104.954 84.165,105.123 84.257,105.294 84.348,105.465 84.439,105.636 84.523,105.810 84.601,105.988 84.678,106.166 84.754,106.344 84.829,106.523 84.903,106.702 84.967,106.885 84.507,107.324 84.327,107.251 84.152,107.169 83.977,107.085 83.802,107.001 83.628,106.916 83.454,106.830 83.285,106.737 83.118,106.638 82.951,106.539 82.785,106.439 82.621,106.336 82.445,106.261 82.266,106.321 81.868,106.666 81.783,106.835 81.832,107.019 81.910,107.197 81.986,107.375 82.060,107.554 82.134,107.733 82.202,107.915 82.262,108.099 82.322,108.283 82.381,108.468 82.439,108.653 82.495,108.838 82.542,109.027 82.042,109.420 81.870,109.330 81.703,109.232 81.537,109.132 81.371,109.031 81.206,108.930 81.041,108.828 80.881,108.719 80.724,108.605 80.568,108.490 80.412,108.375 80.258,108.257 80.090,108.166 79.906,108.209 79.478,108.514 79.377,108.674 79.408,108.862 79.469,109.046 79.527,109.231 79.584,109.416 79.641,109.602 79.692,109.789 79.734,109.978 79.776,110.167 79.817,110.357 79.857,110.546 79.895,110.736 79.924,110.928 79.389,111.272 79.226,111.166 79.069,111.052 78.913,110.937 78.758,110.821 78.603,110.705 78.449,110.588 78.300,110.464 78.155,110.335 78.010,110.206 77.866,110.077 77.724,109.945 77.565,109.838 77.378,109.863 76.922,110.126 76.807,110.276 76.820,110.467 76.863,110.656 76.903,110.845 76.943,111.035 76.982,111.225 77.014,111.416 77.038,111.608 77.062,111.801 77.085,111.993 77.106,112.186 77.127,112.378 77.137,112.572 76.572,112.863 76.420,112.743 76.274,112.615 76.130,112.485 75.987,112.355 75.844,112.224 75.701,112.093 75.564,111.956 75.432,111.814 75.300,111.672 75.169,111.529 75.040,111.384 74.893,111.263 74.704,111.270 74.225,111.489 74.096,111.627 74.091,111.818 74.116,112.010 74.138,112.202 74.159,112.395 74.180,112.588 74.194,112.781 74.200,112.975 74.205,113.169 74.209,113.362 74.213,113.556 74.215,113.750 74.206,113.943 73.616,114.180 73.476,114.046 73.344,113.904 73.213,113.761 73.082,113.618 72.952,113.474 72.823,113.330 72.700,113.180 72.581,113.027 72.464,112.873 72.347,112.718 72.232,112.562 72.097,112.427 71.908,112.416 71.411,112.588 71.270,112.714 71.246,112.903 71.253,113.097 71.256,113.291 71.259,113.484 71.261,113.678 71.257,113.872 71.244,114.065 71.231,114.259 71.217,114.452 71.202,114.645 71.186,114.838 71.159,115.030 70.549,115.209 70.422,115.062 70.304,114.909 70.187,114.754 70.071,114.599 69.955,114.444 69.840,114.288 69.731,114.127 69.628,113.963 69.526,113.799 69.424,113.634 69.325,113.467 69.203,113.320 69.016,113.292 68.505,113.416 68.352,113.527 68.311,113.713 68.299,113.907 68.284,114.100 68.268,114.293 68.252,114.486 68.230,114.679 68.199,114.870 68.167,115.061 68.135,115.252 68.101,115.443 68.067,115.634 68.022,115.822 67.397,115.943 67.285,115.784 67.182,115.620 67.080,115.455 66.979,115.290 66.879,115.124 66.779,114.958 66.686,114.788 66.600,114.615 66.513,114.441 66.428,114.267 66.345,114.092 66.237,113.934 66.054,113.888 65.533,113.963 65.371,114.059 65.312,114.241 65.282,114.432 65.248,114.623 65.215,114.814 65.180,115.005 65.139,115.194 65.090,115.382 65.040,115.569 64.990,115.756 64.939,115.943 64.886,116.129 64.823,116.313 64.190,116.373 64.094,116.205 64.007,116.032 63.921,115.858 63.836,115.684 63.752,115.509 63.669,115.334 63.593,115.156 63.523,114.976 63.453,114.795 63.384,114.613 63.319,114.431 63.227,114.264 63.049,114.200 62.523,114.225 62.352,114.305 62.276,114.481 62.228,114.668 62.177,114.855 62.125,115.042 62.072,115.229 62.014,115.413 61.947,115.595 61.880,115.777 61.812,115.959 61.743,116.140 61.673,116.320 61.593,116.497 60.957,116.497 60.877,116.320 60.807,116.140 60.738,115.959 60.670,115.777 60.603,115.595 60.537,115.413 60.478,115.229 60.425,115.042 60.373,114.855 60.322,114.668 60.274,114.481 60.198,114.305 60.027,114.225 59.502,114.200 59.324,114.264 59.232,114.431 59.166,114.613 59.097,114.795 59.028,114.976 58.958,115.156 58.882,115.334 58.798,115.509 58.714,115.684 58.629,115.858 58.543,116.032 58.456,116.205 58.360,116.373 57.727,116.313 57.664,116.129 57.611,115.943 57.560,115.756 57.510,115.569 57.460,115.382 57.411,115.194 57.370,115.005 57.336,114.814 57.302,114.623 57.268,114.432 57.238,114.241 57.180,114.059 57.017,113.963 56.496,113.888 56.313,113.934 56.205,114.092 56.123,114.267 56.037,114.441 55.951,114.615 55.864,114.788 55.771,114.958 55.671,115.124 55.571,115.290 55.470,115.455 55.368,115.620 55.265,115.784 55.153,115.943 54.529,115.822 54.484,115.634 54.449,115.443 54.416,115.252 54.383,115.061 54.352,114.870 54.321,114.679 54.298,114.486 54.282,114.293 54.266,114.100 54.251,113.907 54.239,113.713 54.198,113.527 54.045,113.416 53.534,113.292 53.347,113.320 53.225,113.467 53.126,113.634 53.024,113.799 52.922,113.963 52.819,114.127 52.711,114.288 52.595,114.444 52.480,114.599 52.363,114.754 52.246,114.909 52.128,115.062 52.002,115.209 51.392,115.030 51.365,114.838 51.348,114.645 51.333,114.452 51.319,114.259 51.306,114.065 51.293,113.872 51.289,113.678 51.291,113.484 51.294,113.291 51.297,113.097 51.304,112.903 51.281,112.714 51.139,112.588 50.642,112.416 50.453,112.427 50.318,112.562 50.204,112.718 50.086,112.873 49.969,113.027 49.851,113.180 49.728,113.330 49.598,113.474 49.468,113.618 49.338,113.761 49.206,113.904 49.074,114.046 48.934,114.180 48.344,113.943 48.336,113.750 48.337,113.556 48.341,113.362 48.345,113.169 48.350,112.975 48.356,112.781 48.370,112.588 48.391,112.395 48.412,112.202 48.434,112.010 48.459,111.818 48.454,111.627 48.325,111.489 47.846,111.270 47.658,111.263 47.510,111.384 47.381,111.529 47.250,111.672 47.118,111.814 46.986,111.956 46.849,112.093 46.707,112.224 46.564,112.355 46.420,112.485 46.276,112.615 46.131,112.743 45.979,112.863 45.413,112.572 45.424,112.378 45.444,112.186 45.466,111.993 45.488,111.801 45.512,111.608 45.536,111.416 45.569,111.225 45.607,111.035 45.647,110.845 45.687,110.656 45.730,110.467 45.743,110.276 45.628,110.126 45.172,109.863 44.985,109.838 44.826,109.945 44.684,110.077 44.540,110.206 44.396,110.335 44.251,110.464 44.101,110.588 43.947,110.705 43.792,110.821 43.637,110.937 43.481,111.052 43.324,111.166 43.162,111.272 42.627,110.928 42.655,110.736 42.694,110.546 42.734,110.357 42.775,110.167 42.816,109.978 42.859,109.789 42.909,109.602 42.966,109.416 43.023,109.231 43.081,109.046 43.142,108.862 43.173,108.674 43.073,108.514 42.644,108.209 42.460,108.166 42.292,108.257 42.138,108.375 41.982,108.490 41.826,108.605 41.669,108.719 41.509,108.828 41.344,108.930 41.179,109.031 41.013,109.132 40.847,109.232 40.680,109.330 40.509,109.420 40.009,109.027 40.055,108.838 40.112,108.653 40.170,108.468 40.228,108.283 40.288,108.099 40.348,107.915 40.416,107.733 40.490,107.554 40.565,107.375 40.640,107.197 40.718,107.019 40.767,106.835 40.682,106.666 40.284,106.321 40.105,106.261 39.929,106.336 39.765,106.439 39.599,106.539 39.433,106.638 39.266,106.737 39.096,106.830 38.922,106.916 38.748,107.001 38.574,107.085 38.399,107.169 38.223,107.251 38.044,107.324 37.583,106.885 37.647,106.702 37.721,106.523 37.797,106.344 37.873,106.166 37.949,105.988 38.027,105.810 38.112,105.636 38.202,105.465 38.294,105.294 38.386,105.123 38.480,104.954 38.546,104.775 38.478,104.599 38.115,104.218 37.942,104.142 37.760,104.199 37.587,104.286 37.412,104.369 37.237,104.452 37.061,104.535 36.883,104.611 36.702,104.680 36.521,104.748 36.339,104.816 36.157,104.883 35.975,104.948 35.789,105.003 35.373,104.522 35.454,104.347 35.544,104.175 35.636,104.005 35.729,103.834 35.822,103.664 35.916,103.495 36.017,103.330 36.124,103.168 36.231,103.006 36.339,102.845 36.449,102.686 36.532,102.514 36.481,102.332 36.155,101.918 35.991,101.826 35.804,101.865 35.623,101.935 35.441,102.002 35.259,102.068 35.076,102.133 34.892,102.193 34.705,102.244 34.518,102.295 34.331,102.344 34.143,102.394 33.955,102.441 33.765,102.479 33.396,101.961 33.494,101.793 33.600,101.631 33.708,101.470 33.816,101.309 33.925,101.149 34.035,100.989 34.151,100.834 34.273,100.683 34.395,100.533 34.517,100.383 34.643,100.235 34.741,100.071 34.708,99.885 34.423,99.443 34.268,99.335 34.078,99.357 33.892,99.409 33.704,99.458 33.516,99.506 33.329,99.554 33.139,99.596 32.948,99.629 32.757,99.662 32.566,99.693 32.375,99.724 32.183,99.754 31.991,99.773 31.673,99.222 31.786,99.065 31.907,98.914 32.029,98.764 32.153,98.614 32.276,98.465 32.401,98.316 32.531,98.173 32.667,98.034 32.802,97.896 32.939,97.758 33.077,97.623 33.191,97.469 33.175,97.281 32.934,96.813 32.790,96.691 32.599,96.695 32.408,96.729 32.217,96.760 32.025,96.791 31.834,96.820 31.642,96.844 31.448,96.859 31.255,96.873 31.062,96.887 30.868,96.899 30.675,96.910 30.481,96.911 30.217,96.333 30.344,96.187 30.480,96.048 30.616,95.910 30.753,95.773 30.890,95.636 31.028,95.500 31.172,95.370 31.319,95.245 31.468,95.120 31.616,94.996 31.767,94.874 31.895,94.732 31.897,94.543 31.702,94.055 31.570,93.919 31.379,93.905 31.186,93.921 30.993,93.934 30.799,93.946 30.606,93.957 30.412,93.962 30.218,93.958 30.025,93.954 29.831,93.949 29.637,93.944 29.443,93.936 29.251,93.919 29.043,93.318 29.183,93.185 29.331,93.059 29.480,92.935 29.629,92.811 29.779,92.688 29.929,92.566 30.084,92.450 30.243,92.339 30.403,92.229 30.563,92.120 30.724,92.013 30.865,91.884 30.885,91.696 30.737,91.191 30.619,91.044 30.430,91.011 30.237,91.009 30.043,91.003 29.849,90.997 29.656,90.990 29.462,90.976 29.270,90.954 29.077,90.932 28.885,90.909 28.692,90.885 28.500,90.859 28.310,90.823 28.160,90.205 28.313,90.086 28.472,89.975 28.632,89.865 28.792,89.757 28.953,89.648 29.114,89.541 29.280,89.440 29.449,89.345 29.618,89.251 29.787,89.157 29.958,89.066 30.111,88.951 30.149,88.766 30.049,88.249 29.945,88.091 29.761,88.041 29.568,88.020 29.376,87.996 29.184,87.971 28.992,87.946 28.800,87.914 28.611,87.874 28.421,87.833 28.232,87.792 28.043,87.749 27.854,87.706 27.668,87.652 27.577,87.022 27.741,86.918 27.910,86.823 28.079,86.729 28.249,86.636 28.420,86.543 28.590,86.452 28.765,86.367 28.942,86.289 29.119,86.211 29.297,86.133 29.476,86.059 29.639,85.959 29.694,85.778 29.644,85.255 29.555,85.088 29.377,85.020 29.187,84.981 28.998,84.939 28.809,84.896 28.620,84.852 28.433,84.802 28.248,84.745 28.063,84.686 27.879,84.627 27.694,84.567 27.510,84.505 27.330,84.434 27.300,83.799" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="VIEW_TOP" points="60.160,80.261 59.903,80.409 59.665,80.586 59.450,80.790 59.261,81.017 59.100,81.266 58.970,81.532 58.871,81.811 58.807,82.101 58.777,82.395 58.783,82.691 58.823,82.985 58.898,83.271 59.006,83.547 59.146,83.808 59.316,84.051 59.513,84.272 59.735,84.468 59.979,84.636 60.241,84.774 60.517,84.881 60.804,84.954 61.098,84.992 61.394,84.996 61.689,84.964 61.977,84.898 62.256,84.798 62.521,84.666 62.769,84.503 62.995,84.312 63.198,84.096 63.373,83.858 63.519,83.600 63.634,83.327 63.715,83.042 63.762,82.750 63.775,82.454 63.752,82.158 63.694,81.868 63.603,81.586 63.478,81.317 63.323,81.065 63.139,80.833 62.929,80.624 62.696,80.441 62.443,80.288 62.173,80.165 61.891,80.075 61.600,80.020 61.304,79.999 61.008,80.013 60.716,80.062 60.432,80.145 60.160,80.261" fill="none" stroke="#000" stroke-width="0.35"/>
+<text x="27.300" y="45.500" font-size="2.5">TOP VIEW</text>
+<polyline class="VIEW_SIDE" points="120.250,23.500 120.250,15.500 188.247,15.500 188.247,23.500 120.250,23.500" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="120.374,23.450 120.374,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="120.434,23.450 120.434,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="120.925,23.450 120.925,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="120.804,23.450 120.804,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="121.717,23.450 121.717,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="121.538,23.450 121.538,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="122.804,23.450 122.804,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="122.567,23.450 122.567,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="123.884,23.450 123.884,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="124.175,23.450 124.175,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="125.476,23.450 125.476,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="125.819,23.450 125.819,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="127.328,23.450 127.328,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="127.721,23.450 127.721,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="129.862,23.450 129.862,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="129.423,23.450 129.423,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="131.744,23.450 131.744,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="134.234,23.450 134.234,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="132.225,23.450 132.225,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="134.787,23.450 134.787,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="134.269,23.450 134.269,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="136.676,23.450 136.676,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="136.862,23.450 136.862,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="136.974,23.450 136.974,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="137.525,23.450 137.525,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="139.278,23.450 139.278,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="139.466,23.450 139.466,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="139.836,23.450 139.836,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="140.415,23.450 140.415,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="142.015,23.450 142.015,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="142.204,23.450 142.204,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="142.693,23.450 142.693,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="142.785,23.450 142.785,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="142.828,23.450 142.828,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="143.429,23.450 143.429,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="144.863,23.450 144.863,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="145.051,23.450 145.051,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="145.556,23.450 145.556,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="145.703,23.450 145.703,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="145.924,23.450 145.924,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="146.542,23.450 146.542,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="147.797,23.450 147.797,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="147.982,23.450 147.982,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="148.498,23.450 148.498,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="148.656,23.450 148.656,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="149.096,23.450 149.096,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="149.725,23.450 149.725,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="150.788,23.450 150.788,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="150.969,23.450 150.969,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="151.493,23.450 151.493,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="151.660,23.450 151.660,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="152.313,23.450 152.313,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="152.949,23.450 152.949,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="153.811,23.450 153.811,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="153.986,23.450 153.986,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="154.512,23.450 154.512,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="154.686,23.450 154.686,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="155.549,23.450 155.549,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="156.184,23.450 156.184,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="156.838,23.450 156.838,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="157.005,23.450 157.005,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="157.529,23.450 157.529,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="157.709,23.450 157.709,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="158.773,23.450 158.773,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="159.402,23.450 159.402,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="159.841,23.450 159.841,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="159.999,23.450 159.999,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="160.516,23.450 160.516,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="160.701,23.450 160.701,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="161.955,23.450 161.955,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="162.573,23.450 162.573,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="162.794,23.450 162.794,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="162.941,23.450 162.941,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="163.446,23.450 163.446,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="163.634,23.450 163.634,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="165.068,23.450 165.068,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="165.669,23.450 165.669,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="165.712,23.450 165.712,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="165.805,23.450 165.805,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="166.293,23.450 166.293,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="166.482,23.450 166.482,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="168.083,23.450 168.083,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="168.662,23.450 168.662,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="169.031,23.450 169.031,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="169.220,23.450 169.220,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="170.973,23.450 170.973,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="171.523,23.450 171.523,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="171.635,23.450 171.635,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="171.821,23.450 171.821,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="174.229,23.450 174.229,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="173.711,23.450 173.711,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="176.273,23.450 176.273,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="174.264,23.450 174.264,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="176.753,23.450 176.753,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="179.074,23.450 179.074,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="178.635,23.450 178.635,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="180.777,23.450 180.777,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="181.170,23.450 181.170,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="182.678,23.450 182.678,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="183.022,23.450 183.022,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="184.322,23.450 184.322,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="184.614,23.450 184.614,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="185.930,23.450 185.930,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="185.694,23.450 185.694,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="186.960,23.450 186.960,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="186.781,23.450 186.781,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="187.693,23.450 187.693,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="187.573,23.450 187.573,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="188.063,23.450 188.063,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="EDGES_SIDE" points="188.124,23.450 188.124,15.550" fill="none" stroke="#000" stroke-width="0.35"/>
+<polyline class="HIDDEN_SIDE" points="122.442,23.450 122.442,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="122.442,23.450 122.442,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="122.484,23.450 122.484,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="122.484,23.450 122.484,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="122.688,23.450 122.688,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="122.688,23.450 122.688,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="122.859,23.450 122.859,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="122.859,23.450 122.859,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="123.220,23.450 123.220,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="123.220,23.450 123.220,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="123.332,23.450 123.332,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="123.332,23.450 123.332,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="123.427,23.450 123.427,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="123.427,23.450 123.427,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="123.456,23.450 123.456,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="123.456,23.450 123.456,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="124.034,23.450 124.034,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="124.034,23.450 124.034,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="124.320,23.450 124.320,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="124.320,23.450 124.320,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="124.331,23.450 124.331,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="124.331,23.450 124.331,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="125.121,23.450 125.121,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="125.121,23.450 125.121,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="125.259,23.450 125.259,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="125.259,23.450 125.259,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="126.471,23.450 126.471,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="126.471,23.450 126.471,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="126.621,23.450 126.621,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="126.621,23.450 126.621,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="126.884,23.450 126.884,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="126.884,23.450 126.884,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="126.909,23.450 126.909,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="126.909,23.450 126.909,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="128.073,23.450 128.073,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="128.073,23.450 128.073,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="128.233,23.450 128.233,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="128.233,23.450 128.233,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="128.539,23.450 128.539,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="128.539,23.450 128.539,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="128.581,23.450 128.581,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="128.581,23.450 128.581,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="129.913,23.450 129.913,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="129.913,23.450 129.913,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="130.081,23.450 130.081,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="130.081,23.450 130.081,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="130.426,23.450 130.426,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="130.426,23.450 130.426,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="130.486,23.450 130.486,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="130.486,23.450 130.486,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="131.972,23.450 131.972,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="131.972,23.450 131.972,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="132.148,23.450 132.148,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="132.148,23.450 132.148,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="132.529,23.450 132.529,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="132.529,23.450 132.529,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="132.606,23.450 132.606,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="132.606,23.450 132.606,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="134.415,23.450 134.415,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="134.415,23.450 134.415,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="134.922,23.450 134.922,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="134.922,23.450 134.922,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="137.305,23.450 137.305,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="137.305,23.450 137.305,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="137.413,23.450 137.413,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="137.413,23.450 137.413,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="139.934,23.450 139.934,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="139.934,23.450 139.934,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="140.056,23.450 140.056,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="140.056,23.450 140.056,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="151.749,23.450 151.749,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="156.746,23.450 156.746,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="168.441,23.450 168.441,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="168.441,23.450 168.441,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="168.564,23.450 168.564,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="168.564,23.450 168.564,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="171.085,23.450 171.085,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="171.085,23.450 171.085,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="171.193,23.450 171.193,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="171.193,23.450 171.193,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="173.576,23.450 173.576,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="173.576,23.450 173.576,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="174.082,23.450 174.082,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="174.082,23.450 174.082,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="175.892,23.450 175.892,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="175.892,23.450 175.892,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="175.968,23.450 175.968,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="175.968,23.450 175.968,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="176.349,23.450 176.349,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="176.349,23.450 176.349,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="176.525,23.450 176.525,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="176.525,23.450 176.525,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="178.012,23.450 178.012,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="178.012,23.450 178.012,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="178.072,23.450 178.072,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="178.072,23.450 178.072,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="178.416,23.450 178.416,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="178.416,23.450 178.416,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="178.585,23.450 178.585,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="178.585,23.450 178.585,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="179.916,23.450 179.916,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="179.916,23.450 179.916,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="179.959,23.450 179.959,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="179.959,23.450 179.959,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="180.264,23.450 180.264,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="180.264,23.450 180.264,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="180.424,23.450 180.424,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="180.424,23.450 180.424,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="181.589,23.450 181.589,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="181.589,23.450 181.589,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="181.614,23.450 181.614,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="181.614,23.450 181.614,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="181.877,23.450 181.877,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="181.877,23.450 181.877,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="182.026,23.450 182.026,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="182.026,23.450 182.026,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="183.239,23.450 183.239,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="183.239,23.450 183.239,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="183.377,23.450 183.377,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="183.377,23.450 183.377,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="184.167,23.450 184.167,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="184.167,23.450 184.167,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="184.178,23.450 184.178,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="184.178,23.450 184.178,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="184.464,23.450 184.464,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="184.464,23.450 184.464,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.042,23.450 185.042,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.042,23.450 185.042,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.071,23.450 185.071,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.071,23.450 185.071,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.166,23.450 185.166,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.166,23.450 185.166,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.277,23.450 185.277,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.277,23.450 185.277,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.638,23.450 185.638,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.638,23.450 185.638,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.809,23.450 185.809,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="185.809,23.450 185.809,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="186.014,23.450 186.014,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="186.014,23.450 186.014,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="186.056,23.450 186.056,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<polyline class="HIDDEN_SIDE" points="186.056,23.450 186.056,15.550" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"/>
+<text x="120.250" y="12.500" font-size="2.5">SIDE VIEW</text>
+<line x1="27.300" y1="23.500" x2="18.300" y2="23.500" stroke="#000" stroke-width="0.18"/>
+<line x1="27.300" y1="15.500" x2="18.300" y2="15.500" stroke="#000" stroke-width="0.18"/>
+<line x1="19.300" y1="23.500" x2="19.300" y2="15.500" stroke="#000" stroke-width="0.18"/>
+<text x="18.500" y="22.500" font-size="2.5" data-dim="Z" transform="rotate(-90 18.500 22.500)">8.00</text>
+<line x1="27.300" y1="82.499" x2="27.300" y2="125.497" stroke="#000" stroke-width="0.18"/>
+<line x1="61.275" y1="82.499" x2="61.275" y2="125.497" stroke="#000" stroke-width="0.18"/>
+<line x1="27.300" y1="124.497" x2="61.275" y2="124.497" stroke="#000" stroke-width="0.18"/>
+<text x="41.288" y="123.697" font-size="2.5" data-dim="H1_X">33.98</text>
+<line x1="61.275" y1="116.497" x2="18.300" y2="116.497" stroke="#000" stroke-width="0.18"/>
+<line x1="61.275" y1="82.499" x2="18.300" y2="82.499" stroke="#000" stroke-width="0.18"/>
+<line x1="19.300" y1="116.497" x2="19.300" y2="82.499" stroke="#000" stroke-width="0.18"/>
+<text x="18.500" y="102.498" font-size="2.5" data-dim="H1_Y" transform="rotate(-90 18.500 102.498)">34.00</text>
+<line x1="27.300" y1="23.500" x2="27.300" y2="32.500" stroke="#000" stroke-width="0.18"/>
+<line x1="95.250" y1="23.500" x2="95.250" y2="32.500" stroke="#000" stroke-width="0.18"/>
+<line x1="27.300" y1="31.500" x2="95.250" y2="31.500" stroke="#000" stroke-width="0.18"/>
+<text x="58.275" y="30.700" font-size="2.5" data-dim="X">67.95</text>
+<line x1="27.300" y1="116.497" x2="12.300" y2="116.497" stroke="#000" stroke-width="0.18"/>
+<line x1="27.300" y1="48.500" x2="12.300" y2="48.500" stroke="#000" stroke-width="0.18"/>
+<line x1="13.300" y1="116.497" x2="13.300" y2="48.500" stroke="#000" stroke-width="0.18"/>
+<text x="12.500" y="85.499" font-size="2.5" data-dim="Y" transform="rotate(-90 12.500 85.499)">68.00</text>
+<circle cx="61.275" cy="82.499" r="2.500" fill="none" stroke="#000" stroke-width="0.35"/>
+<line x1="56.775" y1="82.499" x2="65.775" y2="82.499" stroke="#000" stroke-width="0.18" stroke-dasharray="4 1 1 1"/>
+<line x1="61.275" y1="86.999" x2="61.275" y2="77.999" stroke="#000" stroke-width="0.18" stroke-dasharray="4 1 1 1"/>
+<line x1="63.025" y1="80.749" x2="66.025" y2="77.749" stroke="#000" stroke-width="0.18"/>
+<text x="66.525" y="75.049" font-size="2.5" data-dim="H1_D">Ø5.00</text>
+<text x="66.525" y="77.749" font-size="1.8">hole1</text>
+<polyline class="TITLE" points="93.247,175.497 188.247,175.497 188.247,137.497 93.247,137.497 93.247,175.497" fill="none" stroke="#000" stroke-width="0.35"/>
+<text x="95.247" y="143.497" font-size="2.5">PART spur</text>
+<text x="95.247" y="149.497" font-size="2.5">MATERIAL not declared</text>
+<text x="95.247" y="155.497" font-size="2.5">SCALE 1:1</text>
+<text x="95.247" y="161.497" font-size="2.5">UNITS mm</text>
+<text x="95.247" y="167.497" font-size="2.5">GENERAL TOLERANCE ISO 2768-m</text>
+<text x="95.247" y="173.497" font-size="2.5">FIRST ANGLE (ISO 5456-2)</text>
+<polyline class="TITLE" points="155.247,169.497 165.247,171.497 165.247,163.497 155.247,165.497 155.247,169.497" fill="none" stroke="#000" stroke-width="0.35"/>
+<circle cx="176.247" cy="167.497" r="4.000" fill="none" stroke="#000" stroke-width="0.35"/>
+<circle cx="176.247" cy="167.497" r="2.000" fill="none" stroke="#000" stroke-width="0.35"/>
+<line x1="153.247" y1="167.497" x2="183.247" y2="167.497" stroke="#000" stroke-width="0.18" stroke-dasharray="4 1 1 1"/>
+</svg>

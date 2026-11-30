@@ -60,6 +60,9 @@ jobs:
           print(f\"OK: {len(d['rules'])} rules loaded\")
           "
 
+      - name: Demo page (docs/index.html) references only existing, small assets
+        run: bash docs/demo/test_demo.sh
+
   selftest:
     name: End-to-end selftest (needs OpenSCAD)
     runs-on: ubuntu-latest

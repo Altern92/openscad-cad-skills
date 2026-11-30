@@ -1,0 +1,1 @@
+PASS: spur: 6 dimensions on spur.dxf and spur.svg agree with the mesh within 0.05 mm
