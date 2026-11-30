@@ -127,6 +127,21 @@ scad_render() {
     return "$rc"
 }
 
+# P58 verdict cache: run_checker CHECKER.py ARGS... runs a per-part checker through verdict_cache.py, which
+# replays its saved output and exit code when the STL, the .scad + include/use closure, every scripts/*.py,
+# the args and the interpreter are unchanged (`VERDICT CACHED:` line). SCAD_NO_CACHE=1 runs everything.
+CHECK_N=0
+CHECK_REUSED=0
+run_checker() {
+    local out rc
+    CHECK_N=$((CHECK_N + 1))
+    out=$(python3 "$SCRIPT_DIR/verdict_cache.py" "$SCRIPT_DIR/$1" "${@:2}")
+    rc=$?
+    [ -n "$out" ] && printf '%s\n' "$out"
+    [[ "$out" == "VERDICT CACHED:"* ]] && CHECK_REUSED=$((CHECK_REUSED + 1))
+    return "$rc"
+}
+
 # validate_file: renders one .scad file and runs its per-part checks.
 # Returns 0/1 (does NOT exit) so the caller can continue to the next part
 # even if this one fails -- sets PART_CONNECTIVITY_FAIL=1 on a connectivity
@@ -322,7 +337,7 @@ validate_file() {
     # P26 / AC-6 (Fable audit e7): a lone file (the openscad-cad path) printed connectivity=PASS without the check
     if [ "$is_preview" -eq 0 ] && { [[ "$src" == parts/* ]] || { [ "$MODE" != "--all" ] && [ "$(basename "$src")" != "assembly.scad" ]; }; }; then
         CONN_RAN=1
-        if ! python3 "$SCRIPT_DIR/check_connectivity.py" --stl "$stl" --scad "$scad"; then
+        if ! run_checker check_connectivity.py --stl "$stl" --scad "$scad"; then
             PART_CONNECTIVITY_FAIL=1
             this_failed=1
         fi
@@ -344,7 +359,7 @@ validate_file() {
     # slip, a parameter that didn't thread through correctly).
     if [ "$is_preview" -eq 0 ] && grep -Eq '^[[:space:]]*//[[:space:]]*EXPECTED_(BBOX|VOLUME|MASS)[[:space:]]*:' "$scad"; then
         DIM_DECLARED=$((DIM_DECLARED + 1))
-        if ! python3 "$SCRIPT_DIR/check_dimensions.py" --stl "$stl" --scad "$scad"; then
+        if ! run_checker check_dimensions.py --stl "$stl" --scad "$scad"; then
             this_failed=1
             DIM_FAIL=1
         fi
@@ -356,7 +371,7 @@ validate_file() {
     # flat-to-flat instead.
     if [ "$is_preview" -eq 0 ] && grep -q '^[[:space:]]*//[[:space:]]*EXPECTED_HOLE' "$scad"; then
         FEAT_DECLARED=$((FEAT_DECLARED + 1))
-        if ! python3 "$SCRIPT_DIR/check_features.py" --stl "$stl" --scad "$scad"; then
+        if ! run_checker check_features.py --stl "$stl" --scad "$scad"; then
             this_failed=1
             FEAT_FAIL=1
         fi
@@ -366,7 +381,7 @@ validate_file() {
     # every check above. Opt-in via `// EXPECTED_THROUGH_HOLES: N`.
     if [ "$is_preview" -eq 0 ] && grep -q '^[[:space:]]*//[[:space:]]*EXPECTED_THROUGH_HOLES' "$scad"; then
         TOPO_DECLARED=$((TOPO_DECLARED + 1))
-        if ! python3 "$SCRIPT_DIR/check_topology.py" --stl "$stl" --scad "$scad"; then
+        if ! run_checker check_topology.py --stl "$stl" --scad "$scad"; then
             this_failed=1
             TOPO_FAIL=1
         fi
@@ -1529,6 +1544,7 @@ if [[ "$MODE" == "--all" ]]; then
 fi
 
 echo "render: $RENDER_REUSED of $RENDER_N renders reused from cache (SCAD_NO_CACHE=1 renders all)"
+echo "checks: $CHECK_REUSED of $CHECK_N per-part verdicts reused from cache (SCAD_NO_CACHE=1 reruns all)"
 if [[ "$MODE" != "--all" ]]; then
     echo "COVERAGE: $CHK_PASS passed, $CHK_FAIL failed, $CHK_SKIP not-applicable, $CHK_INC inconclusive, $CHK_ADV advisory ($((CHK_PASS + CHK_FAIL + CHK_SKIP + CHK_INC + CHK_ADV)) checks reported, single-part mode)."
 fi

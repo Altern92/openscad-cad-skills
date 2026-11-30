@@ -639,8 +639,36 @@ one part re-renders all positioned parts (and that part). Synthetic one-body par
 | 50 | 91 s | 103 s | 70 s (101/101 reused) | 90 s (49/101) |
 | 200 | 430 s | 459 s | 249 s (401/401 reused) | 361 s (199/401) |
 
-The warm run is now mostly the per-part checkers (connectivity, dimensions, topology: ~0.5 s per Python
-start each), not OpenSCAD.
+The warm run was then mostly the per-part checkers (connectivity, dimensions, topology: ~0.33 s each, most
+of it importing trimesh): 50 of 65 s warm at 50 parts, 250 of 305 s at 200.
+
+**Verdict cache (P58, 2026-11-30).** `validate_scad.sh` runs the per-part checkers (connectivity, dimensions,
+features, topology) through `scripts/verdict_cache.py`, which replays a checker's saved stdout and exit
+code when nothing it reads changed. Key = sha256 of the STL's bytes, the `.scad` and its `include`/`use`
+closure (`render_key.key`: every declaration, and included files such as a `params.scad` whose `$fn`
+check_dimensions reads), every `scripts/*.py` (the checker and the helpers it imports), the checker's name
+and arguments, and the interpreter (`sys.executable`, `SCAD_PYTHON`, trimesh / numpy / scipy / networkx /
+shapely / manifold3d / rtree versions). Stored in `build/.cache/verdicts/<stl>.<checker>`; a replay prints
+`VERDICT CACHED: <checker> on <stl>` before the saved output, and the run prints `checks: K of N per-part
+verdicts reused from cache`. Never stored, so always rerun: a run that wrote to stderr or exited other than
+0/1 (errors, crashes), a `.scad` with no render key (unresolvable include, `import()`/`surface()`).
+`SCAD_NO_CACHE=1` reruns everything. Fixture `verdict_cache`, one mutant per key part.
+
+Option chosen over a batch mode (all parts' checks in one process): the cache is ~100 lines around the
+existing calls and takes a warm check from ~0.33 s to ~0.05 s; a batch mode would also speed up cold runs
+but means restructuring the per-part loop that interleaves renders and checks. Same synthetic projects,
+one run each, shared machine, profiling wrapper on every Python call:
+
+| parts | before: cold / warm / one edited / SCAD_NO_CACHE | after: cold / warm / one edited / SCAD_NO_CACHE |
+|---|---|---|
+| 50 | 83 / 50 / 67 / 75 s | 94 / 19 / 35 / 87 s (150/150, 147/150 verdicts reused) |
+| 200 | 601 (under other load) / 305 / 309 / 341 s | 347 / 59 / 131 / 308 s (600/600, 597/600 reused) |
+
+The `CHECK_RESULT` / FAIL / PASS / WARN lines are identical across all runs of a size (before and after,
+every phase); the full warm log differs from the no-cache log only in the cache lines. Cost: a miss pays
+the key and one extra Python start (~0.05 s per check, about +10 s cold at 50 parts). The edited run at
+200 parts is dominated by re-rendering the 200 positioned parts through `assembly.scad` (render cache
+limit above), not by checks.
 
 ## Exit codes are NOT uniform across checkers — read this before writing a fixture
 

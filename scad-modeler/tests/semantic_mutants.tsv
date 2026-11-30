@@ -266,3 +266,9 @@ printability_thick_off	check_printability	if thick > args.max_thick:	if False:	p
 printability_thick_scale	check_printability	(2 * dist[i] - 1) * pitch	(2 * dist[i] - 1) * pitch * 2	printability_thick_section_fail
 fasteners_no_nut_protrusion	check_fasteners	if prot < 2 * pitch_of(f) - 0.01:	if False:	fasteners_nut_protrusion_fail
 fasteners_nut_1p	check_fasteners	if prot < 2 * pitch_of(f) - 0.01:	if prot < pitch_of(f) - 0.01:	fasteners_nut_protrusion_fail
+verdict_stl_unkeyed	verdict_cache	h.update(b"stl\0" + file_sha(stl).encode())	pass	verdict_cache
+verdict_scad_unkeyed	verdict_cache	h.update(b"scad\0" + closure.encode())	pass	verdict_cache
+verdict_code_unkeyed	verdict_cache	h.update(b"code\0" + os.path.basename(p).encode() + file_sha(p).encode())	pass	verdict_cache
+verdict_args_unkeyed	verdict_cache	"\0".join(args).encode()	b""	verdict_cache
+verdict_env_unkeyed	verdict_cache	os.environ.get("SCAD_PYTHON", "")	""	verdict_cache
+verdict_no_cache_ignored	verdict_cache	os.environ.get("SCAD_NO_CACHE", "0") == "1"	False	verdict_cache
