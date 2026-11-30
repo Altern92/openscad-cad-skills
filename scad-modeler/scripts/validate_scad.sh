@@ -1232,6 +1232,20 @@ sys.exit(0 if motion else 1)
         OVERALL_FAIL=1
         log_check "dfm" 1 "check_metal_dfm.py" "FAIL (exit $_df_rc)"
     fi
+    # P57: manufacturing drawings, only with drawing.json: each part's drawing on disk is re-checked (made when
+    # absent) and every number on it re-measured on the STL; a stale or edited drawing FAILs. No file, no line.
+    if [ -f drawing.json ]; then
+        _dw_out=$(python3 "$SCRIPT_DIR/check_drawing.py" --all --project-dir . --build-dir "$BUILD_DIR" 2>&1); _dw_rc=$?
+        echo "$_dw_out"
+        if [ $_dw_rc -eq 0 ]; then
+            echo "CHECK_RESULT drawing=PASS"
+            log_check "drawing" 0 "check_drawing.py" "PASS"
+        else
+            echo "CHECK_RESULT drawing=FAIL"
+            OVERALL_FAIL=1
+            log_check "drawing" 1 "check_drawing.py" "FAIL (exit $_dw_rc)"
+        fi
+    fi
     report_step
     # P51: linear static FEA (fea.json) in the optional FEA venv; not converged / DOF cap = INCONCLUSIVE, never PASS
     if [ -f fea.json ]; then

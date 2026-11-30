@@ -5,13 +5,23 @@ DRAWING  (--part NAME): reads build/NAME.stl and parts/NAME.scad, writes build/d
   * three orthographic views from mesh silhouettes (projected triangles, unioned): front (X-Z), top (X-Y) and
     side; ISO first angle by default (top view below the front, view from the left to its right),
     --third-angle puts the top view above and the view from the right to its right (ISO 5456-2).
+  * drawn edges in each view: sharp mesh edges (dihedral > 20 deg) and contour edges (a cylinder's limb); a piece
+    of edge behind a nearer triangle is HIDDEN (dashed, DXF layer HIDDEN_<view>, linetype DASHED), a visible one
+    inside the outline is EDGES_<view>; visible lines win where both fall on the same place.
+  * optional section A-A (drawing.json parts.<name>.section {"name": "A", "axis": "Y", "at": 15}): the cut face
+    from trimesh's mesh section (loops even-odd, so a cavity stays open), 45 deg hatch (layer HATCH), cutting-plane
+    chain line + letters in the view where the plane is edge-on; the wall runs along the cut face's horizontal and
+    vertical mid-lines are dimensioned (<name>_W1.., <name>_T1..) and re-measured by the gate.
   * overall dimensions X / Y / Z (measured bounding box) and every `// EXPECTED_HOLE: [x, y, z, "Z", d]`
     (check_features.py): Ø d as declared, centre position from the datum corner (bounding-box minimum),
     in the view that looks along the hole axis.
   * title block: part, material, scale 1:1, units mm, projection label + symbol, general tolerance
     (ISO 2768-m unless drawing.json says otherwise).
   * GD&T only as declared in drawing.json (ISO 1101 feature control frames, drawn as text frames). Nothing is
-    invented: no declaration, no frame.
+    invented: no declaration, no frame. Each frame has a leader (layer LEADER_<n>, n = order in "gdt") with an
+    arrow on its feature: a face's edge-on line in the front (top for +-Y) view, or a hole's rim.
+  * layout: dimension rows sorted shortest-first and the gaps between views widened to fit them; hole labels go
+    to the first diagonal spot where they hit no other text (no text box overlaps another).
   Then the gate: every dimension text on the drawing (DXF layer DIM_<key>, SVG data-dim="<key>") is read back
   and compared with a fresh measurement of the STL; a stated value off by more than --tol (0.05 mm), a missing
   or an unknown dimension = FAIL. --check-only skips writing and checks the drawing already on disk (a drawing
@@ -34,13 +44,19 @@ drawing.json (project root, optional):
   datum; orientation (perpendicularity, parallelism, angularity) and runout (circular_runout, total_runout)
   need one; flatness goes on a face, circularity / cylindricity on a hole; tol_mm > 0; datums must be declared.
 
-NOT DONE: hidden lines, section views, inner visible edges (only the outer silhouette and through-openings are
-drawn), auto-dimensioning beyond the bounding box and declared holes, leaders from frames to features (a frame
-names its feature in text), ASME Y14.5 variant, tolerance values per dimension (the general tolerance applies).
+--all (validate_scad.sh --all, only when drawing.json exists): every part in drawing.json "parts"; a drawing
+already on disk is re-checked (--check-only), a missing one is made.
+
+NOT DONE: detail views, more than one section, visible edges behind the cutting plane in the section view,
+cutting-plane arrows, auto-dimensioning beyond the bounding box, declared holes and section mid-line runs, datum
+triangles / leaders for datums, one dimension row per hole (no ordinate / shared baseline), ASME Y14.5 variant,
+tolerance values per dimension (the general tolerance applies). Wall runs are read on the mid-lines only: a wall
+face lying exactly on a mid-line makes that run ambiguous.
 
 Usage:
   python3 check_drawing.py --part plate [--third-angle] [--check-only] [--tol 0.05] [--project-dir .]
   python3 check_drawing.py --bom [--project-dir .]
+  python3 check_drawing.py --all [--project-dir .] [--build-dir build]
 Exit codes: 0 PASS, 3 FAIL (drawing disagrees with the mesh), 4 usage / declaration error.
 """
 import argparse
@@ -54,8 +70,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import numpy as np
     import trimesh
-    from shapely.geometry import Point, Polygon
-    from shapely.ops import unary_union
+    from shapely import affinity
+    from shapely.geometry import GeometryCollection, LineString, Point, Polygon
+    from shapely.ops import linemerge, unary_union
 except ImportError:
     __import__("mesh_python").reexec()
     print("ERROR: trimesh/shapely not installed. Run: bash scripts/setup_env.sh", file=sys.stderr)
@@ -73,7 +90,11 @@ GDT = {"flatness": ("form", "⏥"), "straightness": ("form", "⏤"), "circularit
        "angularity": ("orientation", "∠"), "position": ("location", "⌖"), "circular_runout": ("runout", "↗"),
        "total_runout": ("runout", "⌰")}
 TXT = 2.5      # text height, mm
-GAP = 25.0     # space between views (room for 3 dimension rows)
+GAP = 25.0     # least space between views; widened to fit the dimension rows that sit in it
+SHARP_DEG = 20.0   # dihedral above which a mesh edge is a drawn edge (a $fn >= 18 cylinder's facets stay below)
+PIECE = 0.5    # mm: drawn edges are classified visible / hidden in pieces this long
+HATCH = 2.0    # mm between section hatch lines
+LOOKV = {"Z": (0, 1), "Y": (0, 2), "X": (1, 2)}   # cut plane normal -> (horizontal, vertical) axes of the cut face
 
 
 class Usage(Exception):
@@ -130,7 +151,7 @@ def hole_centre(mesh, h):
     return (to3d @ [poly.centroid.x, poly.centroid.y, 0.0, 1.0])[:3]
 
 
-def measure(mesh, holes):
+def measure(mesh, holes, sec=None):
     """Every dimension key the drawing may state -> value measured on the mesh now."""
     lo, hi = mesh.bounds
     m = {AX[i]: float(hi[i] - lo[i]) for i in range(3)}
@@ -143,11 +164,14 @@ def measure(mesh, holes):
         for k in range(3):
             if AX[k] != h["axis"]:
                 m[f"H{i}_{AX[k]}"] = float(c[k] - lo[k])
+    if sec:
+        m.update({k: float(b - a) for k, (a, b, _) in section_dims(mesh, sec).items()})
     return m
 
 
-def stated(mesh, holes):
-    """What the drawing writes: measured bounding box, declared hole Ø and declared centre from the datum corner."""
+def stated(mesh, holes, sec=None):
+    """What the drawing writes: measured bounding box, declared hole Ø and declared centre from the datum corner,
+    section wall runs as cut from the mesh."""
     lo, hi = mesh.bounds
     s = {AX[i]: float(hi[i] - lo[i]) for i in range(3)}
     for i, h in enumerate(holes, 1):
@@ -155,7 +179,16 @@ def stated(mesh, holes):
         for k in range(3):
             if AX[k] != h["axis"]:
                 s[f"H{i}_{AX[k]}"] = h["point"][k] - lo[k]
+    if sec:
+        s.update({k: float(b - a) for k, (a, b, _) in section_dims(mesh, sec).items()})
     return s
+
+
+def text_box(g):
+    """(x0, y0, x1, y1) of a text item; width 0.6 x height per character (sans-serif runs ~0.5-0.55)."""
+    x, y, s, rot, _, h = g
+    w = 0.6 * h * len(s)
+    return (x - h, y, x, y + w) if rot else (x, y, x + w, y + h)
 
 
 class Sheet:
@@ -187,20 +220,30 @@ class Sheet:
             elif kind == "circle":
                 pts += [(g[0] - g[2], g[1] - g[2]), (g[0] + g[2], g[1] + g[2])]
             else:
-                pts += [(g[0], g[1]), (g[0] + 0.6 * g[5] * len(g[2]), g[1] + g[5])]
+                b = text_box(g)
+                pts += [b[:2], b[2:]]
         a = np.array(pts)
         return a.min(0), a.max(0)
+
+    def free(self, spots, w, h, pad=0.4):
+        """Index of the first lower-left corner in spots where a w x h text box hits no text on the sheet (else last)."""
+        boxes = [text_box(g) for kind, g, _ in self.items if kind == "text"]
+        for i, (x, y) in enumerate(spots):
+            if all(x + w + pad < b[0] or b[2] + pad < x or y + h + pad < b[1] or b[3] + pad < y for b in boxes):
+                return i
+        return len(spots) - 1
 
     def dxf(self, path):
         import logging
         import ezdxf
         logging.getLogger("ezdxf").setLevel(logging.ERROR)
-        doc = ezdxf.new("R2000")
+        doc = ezdxf.new("R2000", setup=["linetypes"])
         doc.header["$INSUNITS"] = 4                         # mm
         msp = doc.modelspace()
         for kind, g, layer in self.items:
             if layer not in doc.layers:
-                doc.layers.add(layer)
+                lt = layer.split("_")[0]
+                doc.layers.add(layer, linetype={"HIDDEN": "DASHED", "CENTER": "CENTER", "CUT": "CENTER"}.get(lt, "Continuous"))
             a = {"layer": layer}
             if kind == "poly":
                 msp.add_lwpolyline(g, close=g[0] == g[-1], dxfattribs=a)
@@ -224,10 +267,13 @@ class Sheet:
         out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H:.1f}mm" '
                f'viewBox="0 0 {W:.2f} {H:.2f}" font-family="sans-serif">',
                f'<rect width="{W:.2f}" height="{H:.2f}" fill="white"/>']
-        style = {"DIM": 'stroke="#000" stroke-width="0.18"', "CENTER": 'stroke="#000" stroke-width="0.18" '
-                 'stroke-dasharray="4 1 1 1"'}
+        thin = 'stroke="#000" stroke-width="0.18"'
+        style = {"DIM": thin, "HATCH": thin, "LEADER": thin, "CENTER": thin + ' stroke-dasharray="4 1 1 1"',
+                 "CUT": 'stroke="#000" stroke-width="0.35" stroke-dasharray="6 1.5 1 1.5"',
+                 "HIDDEN": 'stroke="#000" stroke-width="0.25" stroke-dasharray="2 1"',
+                 "SECTION": 'stroke="#000" stroke-width="0.5"'}
         for kind, g, layer in self.items:
-            st = style.get(layer, 'stroke="#000" stroke-width="0.35"')
+            st = style.get(layer.split("_")[0], 'stroke="#000" stroke-width="0.35"')
             if kind == "poly":
                 pts = " ".join(f"{X(x):.3f},{Y(y):.3f}" for x, y in g)
                 out.append(f'<polyline class="{layer}" points="{pts}" fill="none" {st}/>')
@@ -261,6 +307,113 @@ def silhouette(mesh, hi_, hs, vi):
     return rings
 
 
+def polylines(g, min_len=0.2):
+    return [list(x.coords) for x in getattr(g, "geoms", [g]) if x.geom_type == "LineString" and x.length >= min_len]
+
+
+def merged(a, b):
+    """Segments a[i]-b[i] (2D) unioned and joined into polylines."""
+    segs = [LineString([p, q]) for p, q in zip(a, b) if abs(p[0] - q[0]) + abs(p[1] - q[1]) > 1e-9]
+    if not segs:
+        return GeometryCollection()
+    u = unary_union(segs)
+    return linemerge(list(getattr(u, "geoms", [u])))
+
+
+def occluded(mesh, P, hi_, vi, di, ds, eps=0.01, chunk=256):
+    """True where a projected triangle covers P's projection (its edges included: a point behind a face's diagonal
+    is hidden) and lies more than eps nearer the viewer; P's own faces are at its depth and do not count."""
+    t = mesh.triangles
+    v0, e1, e2 = t[:, 0][:, [hi_, vi]], (t[:, 1] - t[:, 0])[:, [hi_, vi]], (t[:, 2] - t[:, 0])[:, [hi_, vi]]
+    den = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
+    keep = np.abs(den) > 1e-9                       # edge-on triangles cover nothing
+    v0, e1, e2, den, z = v0[keep], e1[keep], e2[keep], den[keep], ds * t[keep][:, :, di]
+    out = np.zeros(len(P), bool)
+    for s in range(0, len(P), chunk):
+        p = P[s:s + chunk]
+        q = p[:, [hi_, vi]][:, None, :] - v0[None]
+        u = (q[..., 0] * e2[:, 1] - q[..., 1] * e2[:, 0]) / den
+        w = (e1[:, 0] * q[..., 1] - e1[:, 1] * q[..., 0]) / den
+        inside = (u > -1e-7) & (w > -1e-7) & (u + w < 1 + 1e-7)
+        zt = z[:, 0] + u * (z[:, 1] - z[:, 0]) + w * (z[:, 2] - z[:, 0])
+        out[s:s + chunk] = (inside & (zt > ds * p[:, di][:, None] + eps)).any(1)
+    return out
+
+
+def view_edges(mesh, rings, hi_, hs, vi, di, ds):
+    """Inner visible edges and hidden edges seen from the viewer on side ds (+1 / -1) of axis di, as 2D polylines in
+    the silhouette's coordinates (hs * h, v). An edge is drawn when it is sharp (dihedral > SHARP_DEG) or a contour
+    (one neighbour face turned to the viewer, the other not: the limb of a cylinder). Each edge is cut into
+    PIECE-long pieces; a piece is hidden when a projected triangle covers its midpoint nearer the viewer.
+    Visible lines win: hidden pieces on a visible edge or the outline are dropped, and visible pieces on the outline
+    are left to the outline."""
+    adj = mesh.face_adjacency
+    front = mesh.face_normals[:, di] * ds > 1e-6
+    sel = (mesh.face_adjacency_angles > np.radians(SHARP_DEG)) | (front[adj[:, 0]] != front[adj[:, 1]])
+    E = mesh.vertices[mesh.face_adjacency_edges[sel]]
+    if not len(E):
+        return [], []
+    n = np.maximum(1, np.ceil(np.linalg.norm(E[:, 1] - E[:, 0], axis=1) / PIECE)).astype(int)
+    idx = np.repeat(np.arange(len(E)), n)
+    k = np.arange(len(idx)) - np.repeat(np.cumsum(n) - n, n)
+    d = E[idx, 1] - E[idx, 0]
+    A, B = E[idx, 0] + d * (k / n[idx])[:, None], E[idx, 0] + d * ((k + 1) / n[idx])[:, None]
+    hid = occluded(mesh, (A + B) / 2, hi_, vi, di, ds)
+    A2, B2 = np.stack([hs * A[:, hi_], A[:, vi]], 1), np.stack([hs * B[:, hi_], B[:, vi]], 1)
+    outline = unary_union([LineString(r) for r in rings]).buffer(0.05)
+    vis = merged(A2[~hid], B2[~hid])
+    hidden = merged(A2[hid], B2[hid]).difference(vis.buffer(0.05)).difference(outline)
+    return polylines(vis.difference(outline).simplify(1e-4)), polylines(hidden.simplify(1e-4))
+
+
+def get_section(spec, mesh):
+    """drawing.json parts.<name>.section {"name": "A", "axis": "X"|"Y"|"Z", "at": mm} -> (name, axis, at) or None."""
+    sec = spec.get("section")
+    if sec is None:
+        return None
+    name, axis, at = sec.get("name", "A"), sec.get("axis"), sec.get("at")
+    if axis not in AX or isinstance(at, bool) or not isinstance(at, (int, float)) or not re.fullmatch(r"[A-Z]", str(name)):
+        raise Usage('section needs {"name": "A" (one capital letter), "axis": "X" | "Y" | "Z", "at": <mm>}')
+    lo, hi = mesh.bounds
+    k = AX.index(axis)
+    if not lo[k] < at < hi[k]:
+        raise Usage(f"section {name}: {axis} = {at:g} is outside the part ({lo[k]:g} .. {hi[k]:g})")
+    return name, axis, float(at)
+
+
+def section_region(mesh, axis, at, hi_, vi):
+    """Material cut by the plane <axis> = at, in (p[hi_], p[vi]); cut loops combined even-odd (a loop in a loop is
+    a cavity)."""
+    k = AX.index(axis)
+    o = np.zeros(3)
+    o[k] = at
+    sec = mesh.section(plane_origin=o, plane_normal=np.eye(3)[k])
+    region = Polygon()
+    for l in (sec.discrete if sec is not None else []):
+        l = np.asarray(l)
+        if len(l) >= 3:
+            region = region.symmetric_difference(Polygon(l[:, [hi_, vi]]).buffer(0))
+    if region.area < 1e-6:
+        raise Usage(f"section {axis} = {at:g} cuts no material")
+    return region
+
+
+def section_dims(mesh, sec):
+    """Wall thicknesses read on the cut face: material runs along its horizontal mid-line (<name>_W1, W2 ... in
+    increasing coordinate) and its vertical mid-line (<name>_T1 ...). {key: (start, end, mid-line coordinate)}."""
+    nm, axis, at = sec
+    hi_, vi = LOOKV[axis]
+    region = section_region(mesh, axis, at, hi_, vi)
+    x0, y0, x1, y1 = region.bounds
+    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+    out = {}
+    for tag, ln, c, mid in (("W", [(x0 - 1, ym), (x1 + 1, ym)], 0, ym), ("T", [(xm, y0 - 1), (xm, y1 + 1)], 1, xm)):
+        runs = sorted(sorted(np.asarray(s, float)[:, c]) for s in polylines(region.intersection(LineString(ln)), 1e-6))
+        for i, r in enumerate(runs, 1):
+            out[f"{nm}_{tag}{i}"] = (r[0], r[-1], mid)
+    return out
+
+
 def fmt(v):
     return f"{v:.2f}"
 
@@ -268,75 +421,153 @@ def fmt(v):
 def make(name, mesh, holes, spec, cfg, third, out_dir):
     lo, hi = mesh.bounds
     size = hi - lo
-    # view: (horizontal axis, its sign, vertical axis), placement of the view's lower-left corner
+    sec = get_section(spec, mesh)
+    s = stated(mesh, holes, sec)
     side_hs = 1 if third else -1      # third: view from the right (+Y to the right); first: from the left (-Y)
-    views = {"FRONT": (0, 1, 2, (0.0, 0.0)),
-             "TOP": (0, 1, 1, (0.0, size[2] + GAP) if third else (0.0, -size[1] - GAP)),
-             "SIDE": (1, side_hs, 2, (size[0] + GAP, 0.0))}
+    # view: horizontal axis, its sign, vertical axis, depth axis, sign of the depth axis toward the viewer
+    geo = {"FRONT": (0, 1, 2, 1, -1), "TOP": (0, 1, 1, 2, 1), "SIDE": (1, side_hs, 2, 0, side_hs)}
     look = {"Z": "TOP", "X": "SIDE", "Y": "FRONT"}
+    if sec:
+        geo["SECTION"] = geo[look[sec[1]]]
+    # dimensions first (view, axis, a, b, key), so the gaps between views fit their rows; in each row group the
+    # shortest dimension sits nearest the view (extension lines do not cross other dimension texts)
+    dims = [("FRONT", "X", lo, [hi[0], lo[1], lo[2]], "X"), ("FRONT", "Z", lo, [lo[0], lo[1], hi[2]], "Z"),
+            ("TOP", "Y", lo, [lo[0], hi[1], lo[2]], "Y")]
+    for i, h in enumerate(holes, 1):
+        for k in range(3):
+            if AX[k] != h["axis"]:
+                b = np.array(h["point"], dtype=float)
+                a = b.copy(); a[k] = lo[k]          # from the datum face to the hole centre
+                dims.append((look[h["axis"]], AX[k], a, b, f"H{i}_{AX[k]}"))
+    if sec:
+        k, (hi_, vi) = AX.index(sec[1]), LOOKV[sec[1]]
+        for key, (a_, b_, mid) in section_dims(mesh, sec).items():
+            along, across = (hi_, vi) if "_W" in key else (vi, hi_)
+            pa = np.zeros(3); pa[k] = sec[2]; pa[across] = mid
+            pb = pa.copy(); pa[along], pb[along] = a_, b_
+            dims.append(("SECTION", AX[along], pa, pb, key))
+    dims.sort(key=lambda d: abs(s[d[4]]))
+    row, nrows = {}, {}
+    for v, ax, _, _, key in dims:
+        g = (v, AX.index(ax) == geo[v][0])
+        row[key] = nrows.get(g, 0)
+        nrows[g] = row[key] + 1
+    gap = lambda v, horizontal: max(GAP, 6 * nrows.get((v, horizontal), 0) + 12)
+    org = {"FRONT": (0.0, 0.0),
+           "TOP": (0.0, size[2] + gap("TOP", True)) if third else (0.0, -size[1] - gap("FRONT", True)),
+           "SIDE": (size[0] + gap("SIDE", False), 0.0)}
+    if sec:
+        org["SECTION"] = (org["SIDE"][0] + size[1] + gap("SECTION", False), 0.0)
     sh = Sheet()
 
     def to2(view, p):
-        hi_, hs, vi, (ox, oy) = views[view]
+        hi_, hs, vi, _, _ = geo[view]
+        ox, oy = org[view]
         hmin = min(hs * lo[hi_], hs * hi[hi_])
         return np.array([ox + hs * p[hi_] - hmin, oy + p[vi] - lo[vi]])
 
-    for v, (hi_, hs, vi, (ox, oy)) in views.items():
+    for v, (hi_, hs, vi, di, ds) in geo.items():
+        ox, oy = org[v]
         hmin = min(hs * lo[hi_], hs * hi[hi_])
-        for r in silhouette(mesh, hi_, hs, vi):
-            sh.poly([(ox + x - hmin, oy + y - lo[vi]) for x, y in r], "VIEW_" + v)
+        off = lambda r: [(ox + x - hmin, oy + y - lo[vi]) for x, y in r]
+        if v == "SECTION":
+            reg = affinity.affine_transform(section_region(mesh, sec[1], sec[2], hi_, vi),
+                                            [hs, 0, 0, 1, ox - hmin, oy - lo[vi]])
+            for p in getattr(reg, "geoms", [reg]):
+                for r in [p.exterior, *p.interiors]:
+                    sh.poly(list(r.coords), "SECTION")
+            x0, y0, x1, y1 = reg.bounds
+            for c in np.arange(x0 - (y1 - y0), x1, HATCH):          # 45 degree hatch lines, clipped to the cut face
+                for seg in polylines(reg.intersection(LineString([(c, y0), (c + y1 - y0, y1)])), 1e-6):
+                    sh.line(seg[0], seg[-1], "HATCH")
+            sh.text((ox, oy + size[vi] + 3), f"SECTION {sec[0]}-{sec[0]}", h=TXT)
+            continue
+        rings = silhouette(mesh, hi_, hs, vi)
+        for r in rings:
+            sh.poly(off(r), "VIEW_" + v)
+        vis, hid = view_edges(mesh, rings, hi_, hs, vi, di, ds)
+        for l in vis:
+            sh.poly(off(l), "EDGES_" + v)
+        for l in hid:
+            sh.poly(off(l), "HIDDEN_" + v)
         sh.text((ox, oy + size[vi] + 3), v + " VIEW", h=TXT)
-    rows = {}           # dimension rows used per (view, side)
 
-    def dim(view, axis, a, b, key, value, prefix=""):
-        """Linear dimension between 3D points a and b along `axis`, below (horizontal) or left (vertical) of the view."""
-        hi_, hs, vi, (ox, oy) = views[view]
-        n = rows.get((view, axis), 0)
-        rows[(view, axis)] = n + 1
+    def dim(view, axis, a, b, key, value, n):
+        """Linear dimension between 3D points a and b along `axis`, row n below (horizontal) or left (vertical)."""
+        hi_, _, _, _, _ = geo[view]
+        ox, oy = org[view]
         pa, pb = to2(view, a), to2(view, b)
         if AX.index(axis) == hi_:
             y = oy - 8 - 6 * n
             sh.line((pa[0], pa[1]), (pa[0], y - 1)); sh.line((pb[0], pb[1]), (pb[0], y - 1))
             sh.line((pa[0], y), (pb[0], y))
-            sh.text(((pa[0] + pb[0]) / 2 - 3, y + 0.8), prefix + fmt(value), "DIM_" + key, key=key)
+            sh.text(((pa[0] + pb[0]) / 2 - 3, y + 0.8), fmt(value), "DIM_" + key, key=key)
         else:
             x = ox - 8 - 6 * n
             sh.line((pa[0], pa[1]), (x - 1, pa[1])); sh.line((pb[0], pb[1]), (x - 1, pb[1]))
             sh.line((x, pa[1]), (x, pb[1]))
-            sh.text((x - 0.8, (pa[1] + pb[1]) / 2 - 3), prefix + fmt(value), "DIM_" + key, rot=90, key=key)
+            sh.text((x - 0.8, (pa[1] + pb[1]) / 2 - 3), fmt(value), "DIM_" + key, rot=90, key=key)
 
-    s = stated(mesh, holes)
-    dim("FRONT", "X", lo, [hi[0], lo[1], lo[2]], "X", s["X"])
-    dim("FRONT", "Z", lo, [lo[0], lo[1], hi[2]], "Z", s["Z"])
-    dim("TOP", "Y", lo, [lo[0], hi[1], lo[2]], "Y", s["Y"])
+    for v, ax, a, b, key in dims:
+        dim(v, ax, a, b, key, s[key], row[key])
     for i, h in enumerate(holes, 1):
-        v = look[h["axis"]]
-        c = to2(v, h["point"])
+        c = to2(look[h["axis"]], h["point"])
         r = h["d"] / 2
         sh.circle(c, r, "HOLES")
         sh.line((c[0] - r - 2, c[1]), (c[0] + r + 2, c[1]), "CENTER")
         sh.line((c[0], c[1] - r - 2), (c[0], c[1] + r + 2), "CENTER")
-        sh.line((c[0] + 0.7 * r, c[1] + 0.7 * r), (c[0] + r + 4, c[1] + r + 4))
-        sh.text((c[0] + r + 4.5, c[1] + r + 4), "Ø" + fmt(s[f"H{i}_D"]), f"DIM_H{i}_D", key=f"H{i}_D")
-        sh.text((c[0] + r + 4.5, c[1] + r + 0.5), f"hole{i}", h=1.8)
-        for k in range(3):
-            if AX[k] != h["axis"]:
-                b = np.array(h["point"], dtype=float)
-                a = b.copy(); a[k] = lo[k]          # from the datum face to the hole centre
-                dim(v, AX[k], a, b, f"H{i}_{AX[k]}", s[f"H{i}_{AX[k]}"])
+        # label block (Ø over holeN) on the first free diagonal spot, stepping outward: no text on text
+        lab = "Ø" + fmt(s[f"H{i}_D"])
+        w = 0.6 * TXT * len(lab)
+        spots = []
+        for m in range(10):
+            for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+                corner = c + np.array([dx, dy]) * (0.7 * r + 3 + 4 * m)
+                spots.append((corner, (corner[0] + 0.5 if dx > 0 else corner[0] - w - 0.5,
+                                       corner[1] if dy > 0 else corner[1] - 5.2), (dx, dy)))
+        corner, (x, y), (dx, dy) = spots[sh.free([p for _, p, _ in spots], w, 5.2)]
+        sh.line(c + 0.7 * r * np.array([dx, dy]), corner)
+        sh.text((x, y + 2.7), lab, f"DIM_H{i}_D", key=f"H{i}_D")
+        sh.text((x, y), f"hole{i}", h=1.8)
+    if sec:     # cutting plane: chain line where the plane is seen edge-on, its letter at both ends
+        k = AX.index(sec[1])
+        v = "FRONT" if sec[1] == "Z" else "TOP"
+        a, b = lo.copy(), hi.copy()
+        a[k] = b[k] = sec[2]
+        pa, pb = to2(v, a), to2(v, b)
+        u = (pb - pa) / np.linalg.norm(pb - pa)
+        sh.line(pa - 5 * u, pb + 5 * u, "CUT")
+        for e, sg in ((pa - 5 * u, -1), (pb + 5 * u, 1)):
+            spots = [tuple(e + sg * u * j - np.array([0.75, 1.25])) for j in (3, 6, 9, 12, 16, 20)]
+            sh.text(spots[sh.free(spots, 1.5, 2.5)], sec[0], "CUT")
 
-    # GD&T: datum labels, then one text frame per declared tolerance
+    def anchor(on):
+        """Point of the feature a GD&T leader ends on: a hole's rim, or the face's edge-on line mid-way."""
+        if on.startswith("hole"):
+            h = holes[int(on[4:]) - 1]
+            return to2(look[h["axis"]], h["point"]) - h["d"] / 2 * np.array([0.7071, 0.7071])
+        p = (lo + hi) / 2
+        p[AX.index(on[1])] = hi[AX.index(on[1])] if on[0] == "+" else lo[AX.index(on[1])]
+        return to2("TOP" if on[1] == "Y" else "FRONT", p)
+
+    # GD&T: datum labels, then one text frame per declared tolerance with a leader to its feature
     datums, frames = check_gdt(spec, len(holes))
     lo2, hi2 = sh.bounds()
     y = lo2[1] - 8
     for d, on in sorted(datums.items()):
         sh.text((lo2[0], y), f"DATUM {d}: {'face ' + on if on in FACES else on.replace('hole', 'hole ')}"); y -= 5
-    for g in frames:
+    for j, g in enumerate(frames, 1):
         cells = [g["symbol"].upper(), ("Ø" if g.get("diameter") else "") + f"{g['tol_mm']:g}"] + list(g.get("datums", []))
         feat = "face " + g["on"] if g["on"] in FACES else g["on"].replace("hole", "hole ")
         s_ = " | ".join(cells) + f"  -> {feat}"
         sh.text((lo2[0] + 1, y), GDT[g["symbol"]][1] + " " + s_, "GDT")
-        sh.box(lo2[0], y - 1.2, lo2[0] + 0.62 * TXT * (len(s_) + 2) + 1, y + TXT + 1.2, "GDT")
+        x1 = lo2[0] + 0.62 * TXT * (len(s_) + 2) + 1
+        sh.box(lo2[0], y - 1.2, x1, y + TXT + 1.2, "GDT")
+        start, tip = np.array([x1, y + TXT / 2]), anchor(g["on"])
+        u = (tip - start) / np.linalg.norm(tip - start)
+        nrm = np.array([-u[1], u[0]])
+        sh.line(start, tip, f"LEADER_{j}")
+        sh.poly([tip, tip - 2.5 * u + 0.8 * nrm, tip - 2.5 * u - 0.8 * nrm, tip], f"LEADER_{j}")
         y -= 6
     # title block, lower right
     proj = "THIRD ANGLE (ISO 5456-2)" if third else "FIRST ANGLE (ISO 5456-2)"
@@ -347,11 +578,13 @@ def make(name, mesh, holes, spec, cfg, third, out_dir):
     sh.box(x0, y0, x0 + 95, y0 + 6 * len(lines) + 2)
     for j, l in enumerate(lines):
         sh.text((x0 + 2, y0 + 2 + 6 * (len(lines) - 1 - j)), l, "TITLE")
-    # projection symbol (truncated cone): side view + end view; first angle end view right, third left
+    # projection symbol (ISO 128:1982 fig. 3 / 5, kept by ISO 5456-2 fig. 4): a truncated cone, small end LEFT in
+    # both; its view from the left (two circles) sits right of it in first angle, left of it in third angle
     cx, cy = x0 + 75, y0 + 8
     cone, ends = (cx - 8, cx + 8) if not third else (cx + 8, cx - 8)
-    sh.poly([(cone - 5, cy - 4), (cone + 5, cy - 2), (cone + 5, cy + 2), (cone - 5, cy + 4), (cone - 5, cy - 4)], "TITLE")
+    sh.poly([(cone - 5, cy - 2), (cone + 5, cy - 4), (cone + 5, cy + 4), (cone - 5, cy + 2), (cone - 5, cy - 2)], "TITLE")
     sh.circle((ends, cy), 4, "TITLE"); sh.circle((ends, cy), 2, "TITLE")
+    sh.line((min(cone, ends) - 7, cy), (max(cone, ends) + 7, cy), "CENTER")
     os.makedirs(out_dir, exist_ok=True)
     sh.dxf(os.path.join(out_dir, name + ".dxf"))
     sh.svg(os.path.join(out_dir, name + ".svg"))
@@ -409,6 +642,7 @@ def drawing(args, cfg):
         raise Usage(f"{stl} is empty")
     spec = cfg.get("parts", {}).get(args.part, {})
     check_gdt(spec, len(holes))
+    sec = get_section(spec, mesh)
     third = args.third_angle or cfg.get("projection") == "third"
     out_dir = os.path.join(args.build_dir, "drawings")
     dxf, svg = os.path.join(out_dir, args.part + ".dxf"), os.path.join(out_dir, args.part + ".svg")
@@ -416,7 +650,7 @@ def drawing(args, cfg):
         make(args.part, mesh, holes, spec, cfg, third, out_dir)
     elif not (os.path.isfile(dxf) and os.path.isfile(svg)):
         raise Usage(f"--check-only: no {dxf} / {svg}")
-    meas = measure(mesh, holes)
+    meas = measure(mesh, holes, sec)
     fails = gate(meas, read_dims(dxf, svg), args.tol)
     for f in fails:
         print(f)
@@ -478,6 +712,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--part", help="part name: build/<part>.stl + parts/<part>.scad")
     ap.add_argument("--bom", action="store_true", help="write build/drawings/bom.csv from layout.scad")
+    ap.add_argument("--all", action="store_true", help="every part in drawing.json: re-check its drawing on disk, "
+                    "or make it when there is none (validate_scad.sh --all)")
     ap.add_argument("--project-dir", default=".")
     ap.add_argument("--build-dir", default=None, help="default <project-dir>/build")
     ap.add_argument("--third-angle", action="store_true", help="third-angle projection (default ISO first angle)")
@@ -489,6 +725,14 @@ def main():
         cfg = load_cfg(args.project_dir)
         if args.bom:
             return bom(args, cfg)
+        if args.all:
+            if not cfg.get("parts"):
+                raise Usage("--all: drawing.json declares no parts")
+            rc = EXIT_OK
+            for p in sorted(cfg["parts"]):
+                ex = all(os.path.isfile(os.path.join(args.build_dir, "drawings", p + e)) for e in (".dxf", ".svg"))
+                rc = max(rc, drawing(argparse.Namespace(**dict(vars(args), part=p, check_only=args.check_only or ex)), cfg))
+            return rc
         if not args.part:
             raise Usage("give --part NAME or --bom")
         return drawing(args, cfg)
