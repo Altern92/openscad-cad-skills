@@ -30,3 +30,40 @@ Limits (read before quoting this): 7 tasks written by the maintainer, one run ea
 compare against, and t5/t7 overlap the ISO table that `check_fits.py` carries. The cost column is the CLI's
 `total_cost_usd` (what the same tokens would cost on the API); the runs used a Max subscription. This is a smoke test
 of correctness on textbook numbers, not a public benchmark (P37 still lists MUSE / Parametric CAD Bench).
+
+## CSWA drawing → model → mass tasks (P37, 2026-11-30)
+
+Tasks `c1`–`c4` are the four part-modelling questions (Q3–Q6, "Tool Block") of the free CSWA practice exam that
+Dassault Systèmes publishes with its answer key: <https://www.solidworks.com/sites/default/files/2017-12/CSWASampleExam.pdf>
+(archive copy used on 2026-11-30, the live URL timed out:
+<https://web.archive.org/web/20240627131445id_/https://www.solidworks.com/sites/default/files/2017-12/CSWASampleExam.pdf>).
+The same answers are in the 2013 version (`EDU_CSWA_Sample_Exam_2013_ENG.pdf`, p.313).
+
+| Task | Exam Q | A / B / C (mm) | Change | Published mass (AISI 1020, 7.9 g/cm³) | Reference model (`cswa/tool_block.scad`) |
+|---|---|---|---|---|---|
+| c1 | Q3 | 81 / 57 / 43 | extruded profile | 939.54 g | 939.546 g (+0.001 %) |
+| c2 | Q4 | 84 / 59 / 45 | new A/B/C | 1032.32 g | 1032.328 g (+0.001 %) |
+| c3 | Q5 | 86 / 58 / 44 | step, slot, O11 hole | 628.18 g | 628.205 g (+0.004 %) |
+| c4 | Q6 | 86 / 58 / 44 | + 1 mm-wall pocket | 432.58 g | 432.586 g (+0.001 %) |
+
+Copyright: the drawings and exam text belong to Dassault Systèmes and are not in this repo. `tasks.json` keeps only
+the URL, the A/B/C values, the density and the published answers; each prompt is our own re-description of the
+drawing in words. Two readings are ours, not dimensioned on the drawing: the R41 slot arc is centred on the line of
+the right edge (Q5), and the Q6 pocket keeps a 1 mm wall round the slot as well. Both reproduce the published masses
+to < 0.005 %, which is the evidence for them.
+
+Scoring: `mass_g` in answer.json must be within ±1 % (the exam's own hint: "within 1 % of your answer"), and the
+rendered mesh must pass the P42 mass gate: `score.py` writes `_mass_gate.scad` with `// EXPECTED_MASS: <g> @ 7.9`
+and `// EXPECTED_MASS_TOL: 1%` and runs `check_dimensions.py` on the run's mesh, so a correct number with a wrong
+model does not pass. `EXPECTED_MASS_TOL` is new for this (a published answer comes from another CAD kernel and is
+rounded); `check_limits.py` locks it like `EXPECTED_VOLUME_TOL`.
+
+```bash
+# proves the scoring without any model run: the reference passes 4/4, an O16 hole instead of O14 (-1.7 %) fails
+cd scad-modeler && PATH=$HOME/.local/share/scad-modeler/venv/bin:$PATH SCAD_MODELER_SCRIPTS=$PWD/scripts \
+  bash ../bench/cswa/selftest.sh
+```
+
+Not done: no agent run on c1–c4 yet (needs the maintainer's go-ahead; `run_bench.sh c1_cswa_toolblock_q3 ...` runs
+on the Claude subscription with `claude -p`, no API key). The prompts are text, so this measures text → model →
+mass; giving the agent the drawing image instead would need the PDF page, which we do not redistribute.

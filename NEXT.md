@@ -76,10 +76,14 @@ Gemini's model was ad hoc).
 
 ## 2. Carried over (still open)
 
-- [ ] **P37 Public benchmark run.** Own bench done (`bench/`, 6/7 tasks). Public run on MUSE (arXiv
-  2605.28579) or Parametric CAD Bench v3 (arXiv 2611.02659) still open; needs the maintainer's
-  approval if runs cost money. Also: CSWA sample parts as a drawing → model → mass benchmark
-  (answers are published; uses the P42 volume/mass gate).
+- [ ] **P37 Public benchmark run.** Own bench done (`bench/`, 6/7 tasks). ✅ 2026-11-30 CSWA part:
+  tasks `c1`–`c4` = the official CSWA practice exam's Tool Block Q3–Q6 (published masses 939.54 /
+  1032.32 / 628.18 / 432.58 g), scored ±1 % on answer.json and on the mesh through the P42 mass gate
+  (new `EXPECTED_MASS_TOL`, locked by `check_limits`); reference model `bench/cswa/tool_block.scad`
+  within 0.005 % of all four, `bench/cswa/selftest.sh` shows a wrong O16 hole FAILs. See bench/README.md.
+  **Open, needs a decision:** (1) the agent run on c1–c4 and (2) the public MUSE (arXiv 2605.28579) or
+  Parametric CAD Bench v3 (arXiv 2611.02659) run. Both can run on the maintainer's Claude subscription
+  with `claude -p` (`bench/run_bench.sh`), no paid API.
 - [ ] **P32 rest: bevel pitch-cone apex.** Tried 2026-11-28, not shipped (teeth not phase-aligned;
   tip-envelope fit biased 13.9 mm). Needs a BOSL2 reference render with every declared gear
   parameter. Formula for when it is retried: tanγ₁ = sinΣ/(cosΣ + z₂/z₁); undercut when

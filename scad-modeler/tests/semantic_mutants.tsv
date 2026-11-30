@@ -216,3 +216,5 @@ dfm_weld_length_ignored	check_metal_dfm	hit = dist <= L	hit = dist >= 0	metal_df
 cache_key_ignores_includes	render_key	            todo.append(p)	            pass	render_cache
 cache_key_ignores_args	render_key	"\0".join(args).encode()	b""	render_cache
 cache_unresolved_include_cached	render_key	return None  # an include we cannot see could change the output: render, never reuse	continue	render_cache
+mass_tol_ignored	volume_formula	            tol = grams * mass_tol_pct / 100	            tol = tol	dimensions_volume
+mass_tol_unlocked	check_limits	EXPECTED_(VOLUME|MASS)_TOL\s*:	EXPECTED_(VOLUME)_TOL\s*:	limits_lock

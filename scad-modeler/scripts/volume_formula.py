@@ -6,12 +6,14 @@ a missing pocket or a wrong wall changes even when the bounding box is right.
     // EXPECTED_VOLUME: 40*30*10 - cyl(3, 10)      mm3; numbers + - * / ^ ( ), PI, sqrt, sin/cos/tan (deg)
     // EXPECTED_VOLUME_TOL: 0.1%                     only needed with PI (an ideal circle the mesh never has)
     // EXPECTED_MASS: 14.88 @ 1.24                   grams at density g/cm3 (solid; infill is not modelled)
+    // EXPECTED_MASS_TOL: 1%                         P37: a published answer from another CAD kernel (CSWA: 1%)
 
 circle(r[, n]), cyl(r, h[, n]), cone(r1, r2, h[, n]), sphere(r[, n]) give the EXACT volume of OpenSCAD's own
 polygon / polyhedron, n defaulting to the fragments for r under the file's $fn/$fa/$fs (pass n when the
 primitive sets its own $fn). Measured against OpenSCAD 2026.10 meshes: equal to 1e-16 (cylinder, cone,
 sphere with $fn 7 / 24 and $fa/$fs, linear_extrude of a circle, a box minus a bore). So the default
-tolerance is float noise only: max(1e-5 * V, 0.001 mm3). A mass declared with k decimals gets +-0.5e-k g.
+tolerance is float noise only: max(1e-5 * V, 0.001 mm3). A mass declared with k decimals gets +-0.5e-k g,
+or EXPECTED_MASS_TOL percent when declared (locked by check_limits like EXPECTED_VOLUME_TOL).
 The expression is parsed with ast and evaluated from a whitelist: names and calls outside it are a FAIL,
 never code.
 """
@@ -21,6 +23,7 @@ from scad_tessellation import fragments_for_r
 
 VOL_RE = re.compile(r"^\s*//\s*EXPECTED_VOLUME\s*:\s*(\S.*?)\s*$")
 VOL_TOL_RE = re.compile(r"^\s*//\s*EXPECTED_VOLUME_TOL\s*:\s*([0-9.]+)\s*%\s*$")
+MASS_TOL_RE = re.compile(r"^\s*//\s*EXPECTED_MASS_TOL\s*:\s*([0-9.]+)\s*%\s*$")
 MASS_RE = re.compile(r"^\s*//\s*EXPECTED_MASS\s*:\s*([0-9]+(?:\.([0-9]+))?)\s*g?\s*@\s*([0-9.]+)\s*(?:g/cm\^?3)?\s*$")
 REL_TOL, ABS_TOL = 1e-5, 1e-3
 
@@ -90,7 +93,7 @@ def evaluate(expr, fn, fa, fs):
 
 def check(scad_path, volume, fn, fa, fs):
     """(declared, lines, failed) for the volume / mass declarations of one part."""
-    vols, tol_pct, masses, bad = [], None, [], []
+    vols, tol_pct, masses, bad, mass_tol_pct = [], None, [], [], None
     with open(scad_path, encoding="utf-8", errors="replace") as f:
         for line in f:
             if re.match(r"^\s*//\s*EXPECTED_VOLUME_TOL\b", line):
@@ -99,13 +102,16 @@ def check(scad_path, volume, fn, fa, fs):
             elif re.match(r"^\s*//\s*EXPECTED_VOLUME\b", line):
                 m = VOL_RE.match(line)
                 vols.append(m.group(1)) if m else bad.append(line.strip())
+            elif re.match(r"^\s*//\s*EXPECTED_MASS_TOL\b", line):
+                m = MASS_TOL_RE.match(line)
+                mass_tol_pct = float(m.group(1)) if m else bad.append(line.strip())
             elif re.match(r"^\s*//\s*EXPECTED_MASS\b", line):
                 m = MASS_RE.match(line)
                 masses.append(m) if m else bad.append(line.strip())
     lines, failed = [], False
     for l in bad:
         lines.append(f"FAIL: cannot read declaration `{l}` -- Hint: write // EXPECTED_VOLUME: <formula in mm3>, "
-                     "// EXPECTED_VOLUME_TOL: <p>%, // EXPECTED_MASS: <g> @ <g/cm3>")
+                     "// EXPECTED_VOLUME_TOL: <p>%, // EXPECTED_MASS: <g> @ <g/cm3>, // EXPECTED_MASS_TOL: <p>%")
         failed = True
     for expr in vols:
         try:
@@ -134,12 +140,15 @@ def check(scad_path, volume, fn, fa, fs):
     for m in masses:
         grams, dec, rho = float(m.group(1)), m.group(2) or "", float(m.group(3))
         mass = volume / 1000.0 * rho
+        basis = f"declared {mass_tol_pct:g}%" if mass_tol_pct is not None else "from the declared decimals"
         tol = max(0.5 * 10 ** -len(dec), mass * REL_TOL)
+        if mass_tol_pct is not None:
+            tol = grams * mass_tol_pct / 100
         if abs(mass - grams) > tol:
             lines.append(f"FAIL: mass {mass:.3f} g ({volume:.1f} mm3 x {rho:g} g/cm3), declared {m.group(1)} g "
-                         f"(diff {mass - grams:+.3f} > {tol:g} g, from the declared decimals) -- Hint: a size "
+                         f"(diff {mass - grams:+.3f} > {tol:g} g, {basis}) -- Hint: a size "
                          "differs from the drawing, or the density is not the material's; fix the model, not the mass")
             failed = True
         else:
-            lines.append(f"OK: mass {mass:.3f} g = declared {m.group(1)} g at {rho:g} g/cm3 (tol {tol:g} g)")
+            lines.append(f"OK: mass {mass:.3f} g = declared {m.group(1)} g at {rho:g} g/cm3 (tol {tol:g} g, {basis})")
     return bool(vols or masses or bad), lines, failed
