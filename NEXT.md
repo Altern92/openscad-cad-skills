@@ -164,7 +164,7 @@ prepares and checks, it does not sign off.
   ASME Y14.5 variant, purchased parts in the BOM, crowded views (dimension rows overlap with many holes), not wired into
   `validate_scad.sh --all`. **Was:** 2D views with dimensions and ISO 1101 GD&T (flatness,
   position, runout) generated from the model, plus a BOM; ties into the P45 tolerance stack-up.
-- [ ] **P58 Scale.** Partial ✅ 2026-11-29: bounding-box broad phase in `check_collisions.py` (fixture `scale_broadphase`,
+- [x] **P58 Scale.** ✅ 2026-11-30 (closed with the verdict cache below). Partial ✅ 2026-11-29: bounding-box broad phase in `check_collisions.py` (fixture `scale_broadphase`,
   semantic mutants `collisions_no_broadphase` / `collisions_broadphase_no_margin`, generator `tests/tools/synth_assembly.py`;
   table in `references/validation.md` → Scale). Measured (median of 3, ~4k-12k faces/part): 20 / 50 / 200 parts
   2.87 / 14.1 / 312 s → 1.39 / 2.35 / 6.98 s; exact distance pairs 190 / 1225 / 19900 → 0 (95% of the old run was
@@ -181,7 +181,20 @@ prepares and checks, it does not sign off.
   rendered) for an unresolvable include or a file using import()/surface(); fonts for text() are not keyed; cold
   run pays ~0.1 s per render for the key. Next bottleneck, by profile of the warm 50-part run: the per-part
   checker processes (connectivity / dimensions / topology, ~0.5 s each) -- batch them in one process or cache
-  their verdicts by the same key.
+  their verdicts by the same key. Verdict cache ✅ 2026-11-30 (`scripts/verdict_cache.py`, `run_checker` in
+  `validate_scad.sh`, fixture `verdict_cache`, mutants `verdict_stl_unkeyed` / `verdict_scad_unkeyed` /
+  `verdict_code_unkeyed` / `verdict_args_unkeyed` / `verdict_env_unkeyed` / `verdict_no_cache_ignored`): connectivity /
+  dimensions / features / topology replay their saved output + exit code when key = sha256 of STL bytes + .scad
+  include/use closure + every scripts/*.py + checker args + interpreter/library versions is unchanged;
+  `SCAD_NO_CACHE=1` reruns all. Chosen over a one-process batch mode: smaller change, warm check 0.33 s → ~0.05 s.
+  Measured (bench per Python call profiled, one run each, shared machine): 50 parts cold/warm/one edited/no-cache
+  83/50/67/75 s → 94/19/35/87 s; 200 parts warm 305 → 59 s, one edited 309 → 131 s, no-cache 341 → 308 s, cold 347 s
+  (the 601 s "before" cold ran under other load). Verdict lines identical in every run. Limits: a miss costs ~0.05 s
+  more per check (cold +~10 s at 50 parts); runs that wrote stderr or crashed are never stored; editing any
+  scripts/*.py invalidates every verdict; sensitivity / proportions / silhouette / step are not cached (they
+  re-render or read reference files); the one-part-edited run is now dominated by re-rendering every positioned
+  part through assembly.scad (render-cache limit above) -- per-part positioned renders would be the next step if
+  that ever matters.
   Also open: a dense assembly (many parts within 0.2 mm of each other's boxes) still builds one BVH per near pair;
   reuse one FCL object per mesh if that ever measures slow. **Was:** Assemblies with hundreds of parts: broad-phase
   collision culling, sub-assembly caching, per-sub-assembly validation, so a full machine validates in minutes, not
