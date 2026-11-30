@@ -258,3 +258,11 @@ bore_seat_not_inferred	check_bore_reachability	if dia is None and not len(blocke
 bore_undeclared_passes	check_bore_reachability	failures.append(f"UNDECLARED: '	print(f"UNDECLARED: '	bore_reachability_wall_fail
 attachment_feature_elsewhere_ok	check_attachment	failed = (not has_material) or too_thin or bare or no_feature	failed = (not has_material) or too_thin or bare	attachment_elsewhere_fail
 p32_apex_unchecked	motion_sweep	if gap > APEX_TOL_MM:	if False:	p32_bevel_apex_fail
+printability_trapped_fdm_fails	check_printability	            if args.process == "fdm":	            if True:	printability_trapped_volume_fail
+printability_no_cavities	check_printability	cav = [p for p in parts if p.volume < 0]	cav = []	printability_trapped_volume_fail
+printability_inplace_any_gap	check_printability	if g < gap_min:	if g < 0:	printability_inplace_gap_fail
+printability_inplace_flag_ignored	check_printability	gap_min = args.inplace_gap if args.inplace_gap is not None else INPLACE_GAP_MM[args.process]	gap_min = INPLACE_GAP_MM[args.process]	printability_inplace_gap_fail
+printability_thick_off	check_printability	if thick > args.max_thick:	if False:	printability_thick_section_fail
+printability_thick_scale	check_printability	(2 * dist[i] - 1) * pitch	(2 * dist[i] - 1) * pitch * 2	printability_thick_section_fail
+fasteners_no_nut_protrusion	check_fasteners	if prot < 2 * pitch_of(f) - 0.01:	if False:	fasteners_nut_protrusion_fail
+fasteners_nut_1p	check_fasteners	if prot < 2 * pitch_of(f) - 0.01:	if prot < pitch_of(f) - 0.01:	fasteners_nut_protrusion_fail

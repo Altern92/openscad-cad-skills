@@ -260,7 +260,7 @@ tree — which check applies to which situation):
 | `check_collisions.py` | unintended interference, insufficient clearance, and declared contacts checked against real penetration depth (not volume — see below) and against touching in more than one disjoint region; a bounding-box broad phase keeps a 200-part assembly at seconds (312 s → 7 s measured) |
 | `motion_sweep.py` | interference and clearance **through a full motion cycle**, not one static pose, with gear-tooth periodicity collapse and adaptive refinement near the tightest clearance |
 | `check_topology.py` | sealed or missing through-holes: the mesh genus must equal a declared `EXPECTED_THROUGH_HOLES` |
-| `check_fasteners.py` | every declared screw as a line through the positioned parts: head room under later panels, free shank, pilot, thread bite, crossing screws; `mounts` fails a part bolted to nothing |
+| `check_fasteners.py` | every declared screw as a line through the positioned parts: head room under later panels, free shank, pilot, thread bite, crossing screws, bolt protrusion ≥ 2P past a declared nut; `mounts` fails a part bolted to nothing |
 | `check_joint_graph.py` | a part with no declared joint (screw, press fit, glue, magnet) to the rest of the assembly |
 | `check_sensitivity.py` | a hard-coded constant: re-renders with a declared parameter ×1.5 and fails if nothing changed |
 | `acceptance.py` | acceptance numbers (bbox, hole count) approved by the user and locked by sha256, so the agent cannot "fix" the declaration instead of the part |
@@ -269,7 +269,7 @@ tree — which check applies to which situation):
 | `check_intake.py` / `check_plan.py` / `check_assumptions.py` / `check_service_envelope.py` | the requirements spec, the architecture decision, unresolved critical assumptions, and service-envelope completeness — the failure categories that don't show up in geometry at all |
 | `check_dependencies.py` | which downstream parameters/parts a given edit actually affects, so a one-parameter change doesn't require blind faith in a full re-render |
 | `check_fits.py` | ISO 286 fits between mating features: clearance or interference out of the declared range |
-| `check_printability.py` | overhangs, thin walls, bridges, bed size, support volume; round horizontal holes get a teardrop hint |
+| `check_printability.py` | overhangs, thin walls, bridges, bed size, support volume; round horizontal holes get a teardrop hint; sealed cavities (`--process sla/sls` FAIL), gaps between bodies printed together, thick sections (`--max-thick`) |
 | `check_strength.py` | `loads.json`: heat-set inserts, beams, hollow shafts, springs, snap-fit cantilevers (Bayer), column buckling (Euler/Johnson on the real mesh section), temperature vs. the filament's HDT; layer direction lowers the allowed stress |
 | `check_stackup.py` | `stackup.json`: tolerance chains worst-case and RSS, ISO 286 links; a gap that can go negative fails |
 | `check_relations.py` | `relations.json`: declared design intent between parts (coaxial, coplanar, parallel, perpendicular, mirror-symmetric), measured on the positioned meshes: a lid 0.3 mm proud, a bracket 3° off |
