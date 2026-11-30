@@ -41,6 +41,13 @@ out=$(PATH="$tmp/copy/bin:$SCAD_MODELER_SCRIPTS/bin:$PATH" perl -e 'alarm 20; ex
 [ "$rc" -eq 0 ] || { echo "two shims in PATH: rc $rc (142 = looped until the 20 s alarm): $(head -c 300 <<< "$out")" >&2; fail=1; }
 out=$(PATH="$SCAD_MODELER_SCRIPTS/bin:$tmp/copy/bin:$PATH" perl -e 'alarm 20; exec @ARGV' "$S" --version 2>&1); rc=$?
 [ "$rc" -eq 0 ] || { echo "two shims in PATH (other order): rc $rc" >&2; fail=1; }
+# 2026-11-30 fork bomb (3019 bash processes): an OLDER shim copy without the marker or OPENSCAD_REAL export sat
+# in PATH first (a profiling dir); it ran this shim, which took it for the real openscad. Any shim copy is skipped.
+mkdir -p "$tmp/old/bin"; grep -v -e 'openscad-shim-marker' -e 'export OPENSCAD_REAL' "$S" > "$tmp/old/bin/openscad"; chmod +x "$tmp/old/bin/openscad"
+# a loop here must not take the machine down: cap this subshell's processes and kill leftovers (alarm only stops the top one)
+out=$( (ulimit -u $(( $(ps -A | wc -l) + 150 )) 2>/dev/null; env -u OPENSCAD_REAL PATH="$tmp/old/bin:$SCAD_MODELER_SCRIPTS/bin:$PATH" perl -e 'alarm 20; exec @ARGV' "$tmp/old/bin/openscad" --version) 2>&1); rc=$?
+pkill -f "$tmp/old/bin/openscad" 2>/dev/null
+[ "$rc" -eq 0 ] || { echo "old shim copy (no marker) first in PATH: rc $rc (142 = looped until the 20 s alarm): $(head -c 300 <<< "$out")" >&2; fail=1; }
 [ -n "${SCAD_MUTANT_INNER:-}" ] && exit $fail
 # wired: validate_scad.sh and run_all.sh put scripts/bin first, so every render goes through the shim
 mkdir -p "$tmp/v"; printf '%s\n' '// EXPECTED_BBOX: [10, 10, 10]' 'cube(10);' > "$tmp/v/p.scad"

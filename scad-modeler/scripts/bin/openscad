@@ -15,7 +15,8 @@ if [ -z "$real" ]; then
         [ -x "$d/openscad" ] || continue
         # another copy of this shim (the mutant runner copies the skill) is not the real binary:
         # 2026-11-29 two copies called each other until fork failed
-        grep -q "openscad-shim-marker" "$d/openscad" 2>/dev/null && continue
+        # 2026-11-30: an older copy without the marker looped the same way, so any shim copy is skipped
+        grep -q -e "openscad-shim-marker" -e "openscad shim" "$d/openscad" 2>/dev/null && continue
         real="$d/openscad"; break
     done
     unset IFS
