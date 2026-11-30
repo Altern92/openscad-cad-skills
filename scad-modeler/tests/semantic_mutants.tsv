@@ -230,3 +230,14 @@ bom_mass_units	check_drawing	        mass = f"{vol * dens / 1000.0:.2f}"	       
 gdt_form_datum_ok	check_drawing	        if cls == "form" and ds:	        if False:	drawing_bom
 mass_tol_ignored	volume_formula	            tol = grams * mass_tol_pct / 100	            tol = tol	dimensions_volume
 mass_tol_unlocked	check_limits	EXPECTED_(VOLUME|MASS)_TOL\s*:	EXPECTED_(VOLUME)_TOL\s*:	limits_lock
+hidden_never	check_drawing	        out[s:s + chunk] = (inside & (zt > ds * p[:, di][:, None] + eps)).any(1)	        out[s:s + chunk] = False	drawing_views
+hidden_no_contour	check_drawing	    sel = (mesh.face_adjacency_angles > np.radians(SHARP_DEG)) | (front[adj[:, 0]] != front[adj[:, 1]])	    sel = mesh.face_adjacency_angles > np.radians(SHARP_DEG)	drawing_views
+hidden_visible_not_winning	check_drawing	    hidden = merged(A2[hid], B2[hid]).difference(vis.buffer(0.05)).difference(outline)	    hidden = merged(A2[hid], B2[hid])	drawing_views
+hidden_strict_cover	check_drawing	        inside = (u > -1e-7) & (w > -1e-7) & (u + w < 1 + 1e-7)	        inside = (u > 1e-6) & (w > 1e-6) & (u + w < 1 - 1e-6)	drawing_views
+section_union_not_evenodd	check_drawing	            region = region.symmetric_difference(Polygon(l[:, [hi_, vi]]).buffer(0))	            region = region.union(Polygon(l[:, [hi_, vi]]).buffer(0))	drawing_views
+section_scan_off_midline	check_drawing	("T", [(xm, y0 - 1), (xm, y1 + 1)], 1, xm)	("T", [(x0 + 1, y0 - 1), (x0 + 1, y1 + 1)], 1, x0 + 1)	drawing_views
+leader_face_side_swapped	check_drawing	        p[AX.index(on[1])] = hi[AX.index(on[1])] if on[0] == "+" else lo[AX.index(on[1])]	        p[AX.index(on[1])] = lo[AX.index(on[1])] if on[0] == "+" else hi[AX.index(on[1])]	drawing_views
+layout_label_no_avoid	check_drawing	            if all(x + w + pad < b[0] or b[2] + pad < x or y + h + pad < b[1] or b[3] + pad < y for b in boxes):	            if True:	drawing_views
+layout_fixed_gap	check_drawing	    gap = lambda v, horizontal: max(GAP, 6 * nrows.get((v, horizontal), 0) + 12)	    gap = lambda v, horizontal: GAP	drawing_views
+symbol_cone_reversed	check_drawing	    sh.poly([(cone - 5, cy - 2), (cone + 5, cy - 4), (cone + 5, cy + 4), (cone - 5, cy + 2), (cone - 5, cy - 2)], "TITLE")	    sh.poly([(cone - 5, cy - 4), (cone + 5, cy - 2), (cone + 5, cy + 2), (cone - 5, cy + 4), (cone - 5, cy - 4)], "TITLE")	drawing_views
+drawing_all_remakes	check_drawing	check_only=args.check_only or ex	check_only=args.check_only	drawing_views

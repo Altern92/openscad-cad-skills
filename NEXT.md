@@ -159,10 +159,18 @@ prepares and checks, it does not sign off.
   declared), ISO 1101 frames and datums only as declared in `drawing.json` (form / orientation / runout datum rules
   enforced); gate re-measures every stated number from the STL (stale / edited / hole-off-declaration drawing FAILs);
   `--bom` bom.csv (qty from LAYOUT + `instances` map, mass = volume x declared density, fasteners.json grouped).
-  Open: hidden lines, section / detail views, visible inner edges (steps, blind holes off the axis view), dimensions
-  beyond bbox + declared holes, leaders from frames to features, per-dimension tolerances and the P45 stack-up link,
-  ASME Y14.5 variant, purchased parts in the BOM, crowded views (dimension rows overlap with many holes), not wired into
-  `validate_scad.sh --all`. **Was:** 2D views with dimensions and ISO 1101 GD&T (flatness,
+  P57b ✅ 2026-11-30 (fixture `drawing_views`, 11 semantic mutants): hidden lines (sharp + contour edges, 0.5 mm
+  pieces, covered by a nearer projected triangle = dashed; visible wins) and visible inner edges; one section A-A per
+  part from `mesh.section` (even-odd loops, hatch, cutting line, wall runs on the mid-lines re-measured by the gate);
+  leaders from each GD&T frame to its face / hole rim; layout: rows shortest-first, gaps sized to the rows, hole
+  labels on the first spot free of other text (14-hole plate: 0 text overlaps, first and third angle); gate
+  `drawing` in `validate_scad.sh --all` only with drawing.json (`--all`: re-check drawings on disk, make missing ones);
+  projection symbol checked against ISO 128:1982 fig. 3 / 5 (iteh preview) and FIXED: the cone was drawn the wrong
+  way round (small end must be left in both methods); ISO 5456-2 fig. 4 itself not seen (not in the free preview).
+  Open: detail views, more than one section, edges behind the cut, cutting-plane arrows, dimensions beyond bbox +
+  holes + mid-line wall runs, datum triangles / leaders, ordinate or shared-baseline dimensioning (one row per hole
+  coordinate today), text-over-line clashes, per-dimension tolerances and the P45 stack-up link, ASME Y14.5 variant,
+  purchased parts in the BOM. **Was:** 2D views with dimensions and ISO 1101 GD&T (flatness,
   position, runout) generated from the model, plus a BOM; ties into the P45 tolerance stack-up.
 - [ ] **P58 Scale.** Partial ✅ 2026-11-29: bounding-box broad phase in `check_collisions.py` (fixture `scale_broadphase`,
   semantic mutants `collisions_no_broadphase` / `collisions_broadphase_no_margin`, generator `tests/tools/synth_assembly.py`;
