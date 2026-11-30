@@ -584,6 +584,26 @@ parts. The full `validate_scad.sh --all` is linear in OpenSCAD renders: 30.8 / 4
 rendering each part, not by the pairwise checks. A dense assembly (every part within 0.2 mm of many
 others' boxes) culls less; the counter shows how much.
 
+**Render cache (P58, 2026-11-30).** `validate_scad.sh` skips an OpenSCAD render (each part, `assembly.stl`,
+each positioned part, each sub-feature) when `scripts/render_key.py` finds its inputs unchanged: sha256 of
+the `.scad` bytes, every file it `include`s / `use`s recursively (resolved next to the file, then
+`OPENSCADPATH` and the default library dirs), the openscad arguments including every `-D`, and
+`openscad --version`; the STL's own sha256 must match too. The key sits in `build/.cache/<name>.stl`
+(`build/positioned/.cache/...` for positioned parts) with the render log, which a reused render replays.
+No key, so always rendered: an include that cannot be resolved, a file that calls `import()` or
+`surface()`. `SCAD_NO_CACHE=1` renders everything. The run prints `render: K of N renders reused from
+cache`. Every positioned render goes through `assembly.scad`, whose closure holds every part, so editing
+one part re-renders all positioned parts (and that part). Synthetic one-body parts
+(`synth_assembly.py --scad`), one run each on a shared machine:
+
+| parts | main (no cache) | cold cache | warm, nothing changed | one part edited |
+|---|---|---|---|---|
+| 50 | 91 s | 103 s | 70 s (101/101 reused) | 90 s (49/101) |
+| 200 | 430 s | 459 s | 249 s (401/401 reused) | 361 s (199/401) |
+
+The warm run is now mostly the per-part checkers (connectivity, dimensions, topology: ~0.5 s per Python
+start each), not OpenSCAD.
+
 ## Exit codes are NOT uniform across checkers — read this before writing a fixture
 
 A trap worth stating plainly: **half the checkers use exit 1 for a failure, half

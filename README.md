@@ -40,7 +40,7 @@ review and was still wrong; each such case is logged in [`INCIDENTS.json`](INCID
 
 | Measure | Value |
 |---|---|
-| Regression suite (`scad-modeler/tests/run_all.sh`) | 170 tests (fixtures incl. 214 semantic mutants, plus the GenKit suite), all green; CI on every push |
+| Regression suite (`scad-modeler/tests/run_all.sh`) | 171 tests (fixtures incl. 217 semantic mutants, plus the GenKit suite), all green; CI on every push |
 | Planted-defect benchmark ([`bench/PIPELINE_BENCH_2026-11-01.md`](bench/PIPELINE_BENCH_2026-11-01.md)) | 35/35 defects caught by the named check, 0/9 false alarms on clean controls |
 | Agent evaluation ([`bench/AGENT_EVAL_2026-11-01.md`](bench/AGENT_EVAL_2026-11-01.md)) | 15/15 tasks passed (n = 3 × 5) |
 | Checkers | 33 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
@@ -153,6 +153,9 @@ Claude runs these for you. To run them yourself, from a project root with `parts
 bash ~/.claude/skills/scad-modeler/scripts/validate_scad.sh --all     # whole project
 bash ~/.claude/skills/scad-modeler/scripts/validate_scad.sh part.scad # one file
 ```
+
+A re-run reuses every render whose inputs (the file, its `include`/`use` closure, `-D` values, OpenSCAD
+version) did not change; `SCAD_NO_CACHE=1` forces all renders.
 
 The bundled example:
 
@@ -319,7 +322,7 @@ saves a `.bak.<time>` copy, refuses a settings file that is not valid JSON).
 ## Development
 
 ```bash
-bash scad-modeler/tests/run_all.sh   # 170 tests, 30-75 minutes
+bash scad-modeler/tests/run_all.sh   # 171 tests, 30-75 minutes
 bash scripts/test_install.sh         # installer guard
 bash scripts/test_plugin.sh          # plugin install from a local marketplace (needs the claude CLI)
 ```

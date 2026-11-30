@@ -213,3 +213,6 @@ dfm_setups_count_all	check_metal_dfm	for n in range(1, len(dirs) + 1)	for n in [
 dfm_weld_no_standoff	check_metal_dfm	org = pt + s * d + ring	org = pt + ring	metal_dfm
 dfm_weld_axis_only	check_metal_dfm	for r in (D / 2, D / 4)	for r in ()	metal_dfm
 dfm_weld_length_ignored	check_metal_dfm	hit = dist <= L	hit = dist >= 0	metal_dfm
+cache_key_ignores_includes	render_key	            todo.append(p)	            pass	render_cache
+cache_key_ignores_args	render_key	"\0".join(args).encode()	b""	render_cache
+cache_unresolved_include_cached	render_key	return None  # an include we cannot see could change the output: render, never reuse	continue	render_cache

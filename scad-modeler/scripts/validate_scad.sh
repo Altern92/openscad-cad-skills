@@ -94,7 +94,37 @@ check_openscad() {
         echo "ERROR: OpenSCAD not found ($OPENSCAD). Install it first." >&2
         exit 1
     fi
-    "$OPENSCAD" --version
+    OPENSCAD_VERSION=$("$OPENSCAD" --version 2>&1)
+    export OPENSCAD_VERSION   # P58: part of every render cache key
+    echo "$OPENSCAD_VERSION"
+}
+
+# P58 render cache: scad_render STL SCAD ARGS... renders SCAD to STL with ARGS, unless render_key.py finds
+# the key of the inputs (the file + its include/use closure + ARGS + OpenSCAD version) and the STL's sha256
+# unchanged in <stl dir>/.cache/. A reused render replays its saved log. SCAD_NO_CACHE=1 renders everything.
+RENDER_N=0
+RENDER_REUSED=0
+scad_render() {
+    local stl="$1" scad="$2"; shift 2
+    local kf rlog rc
+    kf="$(dirname "$stl")/.cache/$(basename "$stl")"
+    RENDER_N=$((RENDER_N + 1))
+    if [ "${SCAD_NO_CACHE:-0}" != 1 ] && [ -f "$kf" ] && python3 "$SCRIPT_DIR/render_key.py" hit "$kf" "$stl" "$scad" "$@"; then
+        RENDER_REUSED=$((RENDER_REUSED + 1))
+        echo "CACHED: $stl (inputs unchanged since its last render)"
+        cat "$kf.log" 2>/dev/null
+        return 0
+    fi
+    rlog="$(mktemp)"
+    "$OPENSCAD" "$@" -o "$stl" "$scad" >"$rlog" 2>&1
+    rc=$?
+    cat "$rlog"
+    if [ "$rc" -eq 0 ] && [ -s "$stl" ] && [ "${SCAD_NO_CACHE:-0}" != 1 ] \
+        && python3 "$SCRIPT_DIR/render_key.py" store "$kf" "$stl" "$scad" "$@"; then
+        cp "$rlog" "$kf.log"
+    fi
+    rm -f "$rlog"
+    return "$rc"
 }
 
 # validate_file: renders one .scad file and runs its per-part checks.
@@ -170,11 +200,10 @@ validate_file() {
     # nothing". Captured rather than streamed so the two very different causes
     # below can be told apart; still echoed in full either way.
     render_out="$(mktemp)"
-    "$OPENSCAD" --backend="$BACKEND" \
+    scad_render "$stl" "$scad" --backend="$BACKEND" \
         --hardwarnings \
         --check-parameters=true \
-        --check-parameter-ranges=true \
-        -o "$stl" "$scad" >"$render_out" 2>&1
+        --check-parameter-ranges=true >"$render_out" 2>&1
     render_rc=$?
     render_log < "$render_out"
 
@@ -720,8 +749,8 @@ if [[ "$MODE" == "--all" ]]; then
         sf_stls=()
         for x in $sf_names; do
             sf_out="$BUILD_DIR/subfeatures/${sf_base}__${x}.stl"
-            if $OPENSCAD --backend="$BACKEND" --hardwarnings \
-                -D "SUBFEATURE=\"$x\"" -o "$sf_out" "$scad" >/dev/null 2>&1 \
+            if scad_render "$sf_out" "$scad" --backend="$BACKEND" --hardwarnings \
+                -D "SUBFEATURE=\"$x\"" >/dev/null 2>&1 \
                 && [ -s "$sf_out" ]; then
                 sf_stls+=("$sf_out")
             else
@@ -811,16 +840,17 @@ sys.exit(0 if motion else 1)
         {
             echo "--- Rendering positioned parts (assembly coordinates) for the collisions check ---"
             mkdir -p "$BUILD_DIR/positioned"
-            rm -f "$BUILD_DIR/positioned/"*.stl  # P26 / AC-17: a part that no longer renders must not leave a stale mesh
             shopt -s nullglob
             positioned_stls=()
+            prlog="$(mktemp)"
             for scad in ${parts[@]+"${parts[@]}"}; do
                 base="$(basename "$scad" .scad)"
                 pstl="$BUILD_DIR/positioned/$base.stl"
-                "$OPENSCAD" --backend="$BACKEND" --hardwarnings \
-                    -D 'MODE="part"' -D "PART=\"$base\"" \
-                    -o "$pstl" assembly.scad 2>&1 | render_log
-                if [ "${PIPESTATUS[0]}" -eq 0 ] && [ -s "$pstl" ]; then
+                scad_render "$pstl" assembly.scad --backend="$BACKEND" --hardwarnings \
+                    -D 'MODE="part"' -D "PART=\"$base\"" >"$prlog" 2>&1
+                prc=$?
+                render_log < "$prlog"
+                if [ "$prc" -eq 0 ] && [ -s "$pstl" ]; then
                     positioned_stls+=("$pstl")
                 fi
             done
@@ -829,18 +859,25 @@ sys.exit(0 if motion else 1)
             if [ -f layout.scad ]; then
                 for inst in $(python3 -c 'import re,sys
 print(" ".join(dict.fromkeys(re.findall(r"^\s*\[\s*\"([A-Za-z0-9_]+)\"", open("layout.scad").read(), re.M))))'); do
-                    [ -e "$BUILD_DIR/positioned/$inst.stl" ] && continue
                     pstl="$BUILD_DIR/positioned/$inst.stl"
-                    "$OPENSCAD" --backend="$BACKEND" --hardwarnings \
-                        -D 'MODE="part"' -D "PART=\"$inst\"" \
-                        -o "$pstl" assembly.scad 2>&1 | render_log
-                    if [ "${PIPESTATUS[0]}" -eq 0 ] && [ -s "$pstl" ]; then
+                    case " ${positioned_stls[*]-} " in *" $pstl "*) continue ;; esac
+                    scad_render "$pstl" assembly.scad --backend="$BACKEND" --hardwarnings \
+                        -D 'MODE="part"' -D "PART=\"$inst\"" >"$prlog" 2>&1
+                    prc=$?
+                    render_log < "$prlog"
+                    if [ "$prc" -eq 0 ] && [ -s "$pstl" ]; then
                         positioned_stls+=("$pstl")
                     else
                         rm -f "$pstl"
                     fi
                 done
             fi
+            rm -f "$prlog"
+            # P26 / AC-17: a part that no longer renders (or no longer exists) must not leave a stale mesh;
+            # P58: delete only what this run did not produce, so cached positioned STLs survive
+            for f in "$BUILD_DIR/positioned/"*.stl; do
+                case " ${positioned_stls[*]-} " in *" $f "*) ;; *) rm -f "$f" ;; esac
+            done
             shopt -u nullglob
 
             # A positioned part is supposed to be ONE part sitting in assembly
@@ -1386,6 +1423,7 @@ if [[ "$MODE" == "--all" ]]; then
     fi
 fi
 
+echo "render: $RENDER_REUSED of $RENDER_N renders reused from cache (SCAD_NO_CACHE=1 renders all)"
 if [[ "$MODE" != "--all" ]]; then
     echo "COVERAGE: $CHK_PASS passed, $CHK_FAIL failed, $CHK_SKIP not-applicable, $CHK_INC inconclusive, $CHK_ADV advisory ($((CHK_PASS + CHK_FAIL + CHK_SKIP + CHK_INC + CHK_ADV)) checks reported, single-part mode)."
 fi
