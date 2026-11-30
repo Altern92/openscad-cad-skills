@@ -177,10 +177,15 @@ prepares and checks, it does not sign off.
   `drawing` in `validate_scad.sh --all` only with drawing.json (`--all`: re-check drawings on disk, make missing ones);
   projection symbol checked against ISO 128:1982 fig. 3 / 5 (iteh preview) and FIXED: the cone was drawn the wrong
   way round (small end must be left in both methods); ISO 5456-2 fig. 4 itself not seen (not in the free preview).
-  Open: detail views, more than one section, edges behind the cut, cutting-plane arrows, dimensions beyond bbox +
-  holes + mid-line wall runs, datum triangles / leaders, ordinate or shared-baseline dimensioning (one row per hole
-  coordinate today), text-over-line clashes, per-dimension tolerances and the P45 stack-up link, ASME Y14.5 variant,
-  purchased parts in the BOM. **Was:** 2D views with dimensions and ISO 1101 GD&T (flatness,
+  P57c ✅ 2026-11-30 (fixture `drawing_tol_sections`, 8 semantic mutants): per-dimension tolerances in drawing.json
+  `tolerances` (`[lower, upper]` or an ISO 286 class from `check_fits.py`), printed after the value and re-checked by
+  the gate (missing / undeclared / changed = FAIL); P45 link: a `stackup.json` link `"drawing": "<part>.<key>"` must
+  carry the drawing's deviations, else FAIL with Hint; several sections (`"sections"`, one letter each) with
+  cutting-plane arrows in the viewing direction, each re-measured; `"hole_dims": "ordinate"` (shared coordinate rows,
+  holes on one coordinate share a text). ISO 129-1 (tolerance order) and ISO 128-40/-44 (arrows) not seen.
+  Open: detail views, edges behind the cut, dimensions beyond bbox + holes + mid-line wall runs, datum triangles /
+  leaders, jogged ordinate extension lines, the stack-up nominal (only the tolerance is linked), text-over-line
+  clashes, ASME Y14.5 variant, purchased parts in the BOM. **Was:** 2D views with dimensions and ISO 1101 GD&T (flatness,
   position, runout) generated from the model, plus a BOM; ties into the P45 tolerance stack-up.
 - [x] **P58 Scale.** ✅ 2026-11-30 (closed with the verdict cache below). Partial ✅ 2026-11-29: bounding-box broad phase in `check_collisions.py` (fixture `scale_broadphase`,
   semantic mutants `collisions_no_broadphase` / `collisions_broadphase_no_margin`, generator `tests/tools/synth_assembly.py`;

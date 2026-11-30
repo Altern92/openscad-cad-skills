@@ -43,7 +43,7 @@ org = {}
 for v in ("FRONT", "TOP", "SIDE"):
     p = pts(f'LWPOLYLINE[layer=="VIEW_{v}"]')
     org[v] = (min(x for x, _ in p), min(y for _, y in p)) if p else None
-p = pts('LWPOLYLINE[layer=="SECTION"]')
+p = pts('LWPOLYLINE[layer=="SECTION_A"]')
 org["SECTION"] = (min(x for x, _ in p), min(y for _, y in p)) if p else None
 def box(layer, v):
     p = pts(f'LWPOLYLINE[layer=="{layer}"]')
@@ -59,15 +59,15 @@ print("DIMS", sorted((e.dxf.layer[4:], e.dxf.text) for e in msp.query("TEXT") if
 print("TEXT", " | ".join(e.dxf.text for e in msp.query("TEXT")))
 if org["SECTION"]:
     ox, oy = org["SECTION"]
-    mids = [((e.dxf.start[0] + e.dxf.end[0]) / 2 - ox, (e.dxf.start[1] + e.dxf.end[1]) / 2 - oy) for e in msp.query('LINE[layer=="HATCH"]')]
+    mids = [((e.dxf.start[0] + e.dxf.end[0]) / 2 - ox, (e.dxf.start[1] + e.dxf.end[1]) / 2 - oy) for e in msp.query('LINE[layer=="HATCH_A"]')]
     print("HATCH_CAVITY", sum(1 for x, y in mids if 3.2 < x < 35.8 and 2.7 < y < 16.8))
     print("HATCH_LEFT", sum(1 for x, y in mids if x < 3 and y > 3), "HATCH_RIGHT", sum(1 for x, y in mids if x > 36 and y > 3),
           "HATCH_FLOOR", sum(1 for x, y in mids if 4 < x < 35 and y < 2.5),
           "HATCH_LID", sum(1 for x, y in mids if 4 < x < 35 and y > 17))
-    cut = [e for e in msp.query('LINE[layer=="CUT"]')]
+    cut = [e for e in msp.query('LINE[layer=="CUT_A"]')]
     ox, oy = org["TOP"]
     print("CUT", [(round(e.dxf.start[1] - oy, 2), round(e.dxf.end[1] - oy, 2)) for e in cut],
-          sum(1 for e in msp.query('TEXT[layer=="CUT"]') if e.dxf.text == "A"))
+          sum(1 for e in msp.query('TEXT[layer=="CUT_A"]') if e.dxf.text == "A"))
 for e in msp.query('LINE'):
     if e.dxf.layer.startswith("LEADER_"):
         for v in ("FRONT", "TOP"):

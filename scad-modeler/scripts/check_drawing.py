@@ -8,13 +8,20 @@ DRAWING  (--part NAME): reads build/NAME.stl and parts/NAME.scad, writes build/d
   * drawn edges in each view: sharp mesh edges (dihedral > 20 deg) and contour edges (a cylinder's limb); a piece
     of edge behind a nearer triangle is HIDDEN (dashed, DXF layer HIDDEN_<view>, linetype DASHED), a visible one
     inside the outline is EDGES_<view>; visible lines win where both fall on the same place.
-  * optional section A-A (drawing.json parts.<name>.section {"name": "A", "axis": "Y", "at": 15}): the cut face
-    from trimesh's mesh section (loops even-odd, so a cavity stays open), 45 deg hatch (layer HATCH), cutting-plane
-    chain line + letters in the view where the plane is edge-on; the wall runs along the cut face's horizontal and
-    vertical mid-lines are dimensioned (<name>_W1.., <name>_T1..) and re-measured by the gate.
+  * optional sections (drawing.json parts.<name>.section {"name": "A", "axis": "Y", "at": 15}, or "sections": [..]
+    with one letter each): the cut face from trimesh's mesh section (loops even-odd, so a cavity stays open), 45 deg
+    hatch (layer HATCH_<n>), drawn in a row right of the side view; cutting-plane chain line (CUT_<n>), letters and
+    two arrows in the section view's viewing direction (ARROW_<n>) in the view where the plane is edge-on; the wall
+    runs along each cut face's horizontal and vertical mid-lines are dimensioned (<n>_W1.., <n>_T1..) and
+    re-measured by the gate.
   * overall dimensions X / Y / Z (measured bounding box) and every `// EXPECTED_HOLE: [x, y, z, "Z", d]`
     (check_features.py): Ø d as declared, centre position from the datum corner (bounding-box minimum),
-    in the view that looks along the hole axis.
+    in the view that looks along the hole axis. "hole_dims": "ordinate" puts each view axis's hole coordinates on
+    one shared row from a "0" at the datum edge; holes on the same coordinate share one text (key "H1_X+H4_X").
+  * per-dimension tolerances (drawing.json parts.<name>.tolerances {"X": [-0.1, 0.1], "H1_D": "H7"}, keys as the
+    drawing's dimension keys; ISO 286 classes from check_fits.py's table) printed after the value, upper deviation
+    first: "Ø8.00 H7 +0.015/+0.000". A stackup.json (P45) link with "drawing": "<part>.<key>" must carry the same
+    deviations as the drawing, else FAIL.
   * title block: part, material, scale 1:1, units mm, projection label + symbol, general tolerance
     (ISO 2768-m unless drawing.json says otherwise).
   * GD&T only as declared in drawing.json (ISO 1101 feature control frames, drawn as text frames). Nothing is
@@ -24,7 +31,7 @@ DRAWING  (--part NAME): reads build/NAME.stl and parts/NAME.scad, writes build/d
     to the first diagonal spot where they hit no other text (no text box overlaps another).
   Then the gate: every dimension text on the drawing (DXF layer DIM_<key>, SVG data-dim="<key>") is read back
   and compared with a fresh measurement of the STL; a stated value off by more than --tol (0.05 mm), a missing
-  or an unknown dimension = FAIL. --check-only skips writing and checks the drawing already on disk (a drawing
+  or an unknown dimension, or a printed tolerance that is missing, undeclared or differs from drawing.json = FAIL. --check-only skips writing and checks the drawing already on disk (a drawing
   edited by hand, or made before the part changed).
 
 BOM  (--bom): build/drawings/bom.csv for the assembly in layout.scad. One row per part file: qty = number of
@@ -47,10 +54,10 @@ drawing.json (project root, optional):
 --all (validate_scad.sh --all, only when drawing.json exists): every part in drawing.json "parts"; a drawing
 already on disk is re-checked (--check-only), a missing one is made.
 
-NOT DONE: detail views, more than one section, visible edges behind the cutting plane in the section view,
-cutting-plane arrows, auto-dimensioning beyond the bounding box, declared holes and section mid-line runs, datum
-triangles / leaders for datums, one dimension row per hole (no ordinate / shared baseline), ASME Y14.5 variant,
-tolerance values per dimension (the general tolerance applies). Wall runs are read on the mid-lines only: a wall
+NOT DONE: detail views, visible edges behind the cutting plane in the section view, auto-dimensioning beyond the
+bounding box, declared holes and section mid-line runs, datum triangles / leaders for datums, ASME Y14.5 variant,
+jogged ordinate extension lines (coordinates under ~3 mm apart overlap), a stack-up link checking the nominal as
+well as the tolerance. Wall runs are read on the mid-lines only: a wall
 face lying exactly on a mid-line makes that run ambiguous.
 
 Usage:
@@ -151,7 +158,7 @@ def hole_centre(mesh, h):
     return (to3d @ [poly.centroid.x, poly.centroid.y, 0.0, 1.0])[:3]
 
 
-def measure(mesh, holes, sec=None):
+def measure(mesh, holes, secs=()):
     """Every dimension key the drawing may state -> value measured on the mesh now."""
     lo, hi = mesh.bounds
     m = {AX[i]: float(hi[i] - lo[i]) for i in range(3)}
@@ -164,12 +171,12 @@ def measure(mesh, holes, sec=None):
         for k in range(3):
             if AX[k] != h["axis"]:
                 m[f"H{i}_{AX[k]}"] = float(c[k] - lo[k])
-    if sec:
+    for sec in secs:
         m.update({k: float(b - a) for k, (a, b, _) in section_dims(mesh, sec).items()})
     return m
 
 
-def stated(mesh, holes, sec=None):
+def stated(mesh, holes, secs=()):
     """What the drawing writes: measured bounding box, declared hole Ø and declared centre from the datum corner,
     section wall runs as cut from the mesh."""
     lo, hi = mesh.bounds
@@ -179,7 +186,7 @@ def stated(mesh, holes, sec=None):
         for k in range(3):
             if AX[k] != h["axis"]:
                 s[f"H{i}_{AX[k]}"] = h["point"][k] - lo[k]
-    if sec:
+    for sec in secs:
         s.update({k: float(b - a) for k, (a, b, _) in section_dims(mesh, sec).items()})
     return s
 
@@ -366,19 +373,22 @@ def view_edges(mesh, rings, hi_, hs, vi, di, ds):
     return polylines(vis.difference(outline).simplify(1e-4)), polylines(hidden.simplify(1e-4))
 
 
-def get_section(spec, mesh):
-    """drawing.json parts.<name>.section {"name": "A", "axis": "X"|"Y"|"Z", "at": mm} -> (name, axis, at) or None."""
-    sec = spec.get("section")
-    if sec is None:
-        return None
-    name, axis, at = sec.get("name", "A"), sec.get("axis"), sec.get("at")
-    if axis not in AX or isinstance(at, bool) or not isinstance(at, (int, float)) or not re.fullmatch(r"[A-Z]", str(name)):
-        raise Usage('section needs {"name": "A" (one capital letter), "axis": "X" | "Y" | "Z", "at": <mm>}')
-    lo, hi = mesh.bounds
-    k = AX.index(axis)
-    if not lo[k] < at < hi[k]:
-        raise Usage(f"section {name}: {axis} = {at:g} is outside the part ({lo[k]:g} .. {hi[k]:g})")
-    return name, axis, float(at)
+def get_sections(spec, mesh):
+    """drawing.json parts.<name>.section {"name": "A", "axis": "X"|"Y"|"Z", "at": mm}, or "sections": [...] ->
+    [(name, axis, at), ...]; letters unique."""
+    out = []
+    for sec in spec.get("sections") or ([spec["section"]] if "section" in spec else []):
+        name, axis, at = sec.get("name", "A"), sec.get("axis"), sec.get("at")
+        if axis not in AX or isinstance(at, bool) or not isinstance(at, (int, float)) or not re.fullmatch(r"[A-Z]", str(name)):
+            raise Usage('section needs {"name": "A" (one capital letter), "axis": "X" | "Y" | "Z", "at": <mm>}')
+        lo, hi = mesh.bounds
+        k = AX.index(axis)
+        if not lo[k] < at < hi[k]:
+            raise Usage(f"section {name}: {axis} = {at:g} is outside the part ({lo[k]:g} .. {hi[k]:g})")
+        if name in [o[0] for o in out]:
+            raise Usage(f"two sections named {name}: give each its own letter")
+        out.append((name, axis, float(at)))
+    return out
 
 
 def section_region(mesh, axis, at, hi_, vi):
@@ -418,46 +428,127 @@ def fmt(v):
     return f"{v:.2f}"
 
 
-def make(name, mesh, holes, spec, cfg, third, out_dir):
+def tol_txt(t):
+    """(lower, upper, ISO class) -> ' H7 +0.015/+0.000' (upper deviation first)."""
+    return (f" {t[2]}" if t[2] else "") + f" {t[1]:+.3f}/{t[0]:+.3f}"
+
+
+def dim_txt(key, v, tols):
+    return ("Ø" if key.endswith("_D") else "") + fmt(v) + (tol_txt(tols[key]) if key in tols else "")
+
+
+# what a dimension text may say: [Ø]value [ISO class] [upper/lower deviation]
+DIM_RE = re.compile(r"Ø?\s*(-?\d+(?:\.\d+)?)(?: ([A-Za-z]{1,2}\d{1,2}))?(?: ([+-]\d+\.\d+)/([+-]\d+\.\d+))?")
+
+
+def tolerances(spec, s):
+    """drawing.json parts.<name>.tolerances {key: [lower, upper] mm | "H7" (ISO 286 class, table in check_fits.py)}
+    -> {key: (lower, upper, class or "")}, deviations in mm from the stated value."""
+    out = {}
+    for key, t in spec.get("tolerances", {}).items():
+        if key not in s:
+            raise Usage(f"tolerance on {key}: the drawing states no such dimension; use one of {sorted(s)}")
+        if isinstance(t, str):
+            from check_fits import iso_limits, ISO
+            if t not in ISO:
+                raise Usage(f"tolerance {key}: unknown ISO 286 class {t!r} (supported: {', '.join(ISO)})")
+            try:
+                a, b = iso_limits(t, abs(s[key]))
+            except ValueError as e:
+                raise Usage(f"tolerance {key} {t}: {e}")
+            out[key] = (a - abs(s[key]) + 0.0, b - abs(s[key]) + 0.0, t)
+        elif (isinstance(t, list) and len(t) == 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in t)
+              and t[0] <= t[1]):
+            out[key] = (float(t[0]) + 0.0, float(t[1]) + 0.0, "")
+        else:
+            raise Usage(f"tolerance {key}: give [lower, upper] mm (lower <= upper) or an ISO 286 class like \"H7\"")
+    return out
+
+
+def stack_fails(pdir, part, s, tols):
+    """P45 link: a stackup.json link with "drawing": "<part>.<key>" must carry the drawing's tolerance of that key."""
+    p = os.path.join(pdir, "stackup.json")
+    if not os.path.isfile(p):
+        return []
+    try:
+        chains = json.load(open(p, encoding="utf-8")).get("chains", [])
+    except ValueError as e:
+        raise Usage(f"stackup.json is not valid JSON: {e}")
+    from check_stackup import band
+    fails = []
+    for c in chains:
+        for ln in c.get("links", []):
+            ref = str(ln.get("drawing", ""))
+            if ref.split(".", 1)[0] != part or "." not in ref:
+                continue
+            key, where = ref.split(".", 1)[1], f"stackup.json chain {c.get('name', '?')} link {ln.get('name', '?')}"
+            if key not in s:
+                raise Usage(f"{where}: drawing dimension {ref} does not exist; use {part}.<one of {sorted(s)}>")
+            mid, t = band(c.get("name", "?"), ln)
+            nom = float(ln["nominal_mm"])
+            want = (mid - nom - t, mid - nom + t, "")
+            got = tols.get(key)
+            if got is None or abs(got[0] - want[0]) > 1e-6 or abs(got[1] - want[1]) > 1e-6:
+                fails.append(f"FAIL: {part}: {key} drawing tolerance{tol_txt(got) if got else ' none'} != {where}"
+                             f"{tol_txt(want)} -- Hint: the drawing must carry the tolerance the stack-up assumed: set "
+                             f"drawing.json parts.{part}.tolerances.{key} = [{want[0]:g}, {want[1]:g}], or change the chain")
+    return fails
+
+
+def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
     lo, hi = mesh.bounds
     size = hi - lo
-    sec = get_section(spec, mesh)
-    s = stated(mesh, holes, sec)
+    secs = get_sections(spec, mesh)
+    s = stated(mesh, holes, secs)
+    ordinate = spec.get("hole_dims") == "ordinate"
     side_hs = 1 if third else -1      # third: view from the right (+Y to the right); first: from the left (-Y)
     # view: horizontal axis, its sign, vertical axis, depth axis, sign of the depth axis toward the viewer
     geo = {"FRONT": (0, 1, 2, 1, -1), "TOP": (0, 1, 1, 2, 1), "SIDE": (1, side_hs, 2, 0, side_hs)}
     look = {"Z": "TOP", "X": "SIDE", "Y": "FRONT"}
-    if sec:
-        geo["SECTION"] = geo[look[sec[1]]]
+    for sec in secs:
+        geo["SECTION_" + sec[0]] = geo[look[sec[1]]]
     # dimensions first (view, axis, a, b, key), so the gaps between views fit their rows; in each row group the
     # shortest dimension sits nearest the view (extension lines do not cross other dimension texts)
     dims = [("FRONT", "X", lo, [hi[0], lo[1], lo[2]], "X"), ("FRONT", "Z", lo, [lo[0], lo[1], hi[2]], "Z"),
             ("TOP", "Y", lo, [lo[0], hi[1], lo[2]], "Y")]
+    ords = {}       # ordinate: (view, axis) -> [(key, 3D centre)], one shared row per group
     for i, h in enumerate(holes, 1):
         for k in range(3):
             if AX[k] != h["axis"]:
                 b = np.array(h["point"], dtype=float)
                 a = b.copy(); a[k] = lo[k]          # from the datum face to the hole centre
-                dims.append((look[h["axis"]], AX[k], a, b, f"H{i}_{AX[k]}"))
-    if sec:
+                if ordinate:
+                    ords.setdefault((look[h["axis"]], AX[k]), []).append((f"H{i}_{AX[k]}", b))
+                else:
+                    dims.append((look[h["axis"]], AX[k], a, b, f"H{i}_{AX[k]}"))
+    for sec in secs:
         k, (hi_, vi) = AX.index(sec[1]), LOOKV[sec[1]]
         for key, (a_, b_, mid) in section_dims(mesh, sec).items():
             along, across = (hi_, vi) if "_W" in key else (vi, hi_)
             pa = np.zeros(3); pa[k] = sec[2]; pa[across] = mid
             pb = pa.copy(); pa[along], pb[along] = a_, b_
-            dims.append(("SECTION", AX[along], pa, pb, key))
+            dims.append(("SECTION_" + sec[0], AX[along], pa, pb, key))
     dims.sort(key=lambda d: abs(s[d[4]]))
-    row, nrows = {}, {}
+    row, nrows, extra = {}, {}, {}
     for v, ax, _, _, key in dims:
         g = (v, AX.index(ax) == geo[v][0])
         row[key] = nrows.get(g, 0)
         nrows[g] = row[key] + 1
-    gap = lambda v, horizontal: max(GAP, 6 * nrows.get((v, horizontal), 0) + 12)
+    for (v, ax), ks in ords.items():     # outermost row; its texts run along the extension lines, so the gap grows
+        g = (v, AX.index(ax) == geo[v][0])
+        row[(v, ax)] = nrows.get(g, 0)
+        nrows[g] = row[(v, ax)] + 1
+        extra[g] = max(0.6 * TXT * len(dim_txt(k, s[k], tols)) for k, _ in ks)
+    gap = lambda v, horizontal: max(GAP, 6 * nrows.get((v, horizontal), 0) + 12 + extra.get((v, horizontal), 0))
     org = {"FRONT": (0.0, 0.0),
            "TOP": (0.0, size[2] + gap("TOP", True)) if third else (0.0, -size[1] - gap("FRONT", True)),
            "SIDE": (size[0] + gap("SIDE", False), 0.0)}
-    if sec:
-        org["SECTION"] = (org["SIDE"][0] + size[1] + gap("SECTION", False), 0.0)
+    x = org["SIDE"][0] + size[1]
+    for sec in secs:            # sections in a row right of the side view
+        v = "SECTION_" + sec[0]
+        x += gap(v, False)
+        org[v] = (x, 0.0)
+        x += size[geo[v][0]]
     sh = Sheet()
 
     def to2(view, p):
@@ -470,17 +561,19 @@ def make(name, mesh, holes, spec, cfg, third, out_dir):
         ox, oy = org[v]
         hmin = min(hs * lo[hi_], hs * hi[hi_])
         off = lambda r: [(ox + x - hmin, oy + y - lo[vi]) for x, y in r]
-        if v == "SECTION":
+        if v.startswith("SECTION_"):
+            nm = v[8:]
+            sec = [q for q in secs if q[0] == nm][0]
             reg = affinity.affine_transform(section_region(mesh, sec[1], sec[2], hi_, vi),
                                             [hs, 0, 0, 1, ox - hmin, oy - lo[vi]])
             for p in getattr(reg, "geoms", [reg]):
                 for r in [p.exterior, *p.interiors]:
-                    sh.poly(list(r.coords), "SECTION")
+                    sh.poly(list(r.coords), v)
             x0, y0, x1, y1 = reg.bounds
             for c in np.arange(x0 - (y1 - y0), x1, HATCH):          # 45 degree hatch lines, clipped to the cut face
                 for seg in polylines(reg.intersection(LineString([(c, y0), (c + y1 - y0, y1)])), 1e-6):
-                    sh.line(seg[0], seg[-1], "HATCH")
-            sh.text((ox, oy + size[vi] + 3), f"SECTION {sec[0]}-{sec[0]}", h=TXT)
+                    sh.line(seg[0], seg[-1], "HATCH_" + nm)
+            sh.text((ox, oy + size[vi] + 3), f"SECTION {nm}-{nm}", h=TXT)
             continue
         rings = silhouette(mesh, hi_, hs, vi)
         for r in rings:
@@ -501,15 +594,38 @@ def make(name, mesh, holes, spec, cfg, third, out_dir):
             y = oy - 8 - 6 * n
             sh.line((pa[0], pa[1]), (pa[0], y - 1)); sh.line((pb[0], pb[1]), (pb[0], y - 1))
             sh.line((pa[0], y), (pb[0], y))
-            sh.text(((pa[0] + pb[0]) / 2 - 3, y + 0.8), fmt(value), "DIM_" + key, key=key)
+            sh.text(((pa[0] + pb[0]) / 2 - 3, y + 0.8), dim_txt(key, value, tols), "DIM_" + key, key=key)
         else:
             x = ox - 8 - 6 * n
             sh.line((pa[0], pa[1]), (x - 1, pa[1])); sh.line((pb[0], pb[1]), (x - 1, pb[1]))
             sh.line((x, pa[1]), (x, pb[1]))
-            sh.text((x - 0.8, (pa[1] + pb[1]) / 2 - 3), fmt(value), "DIM_" + key, rot=90, key=key)
+            sh.text((x - 0.8, (pa[1] + pb[1]) / 2 - 3), dim_txt(key, value, tols), "DIM_" + key, rot=90, key=key)
 
     for v, ax, a, b, key in dims:
         dim(v, ax, a, b, key, s[key], row[key])
+    for (v, ax), ks in ords.items():
+        # ordinate: "0" at the datum edge, one extension line per distinct coordinate from its hole nearest the row;
+        # holes sharing a coordinate share its text (DXF layer DIM_H1_X+H4_X, SVG data-dim="H1_X+H4_X").
+        # shortcut: no jogged extension lines, so coordinates under ~3 mm apart overlap; add jogs when one does.
+        horiz = AX.index(ax) == geo[v][0]
+        n, (ox, oy) = row[(v, ax)], org[v]
+        groups = {}
+        for key, p in ks:
+            groups.setdefault(dim_txt(key, s[key], tols), []).append((key, to2(v, p)))
+        groups["0"] = [(None, to2(v, lo))]
+        for txt, kp in groups.items():
+            keys = "+".join(k for k, _ in kp if k)
+            w = 0.6 * TXT * len(txt)
+            if horiz:
+                y = oy - 8 - 6 * n
+                P = min((p for _, p in kp), key=lambda p: p[1])
+                sh.line(P, (P[0], y))
+                sh.text((P[0] + TXT / 2, y - 1 - w), txt, "DIM_" + keys if keys else "ORD", rot=90, key=keys or None)
+            else:
+                x = ox - 8 - 6 * n
+                P = min((p for _, p in kp), key=lambda p: p[0])
+                sh.line(P, (x, P[1]))
+                sh.text((x - 1 - w, P[1] - TXT / 2), txt, "DIM_" + keys if keys else "ORD", key=keys or None)
     for i, h in enumerate(holes, 1):
         c = to2(look[h["axis"]], h["point"])
         r = h["d"] / 2
@@ -517,7 +633,7 @@ def make(name, mesh, holes, spec, cfg, third, out_dir):
         sh.line((c[0] - r - 2, c[1]), (c[0] + r + 2, c[1]), "CENTER")
         sh.line((c[0], c[1] - r - 2), (c[0], c[1] + r + 2), "CENTER")
         # label block (Ø over holeN) on the first free diagonal spot, stepping outward: no text on text
-        lab = "Ø" + fmt(s[f"H{i}_D"])
+        lab = dim_txt(f"H{i}_D", s[f"H{i}_D"], tols)
         w = 0.6 * TXT * len(lab)
         spots = []
         for m in range(10):
@@ -529,17 +645,28 @@ def make(name, mesh, holes, spec, cfg, third, out_dir):
         sh.line(c + 0.7 * r * np.array([dx, dy]), corner)
         sh.text((x, y + 2.7), lab, f"DIM_H{i}_D", key=f"H{i}_D")
         sh.text((x, y), f"hole{i}", h=1.8)
-    if sec:     # cutting plane: chain line where the plane is seen edge-on, its letter at both ends
-        k = AX.index(sec[1])
-        v = "FRONT" if sec[1] == "Z" else "TOP"
+    for nm, axis, at in secs:   # cutting plane: chain line where the plane is seen edge-on, arrows, letter at both ends
+        k = AX.index(axis)
+        v = "FRONT" if axis == "Z" else "TOP"
         a, b = lo.copy(), hi.copy()
-        a[k] = b[k] = sec[2]
+        a[k] = b[k] = at
         pa, pb = to2(v, a), to2(v, b)
         u = (pb - pa) / np.linalg.norm(pb - pa)
-        sh.line(pa - 5 * u, pb + 5 * u, "CUT")
+        sh.line(pa - 5 * u, pb + 5 * u, "CUT_" + nm)
+        # arrows in the viewing direction of the section view: its viewer sits on side ds of the cut axis, looks -ds
+        q = (lo + hi) / 2
+        q[k] = at
+        q2 = q.copy()
+        q2[k] -= geo["SECTION_" + nm][4]
+        dv = to2(v, q2) - to2(v, q)
+        dv /= np.linalg.norm(dv)
+        nrm = np.array([-dv[1], dv[0]])
         for e, sg in ((pa - 5 * u, -1), (pb + 5 * u, 1)):
+            tip = e + 6 * dv
+            sh.line(e, tip, "ARROW_" + nm)
+            sh.poly([tip, tip - 2.5 * dv + 0.8 * nrm, tip - 2.5 * dv - 0.8 * nrm, tip], "ARROW_" + nm)
             spots = [tuple(e + sg * u * j - np.array([0.75, 1.25])) for j in (3, 6, 9, 12, 16, 20)]
-            sh.text(spots[sh.free(spots, 1.5, 2.5)], sec[0], "CUT")
+            sh.text(spots[sh.free(spots, 1.5, 2.5)], nm, "CUT_" + nm)
 
     def anchor(on):
         """Point of the feature a GD&T leader ends on: a hole's rim, or the face's edge-on line mid-way."""
@@ -595,14 +722,15 @@ def read_dims(dxf_path, svg_path):
     import ezdxf
     out = {}
     msp = ezdxf.readfile(dxf_path).modelspace()
-    out[os.path.basename(dxf_path)] = {e.dxf.layer[4:]: e.dxf.text for e in msp.query("TEXT")
-                                       if e.dxf.layer.startswith("DIM_")}
+    out[os.path.basename(dxf_path)] = {k: e.dxf.text for e in msp.query("TEXT")
+                                       if e.dxf.layer.startswith("DIM_") for k in e.dxf.layer[4:].split("+")}
     svg = open(svg_path, encoding="utf-8").read()
-    out[os.path.basename(svg_path)] = dict(re.findall(r'data-dim="([^"]+)"[^>]*>([^<]*)<', svg))
+    out[os.path.basename(svg_path)] = {k: t for ks, t in re.findall(r'data-dim="([^"]+)"[^>]*>([^<]*)<', svg)
+                                       for k in ks.split("+")}
     return out
 
 
-def gate(meas, sources, tol):
+def gate(meas, sources, tol, tols):
     fails = []
     for src, dims in sources.items():
         for key in sorted(set(meas) - set(dims)):
@@ -613,11 +741,18 @@ def gate(meas, sources, tol):
                 fails.append(f"FAIL: {src}: dimension {key} = {txt} matches no measured feature -- Hint: "
                              f"declare the feature (EXPECTED_HOLE) or regenerate the drawing")
                 continue
-            try:
-                stated_v = float(txt.replace("Ø", "").strip())
-            except ValueError:
+            m = DIM_RE.fullmatch(txt.strip())
+            if not m:
                 fails.append(f"FAIL: {src}: dimension {key} text '{txt}' is not a number -- Hint: regenerate")
                 continue
+            stated_v = float(m.group(1))
+            want, has = tols.get(key), m.group(3) is not None
+            if has != (want is not None) or has and (
+                    abs(float(m.group(4)) - want[0]) > 5e-4 or abs(float(m.group(3)) - want[1]) > 5e-4
+                    or (m.group(2) or "") != want[2]):
+                fails.append(f"FAIL: {src}: {key} states tolerance{txt[len(m.group(1)) + txt.find(m.group(1)):] or ' none'}, "
+                             f"drawing.json declares{tol_txt(want) if want else ' none'} -- Hint: regenerate the drawing "
+                             f"(check_drawing.py --part); declare tolerances in drawing.json, never on the drawing")
             got = meas[key]
             if abs(stated_v - got) > tol:
                 fails.append(f"FAIL: {src}: {key} states {txt}, mesh measures {fmt(got)} (tol {tol:g} mm) -- Hint: "
@@ -642,16 +777,19 @@ def drawing(args, cfg):
         raise Usage(f"{stl} is empty")
     spec = cfg.get("parts", {}).get(args.part, {})
     check_gdt(spec, len(holes))
-    sec = get_section(spec, mesh)
+    secs = get_sections(spec, mesh)
+    if spec.get("hole_dims", "ordinate") != "ordinate":
+        raise Usage(f"hole_dims {spec['hole_dims']!r}: only \"ordinate\" (default: one row per hole coordinate)")
+    tols = tolerances(spec, stated(mesh, holes, secs))
     third = args.third_angle or cfg.get("projection") == "third"
     out_dir = os.path.join(args.build_dir, "drawings")
     dxf, svg = os.path.join(out_dir, args.part + ".dxf"), os.path.join(out_dir, args.part + ".svg")
     if not args.check_only:
-        make(args.part, mesh, holes, spec, cfg, third, out_dir)
+        make(args.part, mesh, holes, spec, cfg, third, out_dir, tols)
     elif not (os.path.isfile(dxf) and os.path.isfile(svg)):
         raise Usage(f"--check-only: no {dxf} / {svg}")
-    meas = measure(mesh, holes, sec)
-    fails = gate(meas, read_dims(dxf, svg), args.tol)
+    meas = measure(mesh, holes, secs)
+    fails = gate(meas, read_dims(dxf, svg), args.tol, tols) + stack_fails(args.project_dir, args.part, meas, tols)
     for f in fails:
         print(f)
     if fails:

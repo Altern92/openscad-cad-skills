@@ -98,7 +98,7 @@ firing silently on every run.
 | linear static FEA | `check_fea.py` (`fea`, P51): `fea.json` cases on `build/<part>.stl`, gmsh + scikit-fem P2 in the optional FEA venv, >= 3 mesh levels must agree within 5 %; linear elastic only, no contact or buckling |
 | dynamics | `check_dynamics.py` (`dynamics`, P59): `dynamics.json` mass / centre of mass / inertia per body and assembly, rotary and linear actuator sizing vs the motor datasheet, modal f1 vs a minimum in the FEA venv; rigid bodies, no damping, transient or nonlinear |
 | metal DFM | `check_metal_dfm.py` (`dfm`, P52): `dfm.json` per part `cnc` (inside corner radius vs tool radius, pocket depth vs tool reach, hole depth / d, on the part mesh) or `sheet` (min bend radius, hole-to-bend 4t, hole d >= t, min flange 4t, hole-to-edge, bend relief, K-factor flat length, DXF flat pattern), CNC undercut vs declared `setups`, `weld` torch access; no weld joint types |
-| manufacturing drawing / BOM | `check_drawing.py` (P57; gate `drawing` with drawing.json): 3 orthographic views (ISO first angle, `--third-angle`) with hidden (dashed) and inner edges, optional section A-A with hatch and wall runs, overall size + declared holes dimensioned, title block, declared ISO 1101 frames only with leaders, DXF + SVG, no overlapping text; every stated dimension re-measured on the STL; `--bom` qty / mass / fasteners; no detail views or ASME |
+| manufacturing drawing / BOM | `check_drawing.py` (P57; gate `drawing` with drawing.json): 3 orthographic views (ISO first angle, `--third-angle`) with hidden (dashed) and inner edges, sections with hatch, cutting-plane arrows and wall runs, overall size + declared holes dimensioned (optional ordinate), per-dimension tolerances (± or ISO 286) linked to the P45 stack-up, title block, declared ISO 1101 frames only with leaders, DXF + SVG, no overlapping text; every stated dimension re-measured on the STL; `--bom` qty / mass / fasteners; no detail views or ASME |
 
 ---
 
@@ -907,16 +907,31 @@ and `parts/<name>.scad`, writes `build/drawings/<name>.dxf` (ezdxf R2000, `$INSU
   diagonal is hidden). Hidden = dashed (DXF layer `HIDDEN_<view>`, linetype DASHED; SVG dash), visible inner edges
   `EDGES_<view>`; visible wins where both, or the outline, fall on the same place. A blind hole is dashed in the
   views across its axis and a solid circle (its rim) in the view along it.
-- Section (drawing.json `parts.<name>.section` `{"name": "A", "axis": "X"|"Y"|"Z", "at": <mm>}`, one per part):
-  the cut face from `trimesh` `mesh.section`, its loops combined even-odd (a closed cavity stays open), drawn right
-  of the side view as `SECTION A-A` with 45° hatch (layer `HATCH`, 2 mm) and the cutting-plane chain line with its
-  letter at both ends in the view where the plane is edge-on (`CUT`). Dimensioned: the material runs along the cut
-  face's horizontal mid-line (`A_W1`, `A_W2` ... left to right) and vertical mid-line (`A_T1` ... bottom up) -- wall
-  thicknesses, re-measured by the gate like every other number. Plane outside the part, unknown axis, a name that
-  is not one capital letter = exit 4. Not drawn: edges behind the plane, viewing-direction arrows.
+- Sections (drawing.json `parts.<name>.section` `{"name": "A", "axis": "X"|"Y"|"Z", "at": <mm>}`, or `"sections"`:
+  a list of them, one letter each): the cut face from `trimesh` `mesh.section`, its loops combined even-odd (a closed
+  cavity stays open), drawn in a row right of the side view as `SECTION A-A`, `SECTION B-B` ... with 45° hatch
+  (layer `HATCH_<n>`, 2 mm), and in the view where the plane is edge-on the cutting-plane chain line (`CUT_<n>`),
+  its letter at both ends and two arrows (`ARROW_<n>`) in the section view's viewing direction (the section uses the
+  geometry of the front / top / side view, so a Y cut looks along +Y, a Z cut along -Z, an X cut along +X in first
+  angle and -X in third). Dimensioned: the material runs along each cut face's horizontal mid-line (`A_W1`, `A_W2`
+  ... left to right) and vertical mid-line (`A_T1` ... bottom up) -- wall thicknesses, re-measured by the gate like
+  every other number. Plane outside the part, unknown axis, a name that is not one capital letter, two sections with
+  one letter = exit 4. Not drawn: edges behind the plane. Arrow convention (arrows show the viewing direction) is
+  the common practice; ISO 128-40 / -44 themselves not seen (unverified).
 - Dimensions: the measured bounding box, and every `// EXPECTED_HOLE` (check_features.py) as Ø d plus the centre's
   distance from the datum corner (bounding-box minimum), in the view along the hole axis. DXF layer `DIM_<key>`, SVG
-  `data-dim="<key>"`; keys `X Y Z`, `H<i>_D`, `H<i>_X|Y|Z`.
+  `data-dim="<key>"`; keys `X Y Z`, `H<i>_D`, `H<i>_X|Y|Z`. `"hole_dims": "ordinate"` (per part; default one row
+  per hole coordinate) puts each view axis's hole coordinates on one shared row: a `0` at the datum edge (layer
+  `ORD`), one extension line and text per distinct coordinate; holes sharing it share the text, whose key lists them
+  (`DIM_H2_X+H3_X`, `data-dim="H2_X+H3_X"`). No jogged extension lines: coordinates under ~3 mm apart overlap.
+- Tolerances per dimension (drawing.json `parts.<name>.tolerances`, keyed by the dimension keys above):
+  `[lower, upper]` mm or an ISO 286 class (`"H7"`, deviations from `check_fits.py`'s table at the stated size).
+  Printed after the value, upper deviation first: `60.00 +0.100/-0.100`, `Ø8.00 H7 +0.015/+0.000` (that order is
+  the common practice; ISO 129-1 itself not seen, unverified). An unknown key, lower > upper, an unknown class or a
+  size outside the table = exit 4. **P45 link:** a `stackup.json` link with `"drawing": "<part>.<key>"` must carry
+  exactly the drawing's deviations for that key (its `tol_mm` / `dev_mm` / `iso` band); a different or missing
+  drawing tolerance FAILs with a Hint naming chain and link; a key the drawing does not state = exit 4. Only the
+  tolerance is linked, not the nominal.
 - Title block: part, material (drawing.json, else "not declared"), scale 1:1, units mm, projection label and symbol,
   general tolerance (`"general_tolerance"`, default ISO 2768-m). Symbol checked 2026-11-30 against ISO 128:1982
   figures 3 (first angle) and 5 (third angle), preview at
@@ -936,8 +951,8 @@ and `parts/<name>.scad`, writes `build/drawings/<name>.dxf` (ezdxf R2000, `$INSU
 
 **The gate.** After writing (or with `--check-only` on the files on disk), every dimension text is read back from the
 DXF and the SVG and compared with a fresh measurement: bounding box, hole across-flats (`measure_hole`) and the hole
-contour's centroid. A stated value off by more than `--tol` (0.05 mm), a missing or an unknown dimension = FAIL (exit
-3) with a Hint. So a drawing edited by hand, a drawing made before the part changed, and a hole cut away from its
+contour's centroid. A stated value off by more than `--tol` (0.05 mm), a missing or an unknown dimension, or a
+printed tolerance that is missing, not declared or not the declared one = FAIL (exit 3) with a Hint. So a drawing edited by hand, a drawing made before the part changed, and a hole cut away from its
 declaration (the drawing states the declared position, the mesh disagrees) all fail.
 
 **BOM.** `--bom` writes `build/drawings/bom.csv` (item, qty, material, volume_mm3, mass_g_each, notes): qty per part file
@@ -945,13 +960,12 @@ declaration (the drawing states the declared position, the mesh disagrees) all f
 `"instances": {"peg_l": "peg"}`, else exit 4); mass = STL volume x `density_g_cm3` (else the density of the part's
 `EXPECTED_MASS`, else empty -- never guessed); fasteners.json screws grouped by `spec` / d / length.
 
-**Not done:** detail views, more than one section per part, edges behind the cutting plane, cutting-plane arrows,
-dimensions beyond the bounding box, declared holes and section mid-line runs (a wall face exactly on a mid-line makes
-that run ambiguous), datum triangles and datum leaders, ordinate / shared-baseline dimensioning (one row per hole
-coordinate, so a 12-hole plate has 12 rows), per-dimension tolerances and the P45 stack-up link, ASME Y14.5 symbols,
-purchased parts in the BOM, multi-sheet layout, text that overlaps lines (only text-on-text is avoided). Hidden-line
+**Not done:** detail views, edges behind the cutting plane, dimensions beyond the bounding box, declared holes and
+section mid-line runs (a wall face exactly on a mid-line makes that run ambiguous), datum triangles and datum leaders,
+jogged ordinate extension lines, the stack-up nominal (only its tolerance is linked), ASME Y14.5 symbols, purchased
+parts in the BOM, multi-sheet layout, text that overlaps lines (only text-on-text is avoided). Hidden-line
 cost is pieces x triangles (fine for a few thousand faces, slow on a 100k-face mesh). Fixtures `drawing_bom`,
-`drawing_views`.
+`drawing_views`, `drawing_tol_sections`.
 
 ## Linear static FEA (`check_fea.py`, gate `fea`, P51, added 2026-11-30)
 

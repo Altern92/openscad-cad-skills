@@ -222,7 +222,7 @@ step_no_volume_compare	check_step	    if abs(vb - vs) > bound:	    if False:	ste
 step_bound_10x	check_step	bound = area * TOL + 1e-6 * abs(vb)	bound = area * TOL * 10 + 1e-6 * abs(vb)	step_gates
 joints_py_parts_ignored	check_joint_graph	 + glob.glob(os.path.join(d, "parts", "*.py"))	 + []	step_parts
 drawing_no_compare	check_drawing	            if abs(stated_v - got) > tol:	            if False:	drawing_bom
-drawing_svg_unread	check_drawing	    out[os.path.basename(svg_path)] = dict(	    _unused = dict(	drawing_bom
+drawing_svg_unread	check_drawing	    out[os.path.basename(svg_path)] = {k: t for ks, t in	    _unused = {k: t for ks, t in	drawing_bom
 drawing_missing_ok	check_drawing	        for key in sorted(set(meas) - set(dims)):	        for key in []:	drawing_bom
 drawing_hole_pos_declared	check_drawing	                m[f"H{i}_{AX[k]}"] = float(c[k] - lo[k])	                m[f"H{i}_{AX[k]}"] = holes[i - 1]["point"][k] - lo[k]	drawing_bom
 bom_qty_one	check_drawing	        qty[part] = qty.get(part, 0) + 1	        qty[part] = 1	drawing_bom
@@ -251,7 +251,7 @@ section_union_not_evenodd	check_drawing	            region = region.symmetric_di
 section_scan_off_midline	check_drawing	("T", [(xm, y0 - 1), (xm, y1 + 1)], 1, xm)	("T", [(x0 + 1, y0 - 1), (x0 + 1, y1 + 1)], 1, x0 + 1)	drawing_views
 leader_face_side_swapped	check_drawing	        p[AX.index(on[1])] = hi[AX.index(on[1])] if on[0] == "+" else lo[AX.index(on[1])]	        p[AX.index(on[1])] = lo[AX.index(on[1])] if on[0] == "+" else hi[AX.index(on[1])]	drawing_views
 layout_label_no_avoid	check_drawing	            if all(x + w + pad < b[0] or b[2] + pad < x or y + h + pad < b[1] or b[3] + pad < y for b in boxes):	            if True:	drawing_views
-layout_fixed_gap	check_drawing	    gap = lambda v, horizontal: max(GAP, 6 * nrows.get((v, horizontal), 0) + 12)	    gap = lambda v, horizontal: GAP	drawing_views
+layout_fixed_gap	check_drawing	    gap = lambda v, horizontal: max(GAP, 6 * nrows.get((v, horizontal), 0) + 12 + extra.get((v, horizontal), 0))	    gap = lambda v, horizontal: GAP	drawing_views
 symbol_cone_reversed	check_drawing	    sh.poly([(cone - 5, cy - 2), (cone + 5, cy - 4), (cone + 5, cy + 4), (cone - 5, cy + 2), (cone - 5, cy - 2)], "TITLE")	    sh.poly([(cone - 5, cy - 4), (cone + 5, cy - 2), (cone + 5, cy + 2), (cone - 5, cy + 4), (cone - 5, cy - 4)], "TITLE")	drawing_views
 drawing_all_remakes	check_drawing	check_only=args.check_only or ex	check_only=args.check_only	drawing_views
 bore_seat_not_inferred	check_bore_reachability	if dia is None and not len(blocked) and length:	if False:	bore_reachability_wall_fail
@@ -272,3 +272,11 @@ verdict_code_unkeyed	verdict_cache	h.update(b"code\0" + os.path.basename(p).enco
 verdict_args_unkeyed	verdict_cache	"\0".join(args).encode()	b""	verdict_cache
 verdict_env_unkeyed	verdict_cache	os.environ.get("SCAD_PYTHON", "")	""	verdict_cache
 verdict_no_cache_ignored	verdict_cache	os.environ.get("SCAD_NO_CACHE", "0") == "1"	False	verdict_cache
+drawing_tol_not_compared	check_drawing	abs(float(m.group(4)) - want[0]) > 5e-4 or abs(float(m.group(3)) - want[1]) > 5e-4	False	drawing_tol_sections
+drawing_tol_missing_ok	check_drawing	if has != (want is not None) or has and (	if want is not None and has and (	drawing_tol_sections
+drawing_tol_iso_absolute	check_drawing	out[key] = (a - abs(s[key]) + 0.0, b - abs(s[key]) + 0.0, t)	out[key] = (a + 0.0, b + 0.0, t)	drawing_tol_sections
+drawing_stack_tol_ignored	check_drawing	if got is None or abs(got[0] - want[0]) > 1e-6 or abs(got[1] - want[1]) > 1e-6:	if got is None:	drawing_tol_sections
+drawing_sections_first_only	check_drawing	        m.update({k: float(b - a) for k, (a, b, _) in section_dims(mesh, sec).items()})	        m.update({k: float(b - a) for k, (a, b, _) in section_dims(mesh, sec).items()} if sec is secs[0] else {})	drawing_tol_sections
+drawing_section_dup_letter	check_drawing	        if name in [o[0] for o in out]:	        if False:	drawing_tol_sections
+drawing_arrow_reversed	check_drawing	        q2[k] -= geo["SECTION_" + nm][4]	        q2[k] += geo["SECTION_" + nm][4]	drawing_tol_sections
+drawing_ordinate_first_key	check_drawing	if e.dxf.layer.startswith("DIM_") for k in e.dxf.layer[4:].split("+")}	if e.dxf.layer.startswith("DIM_") for k in e.dxf.layer[4:].split("+")[:1]}	drawing_tol_sections
