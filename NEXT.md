@@ -88,9 +88,13 @@ Gemini's model was ad hoc).
   tip-envelope fit biased 13.9 mm). Needs a BOSL2 reference render with every declared gear
   parameter. Formula for when it is retried: tanγ₁ = sinΣ/(cosΣ + z₂/z₁); undercut when
   z/cosγ < 2/sin²α (17.1 at 20°).
-- [ ] **P38 rest.** Thick sections, trapped volumes, clearances between parts printed together
-  (in-place print). Horizontal round holes moved to P47.
-- [ ] **P41 rest.** Bolt protrusion ≥ 2P past its nut; `fasteners.json` has no nut position yet.
+- [x] **P38 rest.** ✅ 2026-11-30: sealed cavities (`TRAPPED VOLUME`, WARN fdm / FAIL `--process sla|sls`, 3.5 mm
+  drain hole, Hubs), gaps between bodies in one STL (`IN-PLACE GAP`, 0.5/0.5/0.6 mm, JLC3DP + Hubs), thick sections
+  (`--max-thick`, user value, inscribed ball); 3 fixtures, 6 mutants. Open: cavities vented only by a hole under
+  3.5 mm pass; in-place gap is sampled (upper bound on curved joints); not checked against a real print.
+- [x] **P41 rest.** ✅ 2026-11-30: `nut_at` + `nut_h` in fasteners.json (optional), FAIL below 2P past the nut
+  (Bethune §6-11, Engineers Edge, NAVEDTRA 14014); fixture `fasteners_nut_protrusion_fail`, 2 mutants. Open: the nut
+  is not checked against the parts (seat, nut inside material).
 - [ ] **P31 rest: creep / relaxation.** Needs per-material creep data; `materials.json` has none.
 - [ ] **P24 rest (kinematics/strength).** `front_axle_v4` joint `type`/`dof`/`angle` (likely FAIL:
   upper ball 22.8°); 3 g landing `loads.json` on the arms. Spec:

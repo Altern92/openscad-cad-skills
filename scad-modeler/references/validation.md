@@ -489,6 +489,20 @@ teardrop or diamond top (hull of the circle and a point r·√2 above its centre
 30°): Ø4 0 s, Ø8 54 s, Ø12 78 s of support, teardrop Ø12 0 s, so our 45° rule is stricter than the slicer on
 small holes (Ø4 FAILs here, prints there). The threshold is not relaxed without a primary source.
 
+**Trapped volumes, in-place gaps, thick sections (P38 rest, 2026-11-30):** run on a watertight STL.
+- A sealed internal cavity (a shell with negative signed volume) WARNs `TRAPPED VOLUME` under the default
+  `--process fdm` (it prints closed; support inside can never come out) and FAILs under `--process sla|sls`: one drain /
+  escape hole of >= 3.5 mm per hollow section (Hubs SLA https://www.hubs.com/knowledge-base/how-design-parts-sla-3d-printing/,
+  Hubs SLS https://www.hubs.com/knowledge-base/how-design-parts-sls-3d-printing/). Only fully sealed cavities: a cavity
+  opened by a hole smaller than 3.5 mm passes (not checked).
+- Several bodies in one STL (print-in-place): the smallest gap between two of them FAILs `IN-PLACE GAP` under
+  `--inplace-gap` (default fdm 0.5, sla 0.5, sls 0.6 mm: JLC3DP https://jlc3dp.com/blog/print-in-place-hinge; Hubs SLA
+  "0.5mm clearance between moving parts"; Hubs SLS gives 0.3 for hinges, we keep the larger 0.6). Bodies that overlap read 0.
+  Sampled distance (vertices + 4000 surface points per body), exact on flat faces, an upper bound on curved ones.
+- `--max-thick MM` (no default, no guide gives a number) FAILs `THICK SECTION` when the largest inscribed ball
+  (slices rasterised, Euclidean distance transform, voxel = max_thick/20) is wider; a large thin plate stays thin.
+Fixtures `printability_trapped_volume_fail`, `printability_inplace_gap_fail`, `printability_thick_section_fail`.
+
 **Slicer as a second opinion (P48, `slicer_oracle.py`, optional, not a gate):** slices each STL with Bambu
 Studio's CLI (system profiles flattened along `inherits`, support on) and compares the support it prints with the
 overhang verdict: AGREE, MISSED (slicer supports what we passed: exit 3, a possible false PASS) or STRICTER (we
@@ -733,8 +747,12 @@ FAILs when it reaches less than the insert's `L` (inserts.json) into it. A blind
 SolidWorks 2016*):** optional `"position_tol": T` FAILs a clearance hole under F + T for a through-bolt (H - T = F, §8-43)
 or F + 2T for a screw `into` a part or an insert (H - 2T = F, §8-46); the latter needs `thread_from`. A through-bolt
 checks 0..`thread_from` (the stack thickness, when a nut or washer is a part) or the whole length. A blind hole in `into`
-ending less than 2 pitches past the tip WARNs (§6-13: tapped depth >= engaged length + 2P). Bolt protrusion past a nut
-(§6-11) is not checked: fasteners.json has no nut position.
+ending less than 2 pitches past the tip WARNs (§6-13: tapped depth >= engaged length + 2P). Optional `"nut_at"` (shank
+distance of the nut's bearing face) with `"nut_h"` (nut height, required with it) FAILs a bolt sticking out less than 2
+pitches past the nut: `length - nut_at - nut_h < 2P` (§6-11; Engineers Edge "two full threads should protrude above the face
+of the nut", https://www.engineersedge.com/hardware/minimum_threads_protruding_beyond_nut_13155.htm; NAVEDTRA 14014 ch. 5
+"at least two full threads", https://navyaviation.tpub.com/14014/css/Correct-And-Incorrect-Grip-Lengths-102.htm). Codes vary
+(RCSC: flush; ARP1515: 1.5P), so 2P is the common rule, not the only one. Fixture `fasteners_nut_protrusion_fail`.
 
 ---
 

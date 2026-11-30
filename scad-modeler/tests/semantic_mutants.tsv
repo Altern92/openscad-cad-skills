@@ -230,3 +230,11 @@ bom_mass_units	check_drawing	        mass = f"{vol * dens / 1000.0:.2f}"	       
 gdt_form_datum_ok	check_drawing	        if cls == "form" and ds:	        if False:	drawing_bom
 mass_tol_ignored	volume_formula	            tol = grams * mass_tol_pct / 100	            tol = tol	dimensions_volume
 mass_tol_unlocked	check_limits	EXPECTED_(VOLUME|MASS)_TOL\s*:	EXPECTED_(VOLUME)_TOL\s*:	limits_lock
+printability_trapped_fdm_fails	check_printability	            if args.process == "fdm":	            if True:	printability_trapped_volume_fail
+printability_no_cavities	check_printability	cav = [p for p in parts if p.volume < 0]	cav = []	printability_trapped_volume_fail
+printability_inplace_any_gap	check_printability	if g < gap_min:	if g < 0:	printability_inplace_gap_fail
+printability_inplace_flag_ignored	check_printability	gap_min = args.inplace_gap if args.inplace_gap is not None else INPLACE_GAP_MM[args.process]	gap_min = INPLACE_GAP_MM[args.process]	printability_inplace_gap_fail
+printability_thick_off	check_printability	if thick > args.max_thick:	if False:	printability_thick_section_fail
+printability_thick_scale	check_printability	(2 * dist[i] - 1) * pitch	(2 * dist[i] - 1) * pitch * 2	printability_thick_section_fail
+fasteners_no_nut_protrusion	check_fasteners	if prot < 2 * pitch_of(f) - 0.01:	if False:	fasteners_nut_protrusion_fail
+fasteners_nut_1p	check_fasteners	if prot < 2 * pitch_of(f) - 0.01:	if prot < pitch_of(f) - 0.01:	fasteners_nut_protrusion_fail
