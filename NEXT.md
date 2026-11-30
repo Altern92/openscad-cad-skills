@@ -84,21 +84,12 @@ Gemini's model was ad hoc).
   **Open, needs a decision:** (1) the agent run on c1–c4 and (2) the public MUSE (arXiv 2605.28579) or
   Parametric CAD Bench v3 (arXiv 2611.02659) run. Both can run on the maintainer's Claude subscription
   with `claude -p` (`bench/run_bench.sh`), no paid API.
-<<<<<<< HEAD
 - [x] **P32 rest: bevel pitch-cone apex** ✅ 2026-11-30 (branch `audit-a6-a8-p32`): `gear_mesh` `"kind":"bevel"`
   with `"bevel_ref"` (each part's `bevel_gear(...)` call) renders the call at `anchor="apex"`, registers the
   part's tooth-tip hull line against it (matched by length, so the BOSL2 tip cone's ~0.1 mm miss of the pitch
   apex cancels) and FAILs when the apexes are > 0.1 mm apart. Fixture `p32_bevel_apex_fail` (0.000 mm on the
   correct pair, ±1 / 0.2 mm slides FAIL), mutant `p32_apex_unchecked`. Not done: undercut warning
   (z/cosγ < 2/sin²α, 17.1 at 20°; tanγ₁ = sinΣ/(cosΣ + z₂/z₁)); non-BOSL2 bevel gears stay NOT CHECKED.
-- [ ] **P38 rest.** Thick sections, trapped volumes, clearances between parts printed together
-  (in-place print). Horizontal round holes moved to P47.
-- [ ] **P41 rest.** Bolt protrusion ≥ 2P past its nut; `fasteners.json` has no nut position yet.
-=======
-- [ ] **P32 rest: bevel pitch-cone apex.** Tried 2026-11-28, not shipped (teeth not phase-aligned;
-  tip-envelope fit biased 13.9 mm). Needs a BOSL2 reference render with every declared gear
-  parameter. Formula for when it is retried: tanγ₁ = sinΣ/(cosΣ + z₂/z₁); undercut when
-  z/cosγ < 2/sin²α (17.1 at 20°).
 - [x] **P38 rest.** ✅ 2026-11-30: sealed cavities (`TRAPPED VOLUME`, WARN fdm / FAIL `--process sla|sls`, 3.5 mm
   drain hole, Hubs), gaps between bodies in one STL (`IN-PLACE GAP`, 0.5/0.5/0.6 mm, JLC3DP + Hubs), thick sections
   (`--max-thick`, user value, inscribed ball); 3 fixtures, 6 mutants. Open: cavities vented only by a hole under
@@ -106,7 +97,6 @@ Gemini's model was ad hoc).
 - [x] **P41 rest.** ✅ 2026-11-30: `nut_at` + `nut_h` in fasteners.json (optional), FAIL below 2P past the nut
   (Bethune §6-11, Engineers Edge, NAVEDTRA 14014); fixture `fasteners_nut_protrusion_fail`, 2 mutants. Open: the nut
   is not checked against the parts (seat, nut inside material).
->>>>>>> p38-p41
 - [ ] **P31 rest: creep / relaxation.** Needs per-material creep data; `materials.json` has none.
 - [ ] **P24 rest (kinematics/strength).** `front_axle_v4` joint `type`/`dof`/`angle` (likely FAIL:
   upper ball 22.8°); 3 g landing `loads.json` on the arms. Spec:
