@@ -98,6 +98,9 @@ Gemini's model was ad hoc).
   (Bethune §6-11, Engineers Edge, NAVEDTRA 14014); fixture `fasteners_nut_protrusion_fail`, 2 mutants. Open: the nut
   is not checked against the parts (seat, nut inside material).
 - [ ] **P31 rest: creep / relaxation.** Needs per-material creep data; `materials.json` has none.
+  Researched 2026-11-30 (local untracked note `docs/research/2026-11-30-p31-creep-data.md`): no free primary long-term data for
+  printed PLA/PETG (best: PETG 20 h, Stankevics 2025; PLA/PETG 168 h at 25 % strength, curves only, Amza
+  2021). No check written. Next: get Alagheband 2025 (Eng. Fail. Anal. 182, 110120) or Romeijn 2022 (TTSP).
 - [ ] **P24 rest (kinematics/strength).** `front_axle_v4` joint `type`/`dof`/`angle` (likely FAIL:
   upper ball 22.8°); 3 g landing `loads.json` on the arms. Spec:
   `docs/superpowers/specs/2026-11-18-p24-kinematics-strength-ac.md`. Needs the maintainer's RC data.
