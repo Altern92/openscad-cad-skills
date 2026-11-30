@@ -228,3 +228,5 @@ drawing_hole_pos_declared	check_drawing	                m[f"H{i}_{AX[k]}"] = flo
 bom_qty_one	check_drawing	        qty[part] = qty.get(part, 0) + 1	        qty[part] = 1	drawing_bom
 bom_mass_units	check_drawing	        mass = f"{vol * dens / 1000.0:.2f}"	        mass = f"{vol * dens:.2f}"	drawing_bom
 gdt_form_datum_ok	check_drawing	        if cls == "form" and ds:	        if False:	drawing_bom
+mass_tol_ignored	volume_formula	            tol = grams * mass_tol_pct / 100	            tol = tol	dimensions_volume
+mass_tol_unlocked	check_limits	EXPECTED_(VOLUME|MASS)_TOL\s*:	EXPECTED_(VOLUME)_TOL\s*:	limits_lock

@@ -225,7 +225,11 @@ right. Write the formula from the drawing's own numbers:
 ```openscad
 // EXPECTED_VOLUME: 40*30*10 - cyl(3, 10) - 20*10*4   // mm3
 // EXPECTED_MASS: 14.88 @ 1.24                         // g at g/cm3 (solid; infill not modelled)
+// EXPECTED_MASS_TOL: 1%                               // only for an answer from another CAD kernel (CSWA: 1%)
 ```
+
+Without `EXPECTED_MASS_TOL` the mass tolerance is half the last declared decimal; the percent is locked by
+`check_limits.py` like `EXPECTED_VOLUME_TOL` (P37).
 
 Allowed: numbers, `+ - * / ^ ( )`, `PI`, `sqrt`, `sin/cos/tan` (degrees), and `circle(r[, n])`,
 `cyl(r, h[, n])`, `cone(r1, r2, h[, n])`, `sphere(r[, n])`. These four are the exact volume of OpenSCAD's

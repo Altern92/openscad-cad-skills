@@ -40,6 +40,13 @@ case_ mass_ok '// EXPECTED_MASS: 14.88 @ 1.24
 cube([40, 30, 10]);' 0 'mass'
 case_ mass_bad '// EXPECTED_MASS: 14.5 g @ 1.24 g/cm3
 cube([40, 30, 10]);' 1 'FAIL.*mass'
+# P37: a published answer from another kernel (CSWA allows 1%): 2.88 g is 3.2% off the 2.976 g brick
+case_ mass_tol_ok '// EXPECTED_MASS: 2.95 @ 1.24
+// EXPECTED_MASS_TOL: 1%
+cube([20, 12, 10]);' 0 'declared 1%'
+case_ mass_tol_bad '// EXPECTED_MASS: 2.88 @ 1.24
+// EXPECTED_MASS_TOL: 1%
+cube([20, 12, 10]);' 1 'FAIL.*mass'
 case_ bad_name '// EXPECTED_VOLUME: L*W*H
 cube(10);' 1 'cannot read'
 case_ no_code "// EXPECTED_VOLUME: __import__('os').system('touch $tmp/pwned')
