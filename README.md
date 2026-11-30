@@ -151,6 +151,9 @@ bash ~/.claude/skills/scad-modeler/scripts/validate_scad.sh --all     # whole pr
 bash ~/.claude/skills/scad-modeler/scripts/validate_scad.sh part.scad # one file
 ```
 
+A re-run reuses every render whose inputs (the file, its `include`/`use` closure, `-D` values, OpenSCAD
+version) did not change; `SCAD_NO_CACHE=1` forces all renders.
+
 The bundled example:
 
 ```bash

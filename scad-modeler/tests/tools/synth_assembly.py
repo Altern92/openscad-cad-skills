@@ -9,7 +9,9 @@ pairs are far apart) and <out>/joints.json ({"contacts": []}). Optional planted 
   --near K     K boxes 0.15 mm from their neighbour         -> NEAR MISS note
   --clear K    K boxes 0.25 mm from their neighbour (just outside --near-miss-tolerance 0.2) -> silent
 --sections S sets mesh detail (cylinder sections, 4*S faces; boxes subdivided to at least as many).
-Usage: synth_assembly.py OUT_DIR N [--sections S] [--overlap K] [--touch K] [--near K] [--clear K]
+--scad writes an OpenSCAD project instead (parts/pNNN.scad, assembly.scad with the MODE/PART switch), the
+same boxes and cylinders on the same grid, to time validate_scad.sh --all (renders, render cache).
+Usage: synth_assembly.py OUT_DIR N [--sections S] [--overlap K] [--touch K] [--near K] [--clear K] [--scad]
 """
 import argparse
 import json
@@ -26,6 +28,21 @@ def box(sections):
     return m
 
 
+def write_scad(a):
+    os.makedirs(os.path.join(a.out, "parts"), exist_ok=True)
+    side, calls = math.ceil(math.sqrt(a.n)), []
+    for i in range(a.n):
+        x, y = 30.0 * (i % side), 30.0 * (i // side)
+        body = f"cylinder(r=5, h=10, $fn={a.sections})" if i % 2 else "cube([10, 10, 10])"
+        hdr = "// EXPECTED_BBOX: [10, 10, 10]\n// EXPECTED_THROUGH_HOLES: 0\n// NO_JOINT: synthetic\n"
+        with open(os.path.join(a.out, "parts", f"p{i:03d}.scad"), "w") as f:
+            f.write(hdr + f"module p{i:03d}() translate([{5 if i % 2 else 0}, {5 if i % 2 else 0}, 0]) {body};\np{i:03d}();\n")
+        calls.append(f'if (MODE == "assembly" || PART == "p{i:03d}") translate([{x}, {y}, 0]) p{i:03d}();')
+    with open(os.path.join(a.out, "assembly.scad"), "w") as f:
+        f.write('MODE = is_undef(MODE) ? "assembly" : MODE;\nPART = is_undef(PART) ? "" : PART;\n'
+                + "".join(f"use <parts/p{i:03d}.scad>\n" for i in range(a.n)) + "\n".join(calls) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -33,7 +50,10 @@ def main():
     ap.add_argument("--sections", type=int, default=32, help="cylinder sections; boxes are subdivided to as many faces")
     for k in ("overlap", "touch", "near", "clear"):
         ap.add_argument("--" + k, type=int, default=0)
+    ap.add_argument("--scad", action="store_true", help="write parts/*.scad + assembly.scad, no STLs")
     a = ap.parse_args()
+    if a.scad:
+        return write_scad(a)
     pos = os.path.join(a.out, "build", "positioned")
     os.makedirs(pos, exist_ok=True)
     side = math.ceil(math.sqrt(a.n))

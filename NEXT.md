@@ -150,8 +150,17 @@ prepares and checks, it does not sign off.
   rebuilding both BVHs per pair). After it: `check_fits.py` 2.96 s, `check_assembly_sequence.py` 13.5 s at 200 parts;
   full `validate_scad.sh --all` is linear, ~1.7 s per one-cube part (30.8 / 48.0 / 98.8 s at 10 / 20 / 50), all
   OpenSCAD renders. Not done, by measurement: sub-assembly caching / per-sub-assembly validation -- the pairwise
-  checks are no longer the bottleneck; the next step for a real machine is caching per-part renders and checks by
-  the part file's sha256 (plus its `use`/`include` closure), so re-validation re-renders only changed parts.
+  checks are no longer the bottleneck. Render cache ✅ 2026-11-30 (`scripts/render_key.py`, `scad_render` in
+  `validate_scad.sh`, fixture `render_cache`, mutants `cache_key_ignores_includes` / `cache_key_ignores_args` /
+  `cache_unresolved_include_cached`): key = sha256 of the .scad + include/use closure + openscad args incl. -D +
+  OpenSCAD version, plus the STL's sha256, in `build/**/.cache/`; `SCAD_NO_CACHE=1` forces renders. Measured
+  (`synth_assembly.py --scad`, one run each, shared machine): 50 parts main 91 s → warm 70 s (cold 103 s, one part
+  edited 90 s); 200 parts 430 s → warm 249 s (cold 459 s, one edited 361 s). Limits: positioned renders all go
+  through assembly.scad, whose closure is every part, so one edit re-renders every positioned part; no key (always
+  rendered) for an unresolvable include or a file using import()/surface(); fonts for text() are not keyed; cold
+  run pays ~0.1 s per render for the key. Next bottleneck, by profile of the warm 50-part run: the per-part
+  checker processes (connectivity / dimensions / topology, ~0.5 s each) -- batch them in one process or cache
+  their verdicts by the same key.
   Also open: a dense assembly (many parts within 0.2 mm of each other's boxes) still builds one BVH per near pair;
   reuse one FCL object per mesh if that ever measures slow. **Was:** Assemblies with hundreds of parts: broad-phase
   collision culling, sub-assembly caching, per-sub-assembly validation, so a full machine validates in minutes, not

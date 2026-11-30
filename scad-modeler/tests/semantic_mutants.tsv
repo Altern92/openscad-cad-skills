@@ -192,3 +192,6 @@ dfm_hole_bend_ignored	check_metal_dfm	            if g < nt * t - 1e-9:	        
 dfm_hole_bend_from_centre	check_metal_dfm	        gaps = [(max(z0 - (hx + d / 2), (hx - d / 2) - z1), i)	        gaps = [(max(z0 - hx, hx - z1), i)	metal_dfm
 dfm_hole_d_halved	check_metal_dfm	        if d < t - 1e-9:	        if d < t / 2 - 1e-9:	metal_dfm
 dfm_dxf_bend_at_tangent	check_metal_dfm	        msp.add_line(((z0 + z1) / 2, 0), ((z0 + z1) / 2, width)	        msp.add_line((z0, 0), (z0, width)	metal_dfm
+cache_key_ignores_includes	render_key	            todo.append(p)	            pass	render_cache
+cache_key_ignores_args	render_key	"\0".join(args).encode()	b""	render_cache
+cache_unresolved_include_cached	render_key	return None  # an include we cannot see could change the output: render, never reuse	continue	render_cache
