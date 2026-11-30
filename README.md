@@ -4,6 +4,9 @@
 design, from a single part to a multi-part mechanical assembly. The model is checked
 automatically before export: dimensions, holes, collisions, screws and full motion sweeps.
 
+Live demo: https://altern92.github.io/openscad-cad-skills/ (available once GitHub Pages is enabled;
+the page is [`docs/index.html`](docs/index.html), rebuilt from real runs by `docs/demo/build_demo.sh`).
+
 ## What it catches
 
 ![Animated: left, gears at 38.5 mm, a red overlap appears where a tooth cuts into the pinion; right, gears at 38.845 mm turn cleanly. Captions show the checker FAIL and OK lines.](scad-modeler/examples/gear_reduction/jam_vs_gear_dist.gif)
@@ -321,6 +324,7 @@ saves a `.bak.<time>` copy, refuses a settings file that is not valid JSON).
 | `INCIDENTS.json` | every logged failure: symptom, root cause, fix, and the check that now catches it |
 | `bench/` | planted-defect benchmark and agent evaluation |
 | `docs/superpowers/specs/` | acceptance criteria for each change |
+| `docs/index.html`, `docs/demo/` | static demo page for GitHub Pages; `build_demo.sh` regenerates its assets, `test_demo.sh` checks them |
 | `.claude-plugin/` | plugin manifest and its one-plugin marketplace (`/plugin marketplace add`) |
 | `install.sh` | the GitHub installer without the plugin system |
 | `NEXT.md` | maintainer's work queue and roadmap (history in `docs/archive/`) |

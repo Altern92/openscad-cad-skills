@@ -114,7 +114,13 @@ Gemini's model was ad hoc).
   (`localization_init` → `setlocale` racing Qt 6.8 `SandboxChecker` → `localeconv_l`). The shim
   stays until a fixed release.
 - [ ] **GitHub Sponsors.** Maintainer signs up, then add `github: Altern92` to `.github/FUNDING.yml`.
-- [ ] **P30 rest.** Hosted web demo (optional).
+- [x] **P30 rest: hosted web demo** ✅ 2026-11-30 (branch `p30-demo`): static page `docs/index.html` +
+  assets in `docs/demo/assets/` (GIF story, real FAIL/PASS `validate_scad.sh --all` excerpts, three.js 0.160.0
+  viewer of the gear pair STLs with a still-image fallback, `check_drawing.py` SVG of the spur). All assets come
+  from `docs/demo/build_demo.sh` (plants the 38.5 mm bug in a temp copy, must FAIL; the committed example must
+  PASS); `docs/demo/test_demo.sh` (CI lint job) checks references, sizes (2 MB/file, 5 MB total), README counts,
+  pinned CDN, no leaked paths, with 4 negative cases. `docs/.nojekyll` so Jekyll does not touch the other docs.
+  Still open: maintainer enables Pages (Settings → Pages → Deploy from a branch → `main` / `/docs`).
 - [ ] **Exit-code unification.** Deliberately not done: `validate_scad.sh` and fixtures rely on the
   current codes. Only together with a `check_*.py` v2 and a compatibility layer.
 - [ ] **P33 STEP export** → now part of the long-term goal, see P50 in §3.

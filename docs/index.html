@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openscad-cad-skills demo</title>
+<meta name="description" content="Claude Code skills for OpenSCAD that check a model before you print it: a real gear jam caught by the checker, fixed, and passing.">
+<style>
+:root { --bg:#fbfbfa; --fg:#1d1d1f; --muted:#5d5d63; --card:#fff; --line:#e2e2e0; --code:#f3f3f1;
+        --fail:#b3261e; --ok:#1d6b2f; --accent:#2a5bd7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#141416; --fg:#ececee; --muted:#a3a3ab; --card:#1d1d20; --line:#323238; --code:#232327;
+          --fail:#ff8a80; --ok:#7fd88f; --accent:#8fb0ff; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+h1 { font-size:clamp(1.6rem,4vw,2.3rem); line-height:1.2; margin:.2em 0 .3em; }
+h2 { font-size:1.3rem; margin:2.2em 0 .5em; }
+p, li { color:var(--fg); } .muted { color:var(--muted); }
+a { color:var(--accent); }
+img, svg { max-width:100%; height:auto; }
+.hero img { width:100%; border:1px solid var(--line); border-radius:8px; background:#fff; }
+.steps { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); padding:0; list-style:none; }
+.steps li { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:.92rem; }
+.steps b { display:block; }
+.fail { color:var(--fail); } .ok { color:var(--ok); }
+pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto;
+      font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre; }
+pre.fail { border-left:4px solid var(--fail); color:var(--fg); } pre.ok { border-left:4px solid var(--ok); color:var(--fg); }
+#viewer { position:relative; width:100%; aspect-ratio:4/3; max-height:520px; background:var(--card);
+          border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+#viewer canvas { display:block; width:100%; height:100%; touch-action:none; }
+#viewer img { width:100%; height:100%; object-fit:contain; }
+.drawing { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px; }
+.drawing img { width:100%; }
+ul.gates li { margin:.25em 0; }
+.cta { display:inline-block; padding:.55em 1em; border-radius:8px; background:var(--accent); color:var(--bg); text-decoration:none; font-weight:600; margin:.3em .4em .3em 0; }
+footer { margin-top:3em; font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<p class="muted">openscad-cad-skills &middot; Claude Code skills for OpenSCAD &middot; MIT</p>
+<h1>Your AI-made CAD model renders fine. Does it actually work?</h1>
+<p>These skills make Claude check an OpenSCAD model <b>before you print it</b>: dimensions, holes,
+collisions, screws and full motion sweeps. Below is a real bug from this repository's own example,
+caught by the checker. Everything on this page was produced by running the repo's scripts
+(<code>docs/demo/build_demo.sh</code>), not typed by hand.</p>
+
+<div class="hero">
+<img src="demo/assets/jam_vs_gear_dist.gif" width="880" height="360"
+     alt="Animated: left, gears at 38.5 mm, a red overlap appears where a tooth cuts into the pinion; right, gears at 38.845 mm turn cleanly.">
+</div>
+
+<h2>The story: a gear pair that would have jammed</h2>
+<ol class="steps">
+<li><b>1. Request</b>A 6:1 gear reduction: 11-tooth pinion, 66-tooth gear, module 1.</li>
+<li><b>2. Model</b>Textbook centre distance m&middot;(z1+z2)/2 = 38.5 mm. Renders fine, looks fine.</li>
+<li><b class="fail">3. Checker: FAIL</b>BOSL2 profile-shifts the small pinion, so the real distance is 38.845 mm. The teeth overlap.</li>
+<li><b>4. Fix</b>Take the distance from <code>gear_dist()</code> instead of the textbook formula.</li>
+<li><b class="ok">5. Checker: PASS</b>202-position motion sweep, 0.139 mm backlash, no contact.</li>
+</ol>
+<p>Step 3, the actual output (<a href="demo/assets/validate_fail.txt">full log</a>):</p>
+<pre class="fail"><!-- BEGIN:fail -->$ bash validate_scad.sh --all    # params.scad: center_distance = m*(z1+z2)/2 = 38.5 mm
+  - DECLARED INTERFERENCE OUT OF RANGE: pinion.stl &lt;-&gt; spur.stl is declared 'gear_mesh' (0.0-0.05 mm), but measured penetration depth is 0.096 mm -- Hint: change the fit size/position so the depth lands in the declared range, or correct expected_interference_mm in joints.json
+CHECK_RESULT collisions=FAIL
+FAIL: gear axis / centre distance check (before any sweep runs):
+  - centre distance pinion&lt;-&gt;spur: axes are 38.500 mm apart (measured axes), BOSL2 gear_dist(module 1.0, 11T/66T, profile shift auto, helical 0.0) = 38.845 mm (-0.345 mm). Take the distance from gear_dist(), not m*(z1+z2)/2 (BOSL2 shifts small pinions automatically). Hint: move one gear to the gear_dist() centre distance in the layout.
+CHECK_RESULT mechanics=FAIL
+COVERAGE: 17 passed, 2 failed, 18 not-applicable, 0 inconclusive, 1 advisory (38 checks reported).
+FAIL: at least one check above failed -- see CHECK_RESULT lines for which -- Hint: fix the checks listed as FAIL, then re-run.<!-- END:fail --></pre>
+<p>Step 5, after the fix (<a href="demo/assets/validate_pass.txt">full log</a>):</p>
+<pre class="ok"><!-- BEGIN:pass -->$ bash validate_scad.sh --all    # params.scad: center_distance = gear_dist() = 38.845 mm
+CHECK_RESULT collisions=PASS
+OK: centre distance pinion&lt;-&gt;spur 38.845 mm (measured axes) = gear_dist() 38.845 mm
+  PASS  'reduction_stage': 202 positions, worst clearance 0.139 mm at t=326.20deg (pinion.stl &lt;-&gt; spur.stl)
+CHECK_RESULT mechanics=PASS
+COVERAGE: 19 passed, 0 failed, 18 not-applicable, 0 inconclusive, 1 advisory (38 checks reported).
+All executed checks passed (19 passed, 18 not-applicable, 1 advisory).<!-- END:pass --></pre>
+<p class="muted">This was a real bug in the example (fixed in P29, logged as INC-2026-11-27-01). The example
+now runs in the regression suite so it cannot come back.</p>
+
+<h2>The fixed model in 3D</h2>
+<div id="viewer"><noscript><img src="demo/assets/preview.png" alt="Rendered preview of the gear pair"></noscript></div>
+<p class="muted">Drag to rotate, pinch or scroll to zoom. Binary STLs exported by OpenSCAD from
+<code>scad-modeler/examples/gear_reduction</code>: <a href="demo/assets/pinion.stl">pinion.stl</a>,
+<a href="demo/assets/spur.stl">spur.stl</a>.</p>
+
+<h2>A manufacturing drawing, re-measured</h2>
+<p><code>check_drawing.py</code> makes three ISO views with dimensions and a title block, then reads every
+number back off the drawing and compares it with a fresh measurement of the mesh. A stale or hand-edited
+drawing fails.</p>
+<div class="drawing"><a href="demo/assets/spur_drawing.svg"><img src="demo/assets/spur_drawing.svg" alt="Manufacturing drawing of the 66-tooth spur gear: front, top and side views with overall and hole dimensions"></a></div>
+<pre class="ok"><!-- BEGIN:drawing -->$ python3 check_drawing.py --part spur
+PASS: spur: 6 dimensions on spur.dxf and spur.svg agree with the mesh within 0.05 mm<!-- END:drawing --></pre>
+
+<h2>What the gates check</h2>
+<ul class="gates">
+<li>Overall size against a declared envelope; bore sizes; through-holes sealed or missing</li>
+<li>A part splitting into disconnected pieces</li>
+<li>Collisions and clearances, and declared contacts by real penetration depth</li>
+<li>Interference through a full motion cycle, not one static pose; gear centre distance</li>
+<li>Every screw: head room, shank, pilot, thread bite; parts bolted to nothing</li>
+<li>Hard-coded constants (re-render with a parameter &times;1.5, nothing changed = FAIL)</li>
+<li>Printability, ISO 286 fits, tolerance stack-ups, analytic strength and optional FEA</li>
+<li>Manufacturing drawings whose numbers must match the mesh</li>
+</ul>
+<p><b>Every gate has a mutant that must FAIL.</b> A checker that was never seen failing cannot be told
+apart from one that does nothing, so each checker is replaced by a silent <code>exit 0</code> and a fixture
+must then fail. Regression suite: <span id="count-tests">186 tests</span> (fixtures incl.
+<span id="count-mutants">281 semantic mutants</span>, plus the GenKit suite), run in CI on every push.</p>
+
+<h2>Install</h2>
+<p>Inside <a href="https://docs.anthropic.com/en/docs/claude-code">Claude Code</a> (needs OpenSCAD 2025+ with the Manifold backend and <code>uv</code>):</p>
+<pre>/plugin marketplace add Altern92/openscad-cad-skills
+/plugin install openscad-cad-skills@openscad-cad-skills</pre>
+<p>Or without the plugin system:</p>
+<pre>git clone https://github.com/Altern92/openscad-cad-skills.git &amp;&amp; bash openscad-cad-skills/install.sh</pre>
+<p><a class="cta" href="https://github.com/Altern92/openscad-cad-skills">Code and docs on GitHub</a>
+<a class="cta" href="https://ko-fi.com/altern92">Support on Ko-fi</a></p>
+<p class="muted">The skills are free and MIT-licensed. If they saved you a failed print or a jammed gearbox,
+a donation funds further work.</p>
+
+<footer>No trackers, no analytics. The 3D viewer loads three.js 0.160.0 from cdn.jsdelivr.net; without
+WebGL it shows a still image.</footer>
+</main>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script>
+// Fallback first: if the module below never runs (old browser, CDN blocked, no WebGL), show the still image.
+window.demoFallback = function () {
+  window.demoFell = true;
+  var v = document.getElementById('viewer');
+  v.innerHTML = '<img src="demo/assets/preview.png" alt="Rendered preview of the gear pair (3D viewer unavailable)">';
+};
+window.demoTimer = setTimeout(window.demoFallback, 8000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+clearTimeout(window.demoTimer);
+const box = document.getElementById('viewer');
+if (!window.demoFell) try {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  box.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
+  camera.up.set(0, 0, 1);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(60, -80, 120); scene.add(sun);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  const loader = new STLLoader();
+  const parts = [['demo/assets/pinion.stl', 0x5b8def], ['demo/assets/spur.stl', 0x6cbf6c]];
+  const group = new THREE.Group(); scene.add(group);
+  await Promise.all(parts.map(([url, color]) => loader.loadAsync(url).then(g => {
+    g.computeVertexNormals();
+    group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, metalness: 0.1, roughness: 0.6 })));
+  })));
+  const bb = new THREE.Box3().setFromObject(group), c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length();
+  controls.target.copy(c);
+  camera.position.set(c.x + r * 0.55, c.y - r * 0.75, c.z + r * 0.6);
+  const resize = () => { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  new ResizeObserver(resize).observe(box); resize();
+  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+} catch (e) { console.warn('3D viewer unavailable:', e); window.demoFallback(); }
+</script>
+</body>
+</html>
