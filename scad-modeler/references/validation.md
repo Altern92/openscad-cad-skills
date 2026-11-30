@@ -45,6 +45,7 @@ manual.
 | `check_subfeature_overlap.py` | yes, opt-in via `// SUBFEATURES: a, b, c` (2+ names) — renders each solo through the part file's guarded `SUBFEATURE` switch, per part |
 | `check_printability.py` | **no** — manual, standalone |
 | `check_fea.py` (`fea`, P51) | yes, when fea.json exists: linear static FEA with a 3-level convergence gate; no FEA venv = SKIP, not converged / DOF cap = INCONCLUSIVE |
+| `check_dynamics.py` (`dynamics`, P59) | yes, when dynamics.json exists: mass properties, actuator sizing, modal f1 (FEA venv); modal not converged / DOF cap / no venv next to other checks = INCONCLUSIVE, modal alone without the venv = SKIP |
 | `check_step.py` (`step`, P50) | yes, for every `parts/<name>.py` build123d part: the STEP re-imports with >= 1 solid and its B-rep volume matches the STL volume within area x 0.01 mm; no `.py` part = SKIP, no STEP venv = INCONCLUSIVE (the part is not built) |
 | `check_intake.py` (`intake`) | yes, when `design_manifest.json` exists (S-4, 2026-11-01); `requirements.json` alone stays SKIP (GenKit generator input, another schema) |
 
@@ -95,6 +96,7 @@ firing silently on every run.
 | metal fatigue / bolts / welds | `check_metal_strength.py` (`metal`, P53-P55): `metal_loads.json` `fatigue`, `bolted_joint`, `weld` cases, analytic (Shigley ch. 6, 8, 9); no S-N for steel, Miner, embedment, weld fatigue or HAZ |
 | part relations | `check_relations.py` (`relations`, P49b): `relations.json` coaxial / coplanar / parallel / perpendicular / symmetric between positioned parts; ambiguous feature selection is a usage error |
 | linear static FEA | `check_fea.py` (`fea`, P51): `fea.json` cases on `build/<part>.stl`, gmsh + scikit-fem P2 in the optional FEA venv, >= 3 mesh levels must agree within 5 %; linear elastic only, no contact or buckling |
+| dynamics | `check_dynamics.py` (`dynamics`, P59): `dynamics.json` mass / centre of mass / inertia per body and assembly, rotary and linear actuator sizing vs the motor datasheet, modal f1 vs a minimum in the FEA venv; rigid bodies, no damping, transient or nonlinear |
 | metal DFM | `check_metal_dfm.py` (`dfm`, P52): `dfm.json` per part `cnc` (inside corner radius vs tool radius, pocket depth vs tool reach, hole depth / d, on the part mesh) or `sheet` (min bend radius, hole-to-bend 4t, hole d >= t, min flange 4t, hole-to-edge, bend relief, K-factor flat length, DXF flat pattern), CNC undercut vs declared `setups`, `weld` torch access; no weld joint types |
 | manufacturing drawing / BOM | `check_drawing.py` (on demand, P57): 3 orthographic views (ISO first angle, `--third-angle`), overall size + declared holes dimensioned, title block, declared ISO 1101 frames only, DXF + SVG; every stated dimension re-measured on the STL; `--bom` qty / mass / fasteners; no hidden lines, sections or ASME |
 
@@ -889,6 +891,41 @@ Verdict logic without the venv: fixture `fea_gates` (stub solver).
 anisotropy (printed parts are weaker across layers: keep `check_strength.py` for that); the mesh comes from the faceted
 STL (a low-`$fn` corner is singular too); plane/box selectors only; gmsh meshes differ by 0.1-1 % between runs.
 
+## Dynamics (`check_dynamics.py`, gate `dynamics`, P59, added 2026-11-30)
+
+Runs when `dynamics.json` exists. Units: geometry mm, mass kg, J kg m2, torque N m, force N, alpha rad/s2, a m/s2, f Hz.
+
+- `bodies` [{`part`, `density_kg_m3`}]: `part` is `build/positioned/<part>.stl` (assembly coordinates) or a path ending
+  in `.stl`. trimesh gives mass, centre of mass and the inertia tensor about the centre of mass (closed mesh required,
+  else exit 4); printed per body and for the assembly. Density is required (no default). A printed part with infill
+  weighs less than its solid mesh: the result is the solid upper bound.
+- `axes`, `rotary`: `point_mm`, `dir`, `parts`, `alpha_rad_s2` (output), `load_torque_Nm` (gravity / process torque,
+  declared), optional `friction_Nm`, `extra_inertia_kgm2`, `motor_torque_Nm` and `motor_inertia_kgm2` (rotor; both from
+  the motor datasheet, required), optional `gear_ratio` i (motor turns per output turn) with `gear_efficiency` eta
+  (required with i), `safety`. J = sum (d.I_cm.d + m r_perp^2) + extra (parallel-axis theorem);
+  T_motor = (J_motor + J / (i^2 eta)) alpha i + (load + friction) / (i eta). `linear`: `accel_m_s2`, `load_N`, optional
+  `friction_N`, `extra_mass_kg`, `motor_force_N`, `safety`; F = m a + load + friction. FAIL when motor / required <
+  safety; the Hint gives the torque or force that would pass.
+- `modal` [{`name`, `part` (`build/<part>.stl`), `E_mpa`, `nu`, `density_kg_m3`, `h_mm` (>= 3 levels), `fixed`
+  (check_fea selectors), `min_freq_hz`, optional `refine`, `max_dofs` (default 150000)}]: K phi = w^2 M phi with
+  scikit-fem P2 tetrahedra on the gmsh mesh (`fea_solve.py` in the FEA venv, gmsh in its own process), scipy `eigsh`
+  shift-invert at 0, lowest 3 modes. f1 must change < 5 % on both of the last two level pairs, else `WARN NOT
+  CONVERGED`; a level over `max_dofs` is `WARN NOT CHECKED: DOF cap` (the shift-invert LU measured 3.9 GB at 120k DOFs,
+  6.2 GB at 229k). Converged: FAIL when f1 < `min_freq_hz`. No FEA venv: `SKIP modal` (exit 2 when modal is all that is
+  declared, else INCONCLUSIVE: never PASS with an unchecked case).
+
+Measured: cylinder r 10 h 40 ($fn 360) J vs 1/2 m r^2 -0.010 %, the same 50 mm off the axis -0.005 % vs the
+parallel-axis value, box about its end +0.000 % (fixture `dynamics_gates`, which also checks the torque, the reflected
+inertia, the linear force, FAILs and usage errors, modal verdicts through a stub solver and the validate wiring);
+steel cantilever 200 x 10 x 10 f1 209.01 Hz vs Euler-Bernoulli 208.88 Hz, +0.06 % (fixture `dynamics_modal_accuracy`,
+~10 s; SKIP without the venv).
+
+**Not modelled:** rigid bodies only (no flexible multibody, no coupling of structure and drive), no damping, no
+transient or time history (peak values only), no nonlinear effects (friction curves, backlash, large deflection), no
+gravity torque computed from the centre of mass, no motor torque-speed curve or duty cycle / RMS torque, no lead screw,
+belt or rack conversion (declare the force at the carriage), modal on one part with fixed DOFs (no assemblies, no
+prestress, no added mass of attached parts).
+
 ## STEP output: build123d parts (`check_step.py`, gate `step`, P50, added 2026-11-30)
 
 OpenSCAD cannot write STEP, and converting its mesh to STEP gives an empty file (spike 2026-11-29: `import_stl` ->
@@ -1139,3 +1176,4 @@ inside the part's own mesh: a shelf 110 mm above its base passed every gate (rc 
 - It also pins top-level `$fn`/`$fa`/`$fs` in part and project `.scad` files (P28, 2026-11-28): a smaller `$fn`
   or larger `$fa`/`$fs` (coarser facets shrink holes, pins and overlaps) is loosened; one added after approval is
   compared with OpenSCAD's defaults (`$fn` 0, `$fa` 12, `$fs` 2). Module-local (indented) assignments are not read.
+

@@ -40,10 +40,10 @@ review and was still wrong; each such case is logged in [`INCIDENTS.json`](INCID
 
 | Measure | Value |
 |---|---|
-| Regression suite (`scad-modeler/tests/run_all.sh`) | 174 tests (fixtures incl. 231 semantic mutants, plus the GenKit suite), all green; CI on every push |
+| Regression suite (`scad-modeler/tests/run_all.sh`) | 176 tests (fixtures incl. 244 semantic mutants, plus the GenKit suite), all green; CI on every push |
 | Planted-defect benchmark ([`bench/PIPELINE_BENCH_2026-11-01.md`](bench/PIPELINE_BENCH_2026-11-01.md)) | 35/35 defects caught by the named check, 0/9 false alarms on clean controls |
 | Agent evaluation ([`bench/AGENT_EVAL_2026-11-01.md`](bench/AGENT_EVAL_2026-11-01.md)) | 15/15 tasks passed (n = 3 × 5) |
-| Checkers | 33 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
+| Checkers | 36 `check_*.py` scripts + motion sweep, wired into one command (`validate_scad.sh`) and a 26-rule gate |
 
 Known gaps (see [Limits](#limits)): strength is analytic (closed-form textbook formulas) plus optional linear static FEA, the slicer is an
 optional second opinion rather than a gate, no measured PETG tolerances yet, motion checking samples rather than proves. Planned work is tracked in
@@ -275,6 +275,7 @@ tree — which check applies to which situation):
 | `check_relations.py` | `relations.json`: declared design intent between parts (coaxial, coplanar, parallel, perpendicular, mirror-symmetric), measured on the positioned meshes: a lid 0.3 mm proud, a bracket 3° off |
 | `check_metal_strength.py` | `metal_loads.json`: steel/aluminium fatigue (Marin factors, Goodman/Gerber/ASME), bolted joints (stiffness, preload, separation, bolt fatigue), fillet/butt welds under combined load (Shigley ch. 6, 8, 9) |
 | `check_fea.py` | `fea.json`: optional linear static FEA (gmsh + scikit-fem, `setup_env.sh --fea`): peak von Mises and deflection of a rendered part, accepted only when 3 mesh levels agree within 5 %; a singular fixed edge reports NOT CONVERGED instead of a number |
+| `check_dynamics.py` | `dynamics.json`: mass, centre of mass and inertia of parts and the assembly from the meshes + declared density; motor torque / actuator force needed for the declared acceleration and load (J alpha with the rotor and the gear-reflected J / i², or m a) against the motor's datasheet value with a safety factor; optional first natural frequency of a part (modal FEA in the `--fea` venv, 3 mesh levels within 5 %) against a declared minimum |
 | `check_step.py` | a build123d part's STEP (`parts/<name>.py`, `setup_env.sh --step`) that is empty (0 faces: what STL -> STEP conversion writes without an error) or not the same shape as its STL (B-rep vs mesh volume within area x 0.01 mm); the part's STL goes through every mesh check above |
 | `check_metal_dfm.py` | `dfm.json`: CNC inside corners narrower than the tool, holes deeper than 4×d, pockets beyond the tool reach (measured on the mesh); CNC undercuts not reachable from the declared setups; sheet metal bend radius, minimum flange, bend relief, hole-to-bend and hole-to-edge distance, K-factor flat length and a DXF flat pattern for laser/waterjet; weld torch access |
 | `check_drawing.py` | manufacturing drawing on demand: DXF + SVG with three ISO views (first or third angle), overall size and declared holes dimensioned, title block, only the GD&T you declare; every number on the drawing is re-measured on the STL, a stale or edited drawing fails. `--bom`: bom.csv with qty from the layout, mass from volume × density, fasteners |
@@ -360,6 +361,10 @@ Not implemented, or only partly:
   use closed-form formulas (each case type lists what it does not model in
   `references/validation.md`); creep is not modelled, and printed parts are
   anisotropic in a way generic values capture only roughly;
+- **dynamics** — `check_dynamics.py` treats bodies as rigid (no damping, no
+  transient or time history, no nonlinear friction or backlash, no motor
+  torque-speed curve); gravity torque is declared, not computed; modal f1 needs the
+  FEA venv; printed parts with infill weigh less than the solid mesh;
 - **STEP** — only parts written in build123d (`parts/<name>.py`, optional STEP venv)
   leave as STEP; OpenSCAD parts and organic parts do not (mesh -> STEP gives an empty
   file), and `patterns.scad` has no build123d twins yet;

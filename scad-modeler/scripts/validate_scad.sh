@@ -1252,6 +1252,25 @@ sys.exit(0 if motion else 1)
             log_check "fea" 1 "check_fea.py" "FAIL (exit $_fe_rc)"
         fi
     fi
+    # P59: dynamics (dynamics.json): mass properties, actuator sizing, modal f1 in the FEA venv (not converged = INCONCLUSIVE)
+    if [ -f dynamics.json ]; then
+        _dy_out=$(python3 "$SCRIPT_DIR/check_dynamics.py" --project-dir . --build-dir "$BUILD_DIR" 2>&1); _dy_rc=$?
+        echo "$_dy_out"
+        if [ $_dy_rc -eq 2 ]; then
+            echo "CHECK_RESULT dynamics=SKIP"
+            log_check "dynamics" 0 "check_dynamics.py" "SKIP: nothing declared, or only modal cases and no FEA venv"
+        elif [ $_dy_rc -eq 0 ]; then
+            echo "CHECK_RESULT dynamics=PASS"
+            log_check "dynamics" 0 "check_dynamics.py" "PASS"
+        elif [ $_dy_rc -eq 5 ]; then
+            echo "CHECK_RESULT dynamics=INCONCLUSIVE"
+            log_check "dynamics" 0 "check_dynamics.py" "INCONCLUSIVE: modal not converged, over the DOF cap or no FEA venv"
+        else
+            echo "CHECK_RESULT dynamics=FAIL"
+            OVERALL_FAIL=1
+            log_check "dynamics" 1 "check_dynamics.py" "FAIL (exit $_dy_rc)"
+        fi
+    fi
 
     # dimensions/features are opt-in PER PART (// EXPECTED_BBOX / EXPECTED_HOLE),
     # and previously said nothing when no part declared them. Same silent-gap
