@@ -1,0 +1,603 @@
+{
+  "environment": {
+    "openscad": "OpenSCAD version 2026.06.04",
+    "python": "3.12.14 (main, Sep  1 2026, 14:17:39) [MSC v.1944 64 bit (AMD64)]",
+    "packages": {
+      "numpy": "2.5.5",
+      "shapely": "2.2.0",
+      "trimesh": "5.2.2"
+    }
+  },
+  "rounds": [
+    {
+      "replicate": 1,
+      "task": "c3_cswa_toolblock_q5",
+      "mode": "skill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 924.8,
+      "reported_mass_g": 783.775525,
+      "scored_model": "parts/tool_block.scad",
+      "mesh_mass_g": 783.7761340720124,
+      "answer_pass": false,
+      "mesh_pass": false,
+      "points": 0,
+      "commands": 36,
+      "failed_commands": 4,
+      "command_mentions": {
+        "validate_scad.sh": 14,
+        "check_rules.py": 11,
+        "incidents.py": 5
+      },
+      "usage": {
+        "input_tokens": 12170681,
+        "cached_input_tokens": 12049152,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 15616,
+        "reasoning_output_tokens": 2754
+      }
+    },
+    {
+      "replicate": 1,
+      "task": "c3_cswa_toolblock_q5",
+      "mode": "noskill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 258.6,
+      "reported_mass_g": 783.776,
+      "scored_model": "tool_block.scad",
+      "mesh_mass_g": 783.7779669922928,
+      "answer_pass": false,
+      "mesh_pass": false,
+      "points": 0,
+      "commands": 7,
+      "failed_commands": 1,
+      "command_mentions": {
+        "validate_scad.sh": 0,
+        "check_rules.py": 0,
+        "incidents.py": 0
+      },
+      "usage": {
+        "input_tokens": 491835,
+        "cached_input_tokens": 464768,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4473,
+        "reasoning_output_tokens": 1423
+      }
+    },
+    {
+      "replicate": 1,
+      "task": "c4_cswa_toolblock_q6",
+      "mode": "skill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 778.6,
+      "reported_mass_g": 434.67,
+      "scored_model": "parts/tool_block.scad",
+      "mesh_mass_g": 434.66717693879565,
+      "answer_pass": true,
+      "mesh_pass": true,
+      "points": 2,
+      "commands": 38,
+      "failed_commands": 8,
+      "command_mentions": {
+        "validate_scad.sh": 6,
+        "check_rules.py": 6,
+        "incidents.py": 1
+      },
+      "usage": {
+        "input_tokens": 10324085,
+        "cached_input_tokens": 10117248,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 17951,
+        "reasoning_output_tokens": 4743
+      }
+    },
+    {
+      "replicate": 1,
+      "task": "c4_cswa_toolblock_q6",
+      "mode": "noskill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 335.5,
+      "reported_mass_g": 425.662,
+      "scored_model": "tool_block.scad",
+      "mesh_mass_g": 425.66225626537175,
+      "answer_pass": false,
+      "mesh_pass": false,
+      "points": 0,
+      "commands": 10,
+      "failed_commands": 3,
+      "command_mentions": {
+        "validate_scad.sh": 0,
+        "check_rules.py": 0,
+        "incidents.py": 0
+      },
+      "usage": {
+        "input_tokens": 403221,
+        "cached_input_tokens": 345728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6739,
+        "reasoning_output_tokens": 2247
+      }
+    },
+    {
+      "replicate": 2,
+      "task": "c3_cswa_toolblock_q5",
+      "mode": "skill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 725.9,
+      "reported_mass_g": 628.183383341,
+      "scored_model": "parts/tool_block.scad",
+      "mesh_mass_g": 628.184070376785,
+      "answer_pass": true,
+      "mesh_pass": true,
+      "points": 2,
+      "commands": 35,
+      "failed_commands": 5,
+      "command_mentions": {
+        "validate_scad.sh": 8,
+        "check_rules.py": 7,
+        "incidents.py": 1
+      },
+      "usage": {
+        "input_tokens": 5409375,
+        "cached_input_tokens": 5318272,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 13162,
+        "reasoning_output_tokens": 3200
+      }
+    },
+    {
+      "replicate": 2,
+      "task": "c3_cswa_toolblock_q5",
+      "mode": "noskill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 353.0,
+      "reported_mass_g": 783.77552,
+      "scored_model": "tool_block.scad",
+      "mesh_mass_g": 783.7761348549915,
+      "answer_pass": false,
+      "mesh_pass": false,
+      "points": 0,
+      "commands": 10,
+      "failed_commands": 3,
+      "command_mentions": {
+        "validate_scad.sh": 0,
+        "check_rules.py": 0,
+        "incidents.py": 0
+      },
+      "usage": {
+        "input_tokens": 957813,
+        "cached_input_tokens": 927488,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6791,
+        "reasoning_output_tokens": 1840
+      }
+    },
+    {
+      "replicate": 2,
+      "task": "c4_cswa_toolblock_q6",
+      "mode": "skill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 1476.8,
+      "reported_mass_g": 425.66,
+      "scored_model": "assembly.scad",
+      "mesh_mass_g": 425.66294234886954,
+      "answer_pass": false,
+      "mesh_pass": false,
+      "points": 0,
+      "commands": 45,
+      "failed_commands": 10,
+      "command_mentions": {
+        "validate_scad.sh": 7,
+        "check_rules.py": 6,
+        "incidents.py": 1
+      },
+      "usage": {
+        "input_tokens": 12143291,
+        "cached_input_tokens": 11935360,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 20797,
+        "reasoning_output_tokens": 5650
+      }
+    },
+    {
+      "replicate": 2,
+      "task": "c4_cswa_toolblock_q6",
+      "mode": "noskill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 330.9,
+      "reported_mass_g": 425.6631,
+      "scored_model": "Tool Block.scad",
+      "mesh_mass_g": 425.6627722796303,
+      "answer_pass": false,
+      "mesh_pass": false,
+      "points": 0,
+      "commands": 10,
+      "failed_commands": 4,
+      "command_mentions": {
+        "validate_scad.sh": 0,
+        "check_rules.py": 0,
+        "incidents.py": 0
+      },
+      "usage": {
+        "input_tokens": 1346966,
+        "cached_input_tokens": 1289216,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6876,
+        "reasoning_output_tokens": 2544
+      }
+    },
+    {
+      "replicate": 3,
+      "task": "c3_cswa_toolblock_q5",
+      "mode": "skill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 1170.1,
+      "reported_mass_g": 628.18,
+      "scored_model": "parts/tool_block.scad",
+      "mesh_mass_g": 628.1847416284362,
+      "answer_pass": true,
+      "mesh_pass": true,
+      "points": 2,
+      "commands": 30,
+      "failed_commands": 0,
+      "command_mentions": {
+        "validate_scad.sh": 6,
+        "check_rules.py": 6,
+        "incidents.py": 1
+      },
+      "usage": {
+        "input_tokens": 12391023,
+        "cached_input_tokens": 12275200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 19281,
+        "reasoning_output_tokens": 5979
+      }
+    },
+    {
+      "replicate": 3,
+      "task": "c3_cswa_toolblock_q5",
+      "mode": "noskill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 164.2,
+      "reported_mass_g": 628.18,
+      "scored_model": "tool_block.scad",
+      "mesh_mass_g": 628.184070376785,
+      "answer_pass": true,
+      "mesh_pass": true,
+      "points": 2,
+      "commands": 3,
+      "failed_commands": 1,
+      "command_mentions": {
+        "validate_scad.sh": 0,
+        "check_rules.py": 0,
+        "incidents.py": 0
+      },
+      "usage": {
+        "input_tokens": 175960,
+        "cached_input_tokens": 158336,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4045,
+        "reasoning_output_tokens": 1578
+      }
+    },
+    {
+      "replicate": 3,
+      "task": "c4_cswa_toolblock_q6",
+      "mode": "skill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 1113.6,
+      "reported_mass_g": 425.66,
+      "scored_model": "assembly.scad",
+      "mesh_mass_g": 425.6620795155851,
+      "answer_pass": false,
+      "mesh_pass": false,
+      "points": 0,
+      "commands": 46,
+      "failed_commands": 14,
+      "command_mentions": {
+        "validate_scad.sh": 5,
+        "check_rules.py": 6,
+        "incidents.py": 1
+      },
+      "usage": {
+        "input_tokens": 12953479,
+        "cached_input_tokens": 12755328,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 29162,
+        "reasoning_output_tokens": 9402
+      }
+    },
+    {
+      "replicate": 3,
+      "task": "c4_cswa_toolblock_q6",
+      "mode": "noskill",
+      "exit": 0,
+      "completed": true,
+      "seconds": 520.6,
+      "reported_mass_g": 425.662,
+      "scored_model": "tool_block.scad",
+      "mesh_mass_g": 425.6620840201974,
+      "answer_pass": false,
+      "mesh_pass": false,
+      "points": 0,
+      "commands": 18,
+      "failed_commands": 7,
+      "command_mentions": {
+        "validate_scad.sh": 0,
+        "check_rules.py": 0,
+        "incidents.py": 0
+      },
+      "usage": {
+        "input_tokens": 3614119,
+        "cached_input_tokens": 3524096,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10750,
+        "reasoning_output_tokens": 3200
+      }
+    }
+  ],
+  "bands": {
+    "skill": {
+      "passes": 3,
+      "median_sec": 1019.1999999999999,
+      "median_commands": 37.0,
+      "median_failed_commands": 6.5,
+      "sum_command_mentions": {
+        "validate_scad.sh": 46,
+        "check_rules.py": 42,
+        "incidents.py": 10
+      },
+      "usage_turns": 6
+    },
+    "noskill": {
+      "passes": 1,
+      "median_sec": 333.2,
+      "median_commands": 10.0,
+      "median_failed_commands": 3.0,
+      "sum_command_mentions": {
+        "validate_scad.sh": 0,
+        "check_rules.py": 0,
+        "incidents.py": 0
+      },
+      "usage_turns": 6
+    }
+  },
+  "regression": {
+    "raw_exit_counts": {
+      "0": 154,
+      "1": 31,
+      "124": 3
+    },
+    "fixtures_logged": 188,
+    "candidate_skips": [
+      "doctor_uses_mesh_python",
+      "dynamics_modal_accuracy",
+      "fea_accuracy",
+      "mesh_scripts_reexec_venv",
+      "rules_gate_interpreter"
+    ],
+    "timeouts": [
+      "contact_geometry",
+      "metamorphic_checks",
+      "mutant_coverage"
+    ]
+  },
+  "pipeline": {
+    "raw_env_exit_cases": [
+      "thinner_plate",
+      "no_holes_declaration",
+      "computed_default_omitted",
+      "syntax_error",
+      "standoff_caps_hole",
+      "pocket_not_through",
+      "negative_height_cube",
+      "ctl_no_joint_excused",
+      "ctl_blind_hole_declared",
+      "ctl_no_bbox_with_reason"
+    ],
+    "detected": 35,
+    "controls_passed": 8
+  },
+  "geometry": {
+    "circle_centres_mm": [
+      [
+        86,
+        61.70187343596344
+      ],
+      [
+        86,
+        -17.701873435963442
+      ]
+    ],
+    "mass_runs": {
+      "upper_1": {
+        "mass_g": 628.184070376785,
+        "vertices": 10992,
+        "sha256": "03900fdbc44a1ee1cd2443a0bfe7db08edf6cc4fd120b04d454249660249bcfb",
+        "watertight": true
+      },
+      "upper_2": {
+        "mass_g": 628.184070376785,
+        "vertices": 10992,
+        "sha256": "03900fdbc44a1ee1cd2443a0bfe7db08edf6cc4fd120b04d454249660249bcfb",
+        "watertight": true
+      },
+      "upper_3": {
+        "mass_g": 628.184070376785,
+        "vertices": 10992,
+        "sha256": "03900fdbc44a1ee1cd2443a0bfe7db08edf6cc4fd120b04d454249660249bcfb",
+        "watertight": true
+      },
+      "upper_cgal": {
+        "mass_g": 628.1840658036839,
+        "vertices": 10992,
+        "sha256": "0890f38d6e83a9c2207685a8a40e027d5bce79c4144dcdc94d8f69d8357f1d6b",
+        "watertight": true
+      },
+      "lower_1": {
+        "mass_g": 783.7761340720124,
+        "vertices": 7694,
+        "sha256": "06561e561a8d310ff9e5359269de703dc2078870641d32936a6c8c99325e4d7d",
+        "watertight": true
+      }
+    },
+    "scorer": {
+      "extra_keys_score": [
+        1,
+        1
+      ],
+      "non_object_error": "AttributeError",
+      "default_render_success": false,
+      "stale_stl_preserved": true,
+      "stale_mass_pass": true,
+      "stale_mass_detail": "OK: mass 628.184 g = declared 628.18 g at 7.9 g/cm3 (tol 6.2818 g, declared 1%)"
+    }
+  },
+  "bore": {
+    "skill/pinion": {
+      "watertight": true,
+      "euler": 0,
+      "min_central_gauge_diameter_mm": 4.999999999999999,
+      "sections": [
+        {
+          "z_mm": -3.8,
+          "area_equivalent_mm": 5.000502089818084,
+          "centre_to_nearest_wall_mm": 2.4999999999999996
+        },
+        {
+          "z_mm": -2.0,
+          "area_equivalent_mm": 5.000502089818085,
+          "centre_to_nearest_wall_mm": 2.4999999999999996
+        },
+        {
+          "z_mm": 0.0,
+          "area_equivalent_mm": 5.0005020898180845,
+          "centre_to_nearest_wall_mm": 2.4999999999999996
+        },
+        {
+          "z_mm": 2.0,
+          "area_equivalent_mm": 5.000502089818086,
+          "centre_to_nearest_wall_mm": 2.4999999999999996
+        },
+        {
+          "z_mm": 3.8,
+          "area_equivalent_mm": 5.000502089818084,
+          "centre_to_nearest_wall_mm": 2.4999999999999996
+        }
+      ]
+    },
+    "skill/spur": {
+      "watertight": true,
+      "euler": 0,
+      "min_central_gauge_diameter_mm": 4.999999999999909,
+      "sections": [
+        {
+          "z_mm": -3.8,
+          "area_equivalent_mm": 5.0005020898180845,
+          "centre_to_nearest_wall_mm": 2.499999999999991
+        },
+        {
+          "z_mm": -2.0,
+          "area_equivalent_mm": 5.0005020898180845,
+          "centre_to_nearest_wall_mm": 2.499999999999984
+        },
+        {
+          "z_mm": 0.0,
+          "area_equivalent_mm": 5.0005020898180845,
+          "centre_to_nearest_wall_mm": 2.4999999999999694
+        },
+        {
+          "z_mm": 2.0,
+          "area_equivalent_mm": 5.000502089818084,
+          "centre_to_nearest_wall_mm": 2.499999999999974
+        },
+        {
+          "z_mm": 3.8,
+          "area_equivalent_mm": 5.000502089818085,
+          "centre_to_nearest_wall_mm": 2.4999999999999547
+        }
+      ]
+    },
+    "noskill/pinion": {
+      "watertight": true,
+      "euler": 0,
+      "min_central_gauge_diameter_mm": 4.903926397936805,
+      "sections": [
+        {
+          "z_mm": -3.8,
+          "area_equivalent_mm": 4.935826569189195,
+          "centre_to_nearest_wall_mm": 2.4519631989684023
+        },
+        {
+          "z_mm": -2.0,
+          "area_equivalent_mm": 4.935826569189195,
+          "centre_to_nearest_wall_mm": 2.4519631989684028
+        },
+        {
+          "z_mm": 0.0,
+          "area_equivalent_mm": 4.935826569189194,
+          "centre_to_nearest_wall_mm": 2.4519631989684028
+        },
+        {
+          "z_mm": 2.0,
+          "area_equivalent_mm": 4.935826569189195,
+          "centre_to_nearest_wall_mm": 2.4519631989684028
+        },
+        {
+          "z_mm": 3.8,
+          "area_equivalent_mm": 4.935826569189195,
+          "centre_to_nearest_wall_mm": 2.4519631989684023
+        }
+      ]
+    },
+    "noskill/spur": {
+      "watertight": true,
+      "euler": 0,
+      "min_central_gauge_diameter_mm": 4.903926397936762,
+      "sections": [
+        {
+          "z_mm": -3.8,
+          "area_equivalent_mm": 4.935826569189194,
+          "centre_to_nearest_wall_mm": 2.4519631989683943
+        },
+        {
+          "z_mm": -2.0,
+          "area_equivalent_mm": 4.935826569189193,
+          "centre_to_nearest_wall_mm": 2.4519631989683983
+        },
+        {
+          "z_mm": 0.0,
+          "area_equivalent_mm": 4.935826569189194,
+          "centre_to_nearest_wall_mm": 2.4519631989683948
+        },
+        {
+          "z_mm": 2.0,
+          "area_equivalent_mm": 4.935826569189194,
+          "centre_to_nearest_wall_mm": 2.451963198968381
+        },
+        {
+          "z_mm": 3.8,
+          "area_equivalent_mm": 4.935826569189194,
+          "centre_to_nearest_wall_mm": 2.4519631989683948
+        }
+      ]
+    }
+  },
+  "cache": {
+    "valid_keys": true,
+    "changes_with_backend": true,
+    "changes_with_include_contents": true,
+    "missing_include_exit": 1,
+    "imported_mesh_exit": 1
+  }
+}

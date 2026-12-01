@@ -70,3 +70,10 @@ Codex CLI comparison: [Windows run, 2026-12-01](cswa-codex-2026-12-01/README.md)
 
 - [CAD agent tasks, gears, and bolt sizing](codex-followup-2026-12-01/README.md)
 - [CSWA C3/C4 repeats, moving gear pair, and full validator runs](cswa-codex-repeats-2026-12-01/README.md)
+
+## OpenSCAD skill audits (2026-12-01)
+
+- [Reproducibility audit](openscad-reproducibility-audit/AUDITAS.txt) covers eight areas, including the CSWA scoring pipeline, Windows validation, and gear measurements. [Evidence](openscad-reproducibility-audit/audit-evidence.json) and [reproduction script](openscad-reproducibility-audit/audit_metrics.py).
+- [Full audit of all three skills](openscad-full-audit/OPENSCAD_AUDITAS.txt) records 26 findings and their acceptance tests. [GenKit measurements](openscad-full-audit/genkit-evidence.json) and [reproduction script](openscad-full-audit/genkit_probe.py).
+
+The reports are in Lithuanian. These audits describe findings and proposed changes. The audited source revision and reproduction details are in the reports.

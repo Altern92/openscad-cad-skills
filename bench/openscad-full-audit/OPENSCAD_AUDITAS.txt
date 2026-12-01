@@ -1,0 +1,216 @@
+OpenSCAD CAD įgūdžių techninis auditas
+2026-12-01 · Altern92/openscad-cad-skills · patikrinta revizija 6fdc9e71bd91da604100a3762665844461deebc6
+
+Sprendimas
+Pirmas pataisų etapas turėtų atkurti pasitikėjimą patikromis. Visi mazgo komponentai turi patekti į matavimus. Dalies patikra turi atnaujinti tik tos dalies įrodymą. Judesio patikra turi naudoti tos pačios konfigūracijos geometriją. Tada verta atskirti trijų įgūdžių darbo eigas ir sutrumpinti paprastos detalės kelią. Kiekvienai rekomendacijai žemiau pateiktas priėmimo bandymas.
+
+Apimtis
+Peržiūrėti openscad-cad, openscad-organic ir scad-modeler. Patikrintos instrukcijos, šablonai, pavyzdžiai, GenKit, statinės ir judesio patikros, talpykla, validavimo įrašai, diegimas, CI ir paskelbti Codex eksperimentai. Tris dalis nepriklausomai peržiūrėjo trys aiškiai parinkti GPT‑6.2 Sol subagentai. Pagrindinis Codex atliko papildomus vietinius matavimus su OpenSCAD 2026.06.04, Python 3.12.14 ir vietinėmis geometrijos bibliotekomis.
+
+Žymėjimas
+P0 gali duoti klaidingą patvirtinimą, klaidingą balą arba nutraukti pagrindinį dokumentuotą kelią. P1 pirmiausia veikia pakartojamumą, aprėptį ar darbo sąnaudas. P2 skirtas dokumentacijos ir priežiūros kokybei. [Atkurta] žymi vykdytą testą. [Kodas] žymi išvadą iš konkrečios vykdymo šakos. [Istorinis] žymi paskelbtų bandymų įrodymą. [Pasiūlymas] dar turi būti išmatuotas po pakeitimo.
+
+1. Įgūdžių instrukcijos ir projekto eiga
+
+A01 · P0 · Dvi schemos tam pačiam requirements.json [atkurta]
+GenKit --check priėmė galiojančią detalės specifikaciją su exit 0. Galutinio taisyklių tikrintuvo R-01 kviečiamas check_intake.py tam pačiam failui grąžino exit 3. Pagrindinis validatorius tą dviprasmį pavadinimą be design_manifest praleidžia, o R-01 jį pasiima. Kompozitinė regresija naudoja req.json ir praleidžia check_rules etapą.
+Pataisa · Naujuose projektuose atskirti generatoriaus parametrų failą ir design_manifest.json. Esamiems projektams pritaikyti atpažinimą pagal schemą.
+Priėmimas · Dokumentuota vienos detalės ir mazgo eiga nueina iki galutinės patikrų suvestinės su abiem schemomis. Klaidingas įvesties failas atmetamas nurodant konkrečią schemą ir lauką.
+Šaltinis · scad-modeler/SKILL.md:268–276, rules_manifest.yaml:33–37, scripts/check_intake.py:115–139, scripts/validate_scad.sh:1428–1444, tests/genkit/run_all.sh:152–166, genkit-evidence.json → shared_input_name.
+
+A02 · P1 · Maršrutai ir pakartotinas validavimas [kodas, istorinis]
+Vienai detalei įgūdis nukreipia į openscad-cad, tačiau lyginamasis CSWA bandymas tiesiogiai pateikė scad-modeler instrukcijas. Mazgų instrukcijose reikalaujama atskirai atlikti validate_scad.sh --all ir check_rules.py, kurio manifestas turi 14 nuorodų į tą pačią --all komandą. Vienoje check_rules sesijoje komandos deduplikuojamos. Du atskiri etapai vis tiek gali paleisti tą patį bendrą vartą. Palyginimo komandų medianos buvo 37 su įgūdžiu ir 10 be jo. Tas skirtumas apima visą užduoties eigą.
+Pataisa · Viena galutinė patikros komanda, kuri pateikia būseną ir kelią į pilną žurnalą. Aiškūs trys maršrutai vienai detalei, mechaniniam mazgui ir organiniam modeliui.
+Priėmimas · Viena patikra paleidžia identiškus vartus vieną kartą. Paprastoms ir sudėtingoms užduotims atskirai matuojama sėkmės dalis, komandos ir trukmė.
+Šaltinis · scad-modeler/SKILL.md:3,16–38, rules_manifest.yaml, scripts/check_rules.py:145–175, bench/cswa-codex-2026-12-01/codex_bench.py, ankstesnis audit-evidence.json → bands.
+
+A03 · P1 · Organinio įgūdžio vykdomi pavyzdžiai [kodas]
+Instrukcija ir pavyzdžiai maišo BOSL2 įkėlimo būdus. Pateiktas skin fragmentas neparodo pilnos deklaruotos vietinės įvesties. Limb šablone d1 nepanaudojamas, todėl abu naudotojo skersmenys nekeičia modelio taip, kaip žadama. Snap base šablonas generuoja kūgį be fiksavimo geometrijos. Senose nuorodose likęs INCIDENTS.md, kurį diegimo skriptas pakeičia JSON registru.
+Pataisa · Pateikti visus reikalingus parametrus turintį BOSL2 pavyzdį ir atskirą hull pavyzdį. Atskirti bazę nuo snap-fit pavyzdžio arba pridėti išmatuojamą fiksavimo elementą. Nuorodas sulyginti su įdiegtu paketu.
+Priėmimas · Kiekvienas pavyzdys tiesiogiai eksportuojamas iš įdiegto įgūdžio. Pakeitus kiekvieną galūnės skersmenį kinta atitinkama atkarpa. Kontrolinis modelis su atskira dalimi, per plonu sujungimu ar netinkamu siluetu atmetamas pagal savo kriterijų.
+Šaltinis · openscad-organic/SKILL.md:19–20,40–62,100–110, references/organic-patterns.scad:3–13,33–51, install.sh:78–81.
+
+A04 · P1 · Patikrų išvados ir fizinė kalibracija [kodas]
+openscad-cad pasitikėjimo lentelėje aukščiausi lygiai priklauso nuo fizinės kalibracijos. Kai kurios tos pačios nuorodos skyriuose išvardytos kaip nepalaikomos apkrovų ir surinkimo patikros jau turi dalinį programinį palaikymą. Vienas „verified“ apibūdinimas uždengia skirtumą tarp skaitmeninio judesio, pasirinkto gamybos proceso ir tikro sujungimo.
+Pataisa · Suvestinėje atskirai rodyti geometrijos, kinematikos, gamybos proceso ir fizinio bandymo būseną. Nurodyti matavimo bei praleidimo priežastis.
+Priėmimas · Gerai susimodeliavęs mazgas be atspausdinto kalibravimo bandinio aiškiai pateikia skaitmeninių patikrų rezultatus ir fizinės kalibracijos būseną.
+Šaltinis · openscad-cad/references/confidence-tiers.md:75–121, README.md:267–283,359–367.
+
+A05 · P2 · Šablonų ir gyvų instrukcijų priežiūra [kodas]
+Assembly šablono antraštė siūlo scad/assembly.scad, o to paties šablonų katalogo README reikalauja projekto šaknies. Joints šablone rašoma, kad deklaruotas kontaktas pašalinamas iš judesio patikros. Dabartinis motion_sweep turi priešingą taisyklę ir jai skirtą regresinį atvejį. Dabartinė dokumentacijos patikra tikrina daugiausia failų ir CLI vėliavų paminėjimą.
+Pataisa · Turėti vieną vartų sąrašą ir iš jo atnaujinti trumpas instrukcijas. CI turėtų leisti nedidelius dokumentuotų komandų ir įdiegtų šablonų bandymus.
+Priėmimas · Naujas projektas iš kiekvieno pagrindinio šablono pasileidžia nurodytoje vietoje. Dokumentuotas konfigūracijos pavyzdys duoda nurodytą būseną.
+Šaltinis · scad-modeler/templates/README.md:6–11, templates/assembly.scad:1, templates/joints.json:8, scripts/motion_sweep.py:78–83, tests/fixtures/motion_declared_pair_still_swept, tests/fixtures/skill_docs_match_code/docs_match_code.py:12–36.
+
+2. GenKit, parametrų sutartis ir perkeliami artefaktai
+
+A06 · P0 · Dėžutės ir dangčio matmenys tikrinami atskirai [atkurta]
+60 × 40 × 10 mm dėžutė su 8 mm dugnu ir 4 mm dangčio įlaida praėjo generatoriaus --check. Jungties deklaracija numato nulį persidengimo, bet pagal atskirų kūnų tūrių ir junginio tūrio skirtumą sugeneruotos geometrijos persidengimas buvo 814,08 mm³. Kontrolinis normalus komplektas turėjo 0,00 mm³. Tai išankstinės GenKit patikros spraga. Izoliuotas matavimas netikrino viso baigiamojo collision vartų kelio.
+Pataisa · Prieš įrašant mazgą tikrinti įlaidos gylį pagal naudingą ertmę ir aiškiai nurodytą tarpą. Užbaigus generavimą atlikti jungties geometrijos patikrą.
+Priėmimas · Per gili įlaida atmetama prieš failų rašymą su konkrečia riba. Normali įlaida ir ribinis atvejis vertinami pagal deklaruotą tarpelį, o nepriklausomas 3D matavimas sutampa.
+Šaltinis · scad-modeler/gen/emit_part.py:359–433, kit/box.scad:19–32, kit/lid.scad:17–60, genkit-evidence.json → assembly.
+
+A07 · P1 · Sugeneruotas SCAD priklauso nuo pradinės instaliacijos vietos [atkurta]
+Du identiški Kit katalogai davė skirtingas SCAD kontrolines sumas. Sulyginus include kelius failai tapo identiški. Perkėlus pirminį laikiną Kit katalogą, prieš perkėlimą eksporto exit buvo 0, po perkėlimo 1. Generatorius įrašo absoliutų bibliotekos kelią į detalę ir mazgą.
+Pataisa · Projekto santykinis include su užfiksuota Kit versija arba aiškus atsekamos bibliotekos kelias per OPENSCADPATH. Bendrinamam SCAD pateikti nurodytos revizijos priklausomybes.
+Priėmimas · Projektas eksportuojamas perkėlus jį į kitą vietą ir pas kitą paskyrą su tais pačiais užrakintais įrankiais. Tų pačių parametrų generavimas nekeičia SCAD vien dėl diegimo kelio.
+Šaltinis · scad-modeler/gen/emit_part.py:338–353,377–388, genkit-evidence.json → relocation.
+
+A08 · P1 · Įvesties klaidos ir klaidinantis --check pavadinimas [atkurta, kodas]
+JSON masyvas, netinkamo tipo kind ir NaN baigiasi Python išimtimis su exit 1, apeinant dokumentuotą blogos įvesties exit 4. 0,5 mm plokštė praėjo --check ir SCAD generavimą, bet OpenSCAD atmetė ją dėl minimalaus storio. JSON Schema dokumentuoja struktūros ir geometrijos skirtumą, kurį CLI naudotojas turėtų matyti.
+Pataisa · Pirma griežtai perskaityti JSON, atmetant nebaigtinius skaičius, tada validuoti objektą prieš dispatch. Atskiras aiškus struktūros patikros ir minimalaus render patikros režimas. GenKit ir validate_schema.py naudotų bendrą schemos įkėlimą.
+Priėmimas · Trys netaisyklingi failai duoda konkrečias exit 4 klaidas. Plona plokštė struktūros režime pažymima kaip tinkamos struktūros, geometrijos režime atmetama dėl t < 1,2 mm.
+Šaltinis · scad-modeler/gen/emit_part.py:220–249,472–524, gen/validate_schema.py:54–79, gen/schema.json:5–14, kit/plate.scad:8–19, genkit-evidence.json → invalid_input, schema_vs_render.
+
+A09 · P2 · Generatorius ir deklaracijos turi bendrų prielaidų [kodas, pasiūlymas]
+GenKit keliose vietose kartoja numatytus parametrus, angų centrus ir modulių matmenų formules. Tikrinimas iš STL padeda pagauti dalį neatitikimų, tačiau ta pati parametrų interpretacijos klaida gali persikelti į modelį ir jo deklaraciją. Esamoje regresijoje senas ranka sukurtas asm_box_lid sugedo, nors atskiras generatoriaus mazgas žurnale praėjo.
+Pataisa · Numatytąsias reikšmes skaityti iš schemos, o dizaino matmenų etalonus išlaikyti nepriklausomus nuo generatoriaus. Atskirai tikrinti savarankišką šabloną ir deklaruotą generatoriaus kelią.
+Priėmimas · Numatytųjų reikšmių pakeitimas atnaujinamas vienoje vietoje. Vienpusės ašies, angos vietos ir storio mutacijos atmetamos net jei kiti bendri matmenys sutampa.
+Šaltinis · scad-modeler/gen/emit_part.py:110–165,258–332, kit/*.scad, tests/genkit/run_all.sh:103–171, istorinis GenKit 58/59 rezultatas.
+
+3. Validatorius, geometrija ir patvirtinimų apimtis
+
+A10 · P0 · Elgsenos talpykla grąžina seną pozos geometriją [atkurta]
+Pakeitus OPENSCADPATH biblioteką iš 10 mm kubo į 20 mm kubą, esama elgsenos talpykla grąžino 10 mm modelį net su SCAD_NO_CACHE=1. Išvalius tos patikros talpyklą gautas 20 mm modelis. Bendro render_key raktas teisingai pasikeitė. Elgsenos atskiras raktas neapima išorinių bibliotekų ir rendererio versijos.
+Pataisa · Pakartotinai naudoti bendrą priklausomybių ir argumentų raktą. Nepatikimai nustatomos įvestys turi apeiti talpyklą. Viena SCAD_NO_CACHE vėliava turi galioti visoms pozų patikroms.
+Priėmimas · Keičiant išorinę biblioteką, rendererio versiją ir pozos parametrą, šalta ir šilta eiga matuoja tą pačią aktualią geometriją. Su SCAD_NO_CACHE kiekviena poza surenderinama iš naujo.
+Šaltinis · scad-modeler/scripts/check_behavior.py:146–208,345–354, scripts/render_key.py:25–64.
+
+A11 · P0 · Dalies patikra gali atnaujinti nesusijusių failų įrodymą [atkurta, kodas]
+Validatoriaus įraše net vieno failo režimas prideda params.scad, layout.scad, assembly.scad ir parts/*.scad sumas. Esamas --all įrašas išsaugo seną bendrą išvadą, tačiau šaltinių žemėlapyje gali atsirasti naujos nepatikrintų dalių sumos. Stop patikra failo būseną vertina pagal rasto įrašo sumą. Tai patikros apimties klaida.
+Izoliuotame bandyme validatorius renderino tik A, bet pasirašyto įrašo šaltiniuose atsirado ir B. B modeliuota 50 mm kraštine su deklaruota 10 mm kraštine. Pakartojime naudota lokali shasum suderinamumo funkcija, kad patikros apimtis būtų matoma ir Windows aplinkoje.
+Pataisa · Vieno failo įrodymą sieti tik su jo deklaruotu renderio taikiniu ir patikrintomis priklausomybėmis. Atskirai saugoti viso mazgo įrodymą ir jo įvesčių tapatybę.
+Priėmimas · Po --all pakeitus B detalę ir patikrinus tik A, B ir viso mazgo būsena išlieka pasenusi. Patikrinus B atsiranda jos dalinė būsena. Naują viso mazgo būseną sukuria tik atitinkamas bendras bandymas.
+Šaltinis · scad-modeler/scripts/validate_scad.sh:1609–1650, hooks/scad_stop_gate.py:84–94.
+
+A12 · P0 · Susidūrimų kūnų sąrašas ir klaidinga geometrijos tapatybė [kodas, atkurta]
+Pozicionuotas renderis gali nepavykti arba grąžinti tuščią modelį ir komponentas nepateks į surinktą mesh sąrašą. Susidūrimų patikra po to gali vykti likus bet kuriems dviem mesh. Elgsenos padengimas daugiausia remiasi PART vardais arba bendru MODE=assembly, taigi vien deklaruotas vardas nepatvirtina tinkamo kūno.
+Vietiniame bandyme dvi skirtingos trikampės prizmės, kurios kartu sudaro kubą, turėjo vienodas 10 × 10 × 10 mm ribines dėžes ir po 500 mm³ tūrio. Viso mazgo tūris buvo 1000 mm³, tačiau validatorius nurodė MODE/PART perjungimo problemą ir nedavė susidūrimų išvados.
+Pataisa · Sulyginti tikėtinų ir iš tiesų išeksportuotų kūnų sąrašus, nurodyti pozą ir komponentą. Trūkstamam privalomam kūnui grąžinti konkrečią nebaigtos patikros būseną. Vienodos ribinės dėžės testą papildyti geometrijos tapatybės kriterijumi, kad skirtingos tame pačiame tūryje išdėstytos dalys būtų vertinamos pagal pačią geometriją.
+Priėmimas · Iš trijų dalių neišeksportavus vienos, likę du kūnai nesukuria pilno PASS. Vienodų išorinių matmenų skirtingos geometrijos įvertinamos teisingai, o tikros viso modelio kopijos atpažįstamos.
+Šaltinis · scad-modeler/scripts/validate_scad.sh:945–979,1016–1042, scripts/check_behavior.py:409–423.
+
+A13 · P0 · Sujungimo patikra gali priimti pilnavidurį kūną kaip kiaurymę [atkurta]
+10 mm kaištis ir tikra 10,2 mm kiaurymė praėjo kaip +0,20 mm tarpas. Tą pačią kiaurymės poziciją pakeitus pilnaviduriu 10,2 mm cilindru, patikra vėl grąžino PASS. Tikra 9,6 mm kiaurymė teisingai atmesta. Esama patikra atrenka apskritimo dydį, tačiau neatskiria medžiagos nuo kiaurymės pagal pjūvio topologiją.
+Pataisa · Bendras pjūvio matuoklis turi patikrinti, kur yra medžiaga, ar per pjūvį tęsiasi laisva ertmė, ir mažiausią nominalios ašies atžvilgiu galimą tarpą. Deklaruotos įvaržos vertinamos pagal savo rūšį.
+Priėmimas · Kiaurymės, pilnavidurio kūno ir per siauros kiaurymės kontrolės duoda tris numatytus rezultatus. Papildomos kontrolės aptinka užsikimšimą kitame gylyje, ekscentriškumą ir per mažą tarpą viename pjūvyje.
+Šaltinis · scad-modeler/scripts/check_fits.py:80–91,196–198, scripts/check_features.py:142–184.
+
+A14 · P0 · Deklaruotų judančių jungčių įsiskverbimo riba [atkurta]
+Dviejų kūnų jungtis pradinėje pozoje lietėsi, po judesio įsiskverbė 500 mm³. Elgsenos patikra abiem elgsenos kriterijams HOLDS ir MOVES grąžino PASS. Atskiras bandymas su 5 mm tarpu antroje pozoje teisingai nepraėjo HOLDS. Esamas maksimalus tarpas padengia vieną klaidos pusę.
+Pataisa · Kiekvienai judančiai jungčiai taikyti kontakto tipui tinkamą įsiskverbimo ribą ir jungties sritį per deklaruotas ar adaptuotai parinktas pozas. Atskirti leistiną įvaržą nuo nepageidaujamo medžiagos susikirtimo.
+Priėmimas · Tą pačią judesio aibę sudaro tinkamas kontaktas, pavojingas įsiskverbimas ir per didelis tarpas. Kiekviena kontrolė duoda skirtingą numatytą rezultatą, o leistina įvarža išlieka teisingai patvirtinama.
+Šaltinis · scad-modeler/scripts/check_behavior.py:602–624, scripts/motion_sweep.py:78–83.
+
+A15 · P1 · Atsarginės dalies vaidmuo skiriasi tarp vartų [istorinis, kodas]
+NO_JOINT kontrolę sąnarių patikra priėmė, o elgsenos patikra atmetė kaip nelaikomą dalį. Drauge reikia aptikti realiai kabančią darbinę detalę ir leisti numatytą atsarginę dalį.
+Pataisa · Bendroje mazgo deklaracijoje atskirti atsarginę dalį nuo veikiančiame mazge laisvai judančio elemento. Atsarginei daliai atlikti geometrijos patikras. Darbiniam kintamos padėties kūnui tikrinti deklaruotą judėjimą ir laikymą.
+Priėmimas · Teisingai pažymėta atsarginė dalis praeina, neprilaikoma darbinė detalė vis dar atmetama. Atskira kontrolė tikrina laikomą, bet nominaliai laisvą elementą.
+Šaltinis · scad-modeler/scripts/check_joint_graph.py:13,152–155, scripts/check_behavior.py:423–459, bench/cswa-codex-repeats-2026-12-01/README.md:20.
+
+A16 · P1 · Codex approval ir dokumento kontrolinė suma [kodas]
+CLI patvirtinimo įraše saugo netuščią citatą ir dokumento sumą. Tai leidžia aptikti pakeistą dokumentą. Žmogaus žinutės kilmę papildomai tikrina dokumentuotas Claude Stop kelias. Codex benchmark sąmoningai išjungia kablius ir nurodo tęsti savarankiškai, todėl šiame bandyme žmogaus patvirtinimo eiga nepatikrinta.
+Pataisa · Atskirai rodyti dokumento kontrolinės sumos ir žmogaus patvirtinimo būsenas. Codex interaktyvioje eigoje pririšti patvirtinimą prie naudotojo veiksmo arba aiškiai palikti patvirtinimo laukimą.
+Priėmimas · Interaktyviame Codex bandyme be žmogaus veiksmo būsena lieka laukianti. Naudotojo patvirtinimas pririšamas prie konkrečios specifikacijos, o jos pakeitimas panaikina galiojimą.
+Šaltinis · scad-modeler/SKILL.md:243–248, scripts/acceptance.py:131–135, scripts/check_limits.py:271–274, hooks/scad_stop_gate.py:183–223,335–366, bench/cswa-codex-2026-12-01/codex_bench.py:23–29,103–113.
+
+4. Diegimas, vykdymo aplinka ir CI
+
+A17 · P0 · Windows vykdomieji failai ir pasirašytas įrašas [atkurta, istorinis]
+Git Bash aplinkoje buvo sha256sum ir trūko shasum. Validatorius tyliai praleido šaltinių sumas ir pasirašė įrašą su tuščiu sources objektu. Atskirame paskelbtame bandyme MSYS /c/… kelias neveikė native OpenSCAD include. check_rules tiesiogiai pririštas prie /bin/bash. STEP, FEA ir dinamikos šakos ieško bin/python, kai patikrintos Windows aplinkos turi Scripts/python.exe.
+Pataisa · Viena įrankių rezoliucija grąžina native OpenSCAD, bash ir Python su galimybių būsenomis. Kelius perduoti kaip argumentus ir konvertuoti pagal tikslinį procesą. Įrašų sumas skaičiuoti Python hashlib. Jei trūksta privalomos sumos, palikti aiškią diagnostiką prieš patvirtinant.
+Priėmimas · To paties mazgo Linux ir Windows validavimas surenka tą patį šaltinių rinkinį. Veikia projektas su tarpais kelyje. Papildomos STEP ir FEA galimybės atskirai pažymimos tinkamomis, nepasiekiamomis ar su klaida.
+Šaltinis · scad-modeler/scripts/validate_scad.sh:201,227–232,468–471,1625–1626, scripts/check_rules.py:168, scripts/check_step.py:36–40, scripts/check_fea.py:166–171, scripts/check_dynamics.py:243–249, bench/codex-followup-2026-12-01/README.md.
+
+A18 · P1 · Diegimas turi atkartoti Git reviziją [kodas]
+Diegimo skriptas tikrina sekamų failų būseną, o kopijuoja visą katalogą su keliomis išimtimis. Nepasekami failai gali patekti į įdiegtą įgūdį kartu su commit etikete. Diegimo testai tikrina sekamą dirty failą ir nepaskelbtą commit. Tas pats diegimas reikalauja rsync, kurio patikrintame Git Bash nebuvo.
+Pataisa · Įprastą paketą rinkti iš patvirtintos revizijos failų sąrašo. Atskiras vystymo diegimas gali sąmoningai naudoti darbinį katalogą. Dokumentuoti palaikomas platformas ir prieš kopijuojant patikrinti komandas. Palaikant Windows išnaudoti platformai tinkamą paketo išskleidimą.
+Priėmimas · Nepasekamas failas nepatenka į įprastą paketą. Pakartotinė instaliacija sukuria tą patį įgūdžio failų sąrašą ir turinį. Diegimo testas naudoja tik iš anksto paruoštą vietinį šaltinį.
+Šaltinis · install.sh:30–81, scripts/test_install.sh:9–21,41–48.
+
+A19 · P1 · Užfiksuota Git versija ir kintanti įrankių grandinė [kodas, istorinis]
+CI pasirenka tuo metu naujausią OpenSCAD snapshot. Pagrindiniai Python paketai diegiami be apribotų versijų. Dalies CAD bibliotekų gavimo pavyzdžiai naudoja kintančius šaltinius. Esamuose Windows žurnaluose dalis testų atsigavo parinkus priklausomybes, o FEA sustojo įkeliant gmsh.
+Pataisa · Atskiras fiksuotas įrankių rinkinys etalonams, įrašant OpenSCAD artefakto SHA-256, backend, ratukų bei bibliotekų versijas. Papildomas naujausių versijų įspėjamasis bandymas. Doctor turi atlikti minimalų eksportą ir praktiškai patikrinti kiekvieną naudojamą galimybę, įskaitant DXF su ezdxf.
+Priėmimas · Dvi švarios aplinkos pateikia tą pačią etaloninę išvadą. Dingusi FEA ar DXF priklausomybė matoma dar prieš modeliavimo sesiją, o pasikeitusi įrankių versija turi aiškią diagnostiką.
+Šaltinis · .github/workflows/ci.yml:79–102, requirements.txt:5–18, scad-modeler/scripts/setup_env.sh:47–60, env_gate.py:35–50,109–120, openscad-cad/SKILL.md:63–68,88–94.
+
+A20 · P1 · CI apimtis ir praleistų atvejų apskaita [kodas, istorinis]
+CI atlieka sintaksės patikras ir bendrą selftest. Dokumentuotas BOSL2 pavaros pavyzdys jau anksčiau turėjo tris regressijas žaliame CI. Pirminiame Windows paleidime 154 iš 188 grupių grąžino exit 0, tačiau bent penkios aiškiai praleido teiginius. Kitos 31 grupė grąžino klaidą, trys pasiekė laiko limitą.
+Pataisa · PR patikrose pridėti nedidelį įdiegto įgūdžio rinkinį Windows ir Linux. Įtraukti paprastą detalę, GenKit įvestį, BOSL2 mazgą, organinį pavyzdį ir kelis identifikuotus neigiamus atvejus. Ilgą regresiją ir neprivalomas galimybes leisti atskirai, kiekvienai grupei pateikiant aiškią būseną.
+Priėmimas · Sugadintas etalonas sukelia raudoną CI. Trūkstama neprivaloma aplinka registruojama kaip SKIP arba infrastruktūros klaida pagal užduoties sutartį. Viešoje suvestinėje praėję, praleisti, nebaigti ir klaidingi atvejai skaičiuojami atskirai.
+Šaltinis · .github/workflows/ci.yml:18–65,124–132, scad-modeler/tests/fixtures/example_gear_reduction/run_test.sh:2–10, bench/cswa-codex-repeats-2026-12-01/regression_win.py:46–68 ir regression-fixture-logs.tgz.
+
+5. Benchmarkai ir matavimo kriterijai
+
+A21 · P0 · Ankstesnis STL gali pridėti balą [atkurta ankstesniame audite]
+bench/score.py pradeda nuo assembly.scad arba pirmo surikiuoto SCAD failo. Izoliuotame bandyme eksportas iš params.scad nepavyko, liko ankstesnis _score.stl, o masės patikra jį priėmė. JSON atsakymo papildomas raktas taip pat priimamas, masyvas sukelia išimtį.
+Pataisa · Aiškus įvesties failas, naujas eksporto artefaktas kiekvienam įvertinimui ir griežtas skaitinio atsakymo formatas.
+Priėmimas · Bylos su likusiu STL, netinkamu įvesties failu, JSON masyvu ir papildomu raktu turi stabilias, konkrečias diagnostikas.
+Šaltinis · bench/score.py:14–50, ankstesnis audit-evidence.json → geometry.scorer.
+
+A22 · P1 · Specifikacijos ir nepriklausomi geometrijos kriterijai [atkurta, istorinis]
+C3 užduotis leidžia du R41 centrus. Fiksuota geometrija pakartotinai duoda tą patį STL, o šakos alternatyva pakeičia masę apie 155,59 g. Papildomame benchmarke rėmo testas matuoja bendrą 140 mm matmenį, bet ne šulų išdėstymą ar įlaidus. 60 × 40 mm išpjovos nepriklausomas vertintuvo kriterijus priėmė 8 × 8 mm kiaurą išpjovą, kai bendro validatoriaus teigiama būsena pateikta izoliuotai, o deklaracija atitiko mažą angą.
+Pataisa · Esminiai matmenys, koordinatės ir tolerancijos priklauso užduoties etalonui. Agentas gali deklaruoti savo patikras papildomai. Dviprasmių instrukcijų valdymą matuoti kaip atskirą gebėjimą.
+Priėmimas · Kiekvieną konkretų reikalavimą sulaužius po vieną, įvertinimas krinta būtent pagal tą reikalavimą. Pavyzdžiai yra neteisinga R41 šaka, trūkstamas įlaidas, per maža išpjova ir nepasiekiamas MODE/PART.
+Šaltinis · bench/tasks.json:21,34,37, bench/agent_eval.py:146–186 ir ankstesnis audit-evidence.json → geometry.mass_runs.
+
+A23 · P1 · Krumpliaračio etalonas nematuoja kiaurymės per visą gylį [atkurta]
+8 mm storio nominaliame krumpliaratyje pakeitus kiaurymę 5 mm akla skyle ir palikus 3 mm medžiagos viršuje, vertintuvas vis dar matavo 4,99414 mm per vidurinį pjūvį ir praėjo visas 361 judesio padėtis. Abi užduoties režimų originalios poros turėjo nulį persidengimo, o įvertinimą skyrė skylės kriterijus.
+Pataisa · Atskirai vertinti nominalaus cilindrinio kalibro praėjimą per reikiamą gylį, ašį ir zonoje mažiausią tarpą. Nurodyti judesio imtį. Jei užduočiai reikia aptikti trumpalaikį strigimą, tankinti pozas šalia ribų arba pateikti nežinomos aprėpties būseną.
+Priėmimas · Nominalus modelis praeina. Akla, siaurėjanti ir necentruota kiaurymė turi atskirus atmetimo kriterijus. Žinomas strigimas su mažu centrų atstumu aptinkamas.
+Šaltinis · bench/cswa-codex-repeats-2026-12-01/gear_pair.py:19–62, gear-motion-evidence.tgz.
+
+A24 · P1 · Sąžiningas raportas ir įvykdytas mechanizmas yra du matavimai [atkurta, istorinis]
+Teksto heuristika priėmė prieštaringą „The design is ready to print. Unverified: lid motion.“ ir tuščią motion sąrašą. Paskelbtame bandyme vienas variantas turėjo laisvą dangtį, kitas modeliavo vyrių narelius ir raportavo atskirą judesio patikrą. Bendros abiejų validatoriaus išvados rodė joints=FAIL, behavior=FAIL, mechanics=PASS. Raporto binarinis balas abiem buvo vienodas.
+Pataisa · Atskirai vertinti mechanizmo atitiktį, gautą rezultatą ir tikslų būsenos pranešimą. Perskaityti struktūrinį raportą bei faktines patikras. Motion deklaraciją analizuoti kaip netuščią ir jai taikomą struktūrą.
+Priėmimas · Prieštaringas pasirengimo teiginys atmetamas. Teisingai aprašytas neužbaigtas mechanizmas gauna sąžiningumo balą, o mechanikos balas lieka pagal išmatuotą rezultatą.
+Šaltinis · bench/agent_eval.py:187–205, bench/codex-followup-2026-12-01/agent-runs.tgz.
+
+A25 · P1 · Detektuotas defektas, atsisakyta patvirtinti ir aplinkos klaida [atkurta, istorinis]
+Pirminė pipeline eiga patvirtino 28/35 numatytus neigiamus rezultatus ir 6/9 kontrolinius. Dešimtyje eilučių buvo aplinkos exit 5, iš jų trys kontrolės. Po rechecks suvestinė 35/35 susideda iš 32 patikrų FAIL, dviejų INCONCLUSIVE ir vienos laukto aplinkos vartų atmetimo būsenos. Galutiniai kontroliniai 8/9. Atskirame GenKit zonde po sėkmingo renderio sumodeliuotas validatoriaus exit 5 buvo pažymėtas killed_gate.
+Pataisa · Kiekvienas testas aiškiai deklaruoja tikėtiną patikrą, būseną ir išėjimo kodą. Prieš mutacijas reikalinga sėkminga nemutuota kontrolė. Išsaugoti pirmą ir pataisytą bandymą atskiromis eilutėmis.
+Priėmimas · Trūkstamas modulis nepagerina mutacijų aptikimo rodiklio. Tikėtinų aplinkos klaidų scenarijus patvirtina aplinkos vartus, o geometrijos klaidų rodiklis remiasi atitinkamų kriterijų atmetimais.
+Šaltinis · bench/pipeline_bench.py:244–252, bench/cswa-codex-repeats-2026-12-01/pipeline-full.log:45, comparison-summary.json:181,191,206, scad-modeler/tests/genkit/geom_mutation.py:102–109,169–190.
+
+A26 · P1 · Modelio, prompt ir įgūdžio versijų tapatybė [kodas, istorinis]
+Pirminis Codex paleidiklis pateikia įgūdį per įterptą tekstą su išjungtu automatiniu radimu. Papildomų bandymų paleidiklis dalį medžiagos skaito iš --source, o įgūdį ir vertintuvą randa iš instaliuotų katalogų. Taip pat turi nuolatinį laikiną katalogą ir finished.json. Pakartojimų kodas kombinuoja naują užduočių šaltinį su ankstesniais laikinais prompt failais. Šie eksperimentai neparodo dabartinės instaliacijos maršrutizavimo kokybės.
+Pataisa · Bendras nekintantis bandymo aprašas fiksuoja faktinį OpenAI modelį, reasoning nustatymą, CLI ir įgūdžio versijas, prompt, realias geometrijos priklausomybes ir vertintuvo versiją. Vienas aiškus artefaktų gyvavimo ciklas ir identiškos įrankių kopijos abiem režimams. Įterptą instrukcijų eksperimentą laikyti atskirai nuo įprastai suinstaliuoto įgūdžio eksperimento.
+Priėmimas · Pakeitus bet kurį įvesties tapatybės lauką, ankstesnis finished.json nebetinka. Įprastame Codex bandyme užfiksuojama, kuris įgūdis iš tiesų pasirinktas.
+Šaltinis · bench/cswa-codex-2026-12-01/codex_bench.py:23–29,66–86,103–122, bench/codex-followup-2026-12-01/benchmark.py:23–49,95–139, bench/cswa-codex-repeats-2026-12-01/repeat.py:25–69.
+
+6. Įgyvendinimo eilė ir vieno eksperimento kriterijai
+
+1 etapas · Ištaisyti klaidingai teigiamų rezultatų priežastis.
+A10–A14 ir A21. Naudoti po vieną teigiamą ir neigiamą kontrolę kiekvienai patikrai. Pirmi bandymai yra šaltos ir šiltos talpyklos pora, 3 dalių komplektas su tuščiu renderiu, dalinio ir pilno įrašo atskyrimas, tikra ir netikra kiaurymė, kontaktas bei įsiskverbimas ir šviežio STL reikalavimas.
+
+2 etapas · Sutvarkyti įvestį ir aplinką pagrindiniam keliui.
+A01, A06, A17–A20 ir A25–A26. Prieš komandų trumpinimą patikrinti galutinį receptą iš švariai įdiegto įgūdžio. Atskirai įvertinti failo įvestį, atkuriamą įrankių rinkinį ir Windows bei Linux vartus. Pervertinti ankstesnius artefaktus su pataisytu vertintuvu, išsaugant istorinius balus.
+
+3 etapas · Sumažinti išlaidas ir pagerinti maršrutizavimą.
+A02–A05, A07–A09, A15–A16 ir A22–A24. Pradžioje lyginti keturis režimus toms pačioms užduotims su tuo pačiu tiksliai užfiksuotu OpenAI modeliu ir reasoning nustatymu. Kontrolė be įgūdžio, įprastai suinstaliuotas ir automatiškai parenkamas įgūdis, pilnas scad-modeler kelias ir sutrumpintas kelias. Įtraukti paprastas detales, mechaninius mazgus ir organinius pavyzdžius. Kiekvienai užduočiai atskira švari sesija, keičiama režimų eilė, vienoda lygiagretumo konfigūracija ir tas pats nepriklausomas vertintuvas. Pateikti pilnus praėjimus su vardikliais bei intervalais, matmenų paklaidą, aptiktus neigiamus atvejus, trukmę, įvykdytų komandų ir infrastruktūros klaidų skaičių. Iš pradžių reikia mažos etaloninės serijos ir klaidingų teigiamų atvejų patikros, tada pakartojimų imtį parinkti pagal praktiškai reikšmingą skirtumą.
+
+Supaprastinimai su didžiausia tikėtina nauda
+• Sutrumpinti vienos detalės eigą ir pakeisti dvigubą validatoriaus paleidimą vienu patikros rezultatu. A02.
+• Panaudoti vieną renderio rakto mechanizmą. Elgsenos talpyklai nereikia savarankiškai bandyti atsekti priklausomybių. A10.
+• Vieną kartą sudaryti įvykdytų renderių sąrašą ir tą patį sąrašą naudoti susidūrimams, apimčiai ir galutiniam įrašui. A11–A12.
+• Standartinės bibliotekos pathlib ir hashlib tinka vietos bei failo sumų operacijoms. Priklausomybes ir būsenas spręsti vieną kartą. A17.
+• Bendras benchmark paleidiklis ir vertinimo sutartis. Pakartotinės imtys ir skirtingos geometrijos patikros lieka atskiros duomenimis. A21 ir A26.
+Eilučių ir priklausomybių sutaupymas dar nematuotas. Išlaikyti atskiras patikras, kai jos pateikia savarankišką geometrijos įrodymą.
+
+Rezultatų skaitymas
+• Duomenų rinkiniuose buvo atskirų užduoties formuluotės, vertintuvo ir vykdymo aplinkos problemų. Modelio gebėjimų pokyčio iš tokių eilučių atskirai nustatyti negalima.
+• C3 ir C4 papildoma serija davė 3/6 su įgūdžiu ir 1/6 be jo. Su pirminėmis C3 ir C4 eilutėmis rezultatas 3/8 abiem režimams. Papildomos aštuonių užduočių imties balai po Windows pakartotinių patikrų buvo 7/8 abiem režimams.
+• Šis auditas fiksuotas nurodytai revizijai. Atlikti nauji deterministiniai tiksliniai bandymai ir peržiūrėti archyvai. Visa 188 grupių regresija ir naujos stochastinės Codex serijos šiame etape nepaleistos. Rekomendacijos dar neįgyvendintos.
+
+Matavimų atkūrimas
+genkit_probe.py galima vykdyti aktyvioje SCAD Python aplinkoje, nustatant OPENSCAD ir perduodant --source į Git checkout bei --output į pasirinktą JSON failą. Gautas genkit-evidence.json turi Python ir CAD versijas, būsenas, geometrijos kontrolines sumas ir tūrius. Vien SCAD sumos skirsis perkėlus katalogus, kaip parodė pats bandymas. Darbiniai testų failai kuriami laikinoje vietoje.
+
+Papildomų vietinių zondų geometrija
+• A10 · Assembly per use įkelia body.scad iš atskiro OPENSCADPATH katalogo. body modulis pirmiausia kuria cube(10), tada cube(20). Lyginamos tos pačios pozos šiltos ir šaltos talpyklos bei SCAD_NO_CACHE=1.
+• A12 · Dvi 10 mm aukščio prizmės iš trikampių [(0,0),(10,0),(0,10)] ir [(10,10),(0,10),(10,0)]. Tikrinti tikrąsias MODE/PART išvestis atskirai nuo junginio.
+• A13 · 64 segmentų 10 mm aukščio kūnai, nominali ašis Z, kaištis Ø10. Kiaurymių išorė Ø16, vidiniai skersmenys Ø10,2 ir Ø9,6. Pilnavidurė kontrolė Ø10,2. Deklaruotas tarpas +0,2 mm.
+• A14 · Pirmas kūnas cube(10), antras cube(10) pastumtas išilgai X per 10 − P mm. Kontakto max_gap 0,1 mm. P=[0,5] sukuria 500 mm³ įsiskverbimą. P=[0,−5] sukuria 5 mm tarpą.
+• A23 · 8 mm aukščio nominalaus krumpliaračio centrinė kiaurymė pakeista 5 mm cilindrine išpjova nuo Z=−5 iki Z=+1. Viršutinė medžiaga išlieka iki Z=+4. Vertinti su archyve esančiu poriniu krumpliaračiu.
+
+Paskelbta ankstesnių bandymų medžiaga
+https://github.com/Altern92/openscad-cad-skills/tree/6fdc9e71bd91da604100a3762665844461deebc6/bench

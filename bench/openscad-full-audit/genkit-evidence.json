@@ -1,0 +1,106 @@
+{
+  "environment": {
+    "openscad": "OpenSCAD version 2026.06.04",
+    "python": "3.12.14"
+  },
+  "invalid_input": {
+    "array_root": {
+      "exit": 1,
+      "diagnostics": [
+        "Traceback (most recent call last):",
+        "AttributeError: 'list' object has no attribute 'get'"
+      ]
+    },
+    "mapping_kind": {
+      "exit": 1,
+      "diagnostics": [
+        "Traceback (most recent call last):",
+        "TypeError: unhashable type: 'dict'"
+      ]
+    },
+    "non_finite": {
+      "exit": 1,
+      "diagnostics": [
+        "Traceback (most recent call last):",
+        "ValueError: cannot convert float NaN to integer"
+      ]
+    }
+  },
+  "shared_input_name": {
+    "genkit": {
+      "exit": 0,
+      "diagnostics": []
+    },
+    "intake": {
+      "exit": 3,
+      "diagnostics": [
+        "FAIL: requirements.json does not match the OpenSCADDesignSpec schema."
+      ]
+    }
+  },
+  "schema_vs_render": {
+    "check": {
+      "exit": 0,
+      "diagnostics": []
+    },
+    "generate": {
+      "exit": 0,
+      "diagnostics": []
+    },
+    "render": {
+      "exit": 1,
+      "diagnostics": [
+        "ERROR: Assertion '(t >= 1.2)' failed: \"ERROR: thickness 0.5 mm → 0.5 < 1.2 mm (FDM minimum) → increase t to 1.2\" in file plate.scad, line 11",
+        "Current top level object is empty."
+      ]
+    }
+  },
+  "relocation": {
+    "scad_sha256": [
+      "fb43fede1afdbcf54efe32a74c530d5a38e6fc1a6e2d42824c4ea974e0526cb2",
+      "360b5c3e7272218fc9be67f27bba55800414f4125d69b936833400c6877164ba"
+    ],
+    "same_after_include_path_redaction": true,
+    "before": {
+      "exit": 0,
+      "diagnostics": []
+    },
+    "after": {
+      "exit": 1,
+      "diagnostics": [
+        "WARNING: Can't find include file 'lib.scad'. in file first.scad, line 3",
+        "WARNING: Can't find include file 'plate.scad'. in file first.scad, line 4",
+        "WARNING: Ignoring unknown module 'kit_plate' in file first.scad, line 11",
+        "Current top level object is empty."
+      ]
+    }
+  },
+  "assembly": {
+    "normal": {
+      "check_exit": 0,
+      "meshes_mm3": {
+        "assembly": 21735.166537841844,
+        "box": 13802.49497143554,
+        "lid": 7932.671566406304
+      },
+      "measured_overlap_mm3": 0.0,
+      "declared_interference_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    "deep_lip": {
+      "check_exit": 0,
+      "meshes_mm3": {
+        "assembly": 28127.999725341797,
+        "box": 20113.919862060546,
+        "lid": 8828.159726562502
+      },
+      "measured_overlap_mm3": 814.0798632812512,
+      "declared_interference_mm": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}
