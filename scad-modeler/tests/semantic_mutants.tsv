@@ -29,7 +29,7 @@ limits_force_dir_negzero	check_limits	put_eq(k + ".force_dir", [round(float(x) /
 limits_no_drivers	check_limits	put_eq(k + ".drivers", sorted((json.dumps(dv, sort_keys=True) for dv in m.get("drivers", [])), key=str))	pass	p27_limits
 strength_grid_depth	check_strength	while bottom - lo > 0.01:	while False:	p27_strength
 dims_no_offset_allowance	check_dimensions	if not flat_mode and uses_offset_delta(args.scad):	if False:	p27_features_dims
-behavior_no_data_files	check_behavior	for dat in DATA_RE.findall(txt):	for dat in []:	p27_behavior
+behavior_no_data_files	render_key	        if READS_FILES.search(data):	        if False:	p27_behavior
 printability_bed_volume	check_printability	fits = all(e <= b + 1e-6 for e, b in zip(ext, bed))	fits = True	printability_bed_volume
 printability_bridge_any_span	check_printability	ok = span <= BRIDGE_MAX_MM	ok = True	printability_bridge
 printability_bridge_no_carrier	check_printability	if span is not None:	if False:	printability_bridge
@@ -305,3 +305,9 @@ exitcode_deps_usage2	check_dependencies	        return 4	        return 2	exit_c
 a11_single_hashes_all_parts	validate_scad.sh	            srcs=()	            srcs=(params.scad layout.scad assembly.scad parts/*.scad)	validation_record_scope
 a12_missing_part_dropped	validate_scad.sh	                    missing_parts="$missing_parts $base"	                    :	positioned_missing_part
 a12_collisions_ignore_missing	validate_scad.sh	[ "$positioned_bogus" -eq 0 ] && [ -z "$missing_parts" ]; then	[ "$positioned_bogus" -eq 0 ]; then	positioned_missing_part
+behavior_key_top_file_only	check_behavior	else render_key.key(scad, [])	else hashlib.sha256(open(scad, "rb").read()).hexdigest()	behavior_cache_overlap
+behavior_no_cache_ignored	check_behavior	None if os.environ.get("SCAD_NO_CACHE") else 		behavior_cache_overlap
+behavior_joint_overlap_skipped	check_behavior	vol = overlap(*k) if frozenset(k) in hits else 0.0	vol = 0.0	behavior_cache_overlap
+behavior_overlap_limit_ignored	check_behavior	lim = float(j.get("max_overlap_mm3", VOL_EPS))	lim = float("inf")	behavior_cache_overlap
+behavior_overlap_no_derivation	check_behavior	if mo > VOL_EPS and not str(j.get("derivation", "")).strip():	if False:	behavior_cache_overlap
+limits_overlap_no_default	check_limits	    if re.match(r"behavior\.json joints\[.*\]\.max_overlap_mm3$", k):	    if False:	p27_limits
