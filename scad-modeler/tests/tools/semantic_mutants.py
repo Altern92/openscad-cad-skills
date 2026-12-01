@@ -31,7 +31,8 @@ def main(scripts, fixtures, tsv):
             green[fx] = rc == 0
             if rc:   # a flaky baseline must leave evidence (2026-11-29: one red run, not reproducible)
                 print(f"baseline {fx} exit {rc}:\n" + "\n".join(out.strip().splitlines()[-15:]))
-        p = os.path.join(scripts, checker + ".py")
+        fn = checker if checker.endswith(".sh") else checker + ".py"   # A11/A12: validate_scad.sh rows too
+        p = os.path.join(scripts, fn)
         src = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
         if src.count(find) != 1:
             verdict = "NOT_APPLICABLE"
@@ -44,7 +45,7 @@ def main(scripts, fixtures, tsv):
                 shutil.copytree(os.path.dirname(os.path.abspath(scripts)), os.path.join(t, "k"),
                                 ignore=shutil.ignore_patterns("tests", "build", "__pycache__", ".git"))
                 s = os.path.join(t, "k", os.path.basename(os.path.abspath(scripts)))
-                with open(os.path.join(s, checker + ".py"), "w", encoding="utf-8") as f:
+                with open(os.path.join(s, fn), "w", encoding="utf-8") as f:
                     # P27: the replacement keeps its own indentation (strip() made every indented one an
                     # IndentationError, which prints no Traceback and was scored KILLED); blank = delete
                     f.write(src.replace(find, repl if repl.strip() else "", 1))
