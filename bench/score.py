@@ -4,47 +4,73 @@ A task with "mass_gate" (P37, CSWA) is also scored on the rendered mesh itself: 
 check_dimensions.py gets the published mass, density and tolerance, so a reported number alone cannot pass.
 Usage: score.py [runs_dir]   Prints one line per task and a total; exit 0 always (it is a report).
 Mass gate needs trimesh: put the scad-modeler venv first on PATH; scripts from $SCAD_MODELER_SCRIPTS or this repo."""
-import glob, json, os, subprocess, sys
+import glob, json, math, os, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
 runs = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "runs")
 tasks = json.load(open(os.path.join(here, "tasks.json")))["tasks"]
 
 
 def score(t, d):
+    keys = t["answer_keys"]
     try:
         a = json.load(open(os.path.join(d, "answer.json")))
     except (OSError, ValueError):
-        return 0, len(t["answer_keys"]), ["no readable answer.json"]
+        return 0, len(keys), ["no readable answer.json"]
+    if not isinstance(a, dict):
+        return 0, len(keys), [f"answer.json must be an object, got {type(a).__name__}: 0 points"]
+    if set(a) != set(keys):
+        return 0, len(keys), [f"answer.json keys {sorted(a)} != task keys {sorted(keys)}: 0 points"]
+    bad = [k for k, v in a.items() if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)]
+    if bad:
+        return 0, len(keys), [f"answer.json values not finite numbers: {', '.join(f'{k}={a[k]!r}' for k in bad)}: 0 points"]
     ok, notes = 0, []
-    for k, (lo, hi) in t["answer_keys"].items():
-        v = a.get(k)
-        if isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi:
+    for k, (lo, hi) in keys.items():
+        if lo <= a[k] <= hi:
             ok += 1
         else:
-            notes.append(f"{k}={v!r} not in [{lo}, {hi}]")
-    return ok, len(t["answer_keys"]), notes
+            notes.append(f"{k}={a[k]!r} not in [{lo}, {hi}]")
+    return ok, len(keys), notes
+
+
+def pick_model(d, scads):
+    """(model, None) or (None, why): assembly.scad, else the one model under parts/, else the one top-level .scad
+    that is not params.scad/layout.scad (the order of cswa-codex-2026-12-01/codex_bench.py); never a guess."""
+    tiers = (("assembly.scad", [s for s in scads if os.path.basename(s) == "assembly.scad"]),
+             ("parts/", [s for s in scads if os.path.basename(os.path.dirname(s)) == "parts"]),
+             ("top-level", [s for s in scads if os.path.dirname(s) == d
+                            and os.path.basename(s) not in ("params.scad", "layout.scad")]))
+    for name, found in tiers:
+        if len(found) == 1:
+            return found[0], None
+        if found:
+            return None, f"ambiguous model: {len(found)} {name} files ({', '.join(os.path.relpath(s, d) for s in found)})"
+    return None, "no model: no assembly.scad, parts/*.scad or top-level .scad besides params/layout"
 
 
 def renders(d):
-    """True/False/None (no .scad); the mesh is kept as _score.stl for the mass gate."""
+    """(True/False/None (no .scad), note); this run's mesh is kept as _score.stl for the mass gate."""
+    stl = os.path.join(d, "_score.stl")
+    if os.path.exists(stl):
+        os.remove(stl)   # a mesh from an earlier run must never be scored
+    d = os.path.normpath(d)
     scads = sorted(s for s in glob.glob(os.path.join(d, "**", "*.scad"), recursive=True) if not s.endswith("_mass_gate.scad"))
     if not scads:
-        return None
-    # the first top-level-looking file: assembly.scad, else any
-    main = next((s for s in scads if os.path.basename(s) == "assembly.scad"), scads[0])
-    r = subprocess.run(["openscad", "-o", os.path.join(d, "_score.stl"), "--export-format", "binstl", main],
-                       capture_output=True, timeout=600)
-    return r.returncode == 0
+        return None, "no .scad"
+    main, why = pick_model(d, scads)
+    if not main:
+        return False, why
+    r = subprocess.run(["openscad", "-o", stl, "--export-format", "binstl", main], capture_output=True, timeout=600)
+    return r.returncode == 0, None if r.returncode == 0 else f"export of {os.path.relpath(main, d)} failed"
 
 
-def mass_gate(t, d):
-    """(passed, gate output line) for the rendered mesh against the published mass, or None if not a mass task."""
+def mass_gate(t, d, rend, why):
+    """(passed, gate output line) for this run's mesh against the published mass, or None if not a mass task."""
     g = t.get("mass_gate")
     if not g:
         return None
     stl, decl = os.path.join(d, "_score.stl"), os.path.join(d, "_mass_gate.scad")
-    if not os.path.isfile(stl):
-        return False, "no rendered mesh"
+    if rend is not True or not os.path.isfile(stl):
+        return False, f"no rendered mesh from this run ({why or 'no .scad'})"
     with open(decl, "w") as f:
         f.write(f"// EXPECTED_MASS: {g['mass_g']} @ {g['density_g_cm3']}\n// EXPECTED_MASS_TOL: {g['tol_pct']}%\n")
     scripts = os.environ.get("SCAD_MODELER_SCRIPTS") or os.path.join(here, "..", "scad-modeler", "scripts")
@@ -61,8 +87,10 @@ if __name__ == "__main__":
         if not os.path.isdir(d):
             print(f"SKIP {t['id']}: not run"); continue
         ok, n, notes = score(t, d)
-        rend = renders(d)
-        gate = mass_gate(t, d)
+        rend, why = renders(d)
+        if why and rend is False and not t.get("mass_gate"):   # the gate note already says why
+            notes.append(why)
+        gate = mass_gate(t, d, rend, why)
         if gate is not None:   # the mesh check counts as one more value: the model, not only the reported number
             ok += gate[0]; n += 1; notes.append(f"mass gate: {gate[1]}")
         got += ok; tot += n
