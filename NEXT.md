@@ -278,13 +278,17 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
 - [ ] **P62 Full containment (N07).** A body fully inside another has no intersecting faces; make sure collisions
   and motion checks catch it (volume test, not only surface contact). Fixture: small cube inside a big one.
 - [ ] **P63 Period shortcut tolerance (N06).** motion_sweep `symmetric_under()` uses 0.1 mm; a 0.03 mm functional gap
-  can be violated by a bump below that. Tie the tolerance to the smallest declared gap, or sweep the full range.
+  can be violated by a bump below that. Tie the tolerance to the smallest declared gap, or sweep the full range. Probe from the second plan PDF: R10 rotor with one 0.06 mm bump, wall at 0.04 mm, min clearance 0.03,
+  `teeth: 4` (short sweep) vs none (full sweep); short must not PASS while full FAILs. Short-term: `--full-sweep` whenever
+  a declared clearance is below the symmetry tolerance.
 - [ ] **P64 Mesh-resolution interval (plan §3.4).** When the facet error ΔD = D(1 − cos(π/n)) straddles a tolerance
   limit, report INCONCLUSIVE with the needed $fn instead of PASS/FAIL.
 - [ ] **P65 One body registry (plan §3.1, A12, A15).** Collisions, behavior, motion and the validation record take
   one list of expected bodies with a role (fixed, moving, fastener, purchased, spare, reference); a missing required
   body blocks the assembly PASS; a `spare` part is checked as geometry but not as held. Fixes A15 (NO_JOINT spare
-  passes joints, fails behavior). Same-bbox different-geometry identity via symmetric-difference volume (A12 rest).
+  passes joints, fails behavior). Same-bbox different-geometry identity via symmetric-difference volume (A12 rest). Spares as a structured `behavior.json`
+  `"spares": [{"part", "reason"}]`, locked by check_limits like other exemptions; a spare inside the mechanism is still
+  checked for contacts. Exports on cache miss go to a temp file first (validate_scad.sh scad_render).
 - [ ] **P66 Validation record v2 (plan §4.5, A11 rest, A17).** Part and assembly records separate; hashes via Python
   hashlib (Git Bash had no `shasum` and signed an empty `sources`); checker version in the record so a changed
   checker invalidates only its own results, not the render.
@@ -308,3 +312,7 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
   reference models (plan §9: O1/O2 with landmark, silhouette and thin-joint negatives).
 - [ ] **P72 Docs vs code (A04, A05).** templates/joints.json says a declared contact leaves the motion check,
   motion_sweep does the opposite; assembly template header path; confidence table vs physical calibration state.
+- [ ] **P73 Benchmark integrity rest (second plan PDF, PR 1).** score.py: catch render timeout / OSError per task, accept a
+  UTF-8 BOM in answer.json, reject duplicate keys. Same fresh-export rule for `bench/agent_eval.py` render() and
+  `bench/cswa-codex-repeats-2026-12-01/gear_pair.py` section() (fixed output paths today). Record skill commit and
+  scorer commit separately; mark resumed `result.json` / `finished.json` rows as historical when the scorer changed.
