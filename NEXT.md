@@ -259,3 +259,52 @@ prepares and checks, it does not sign off.
   backlash, large deflection); gravity torque declared, not computed from the centre of mass; no torque-speed curve,
   duty cycle / RMS torque, lead screw or belt conversion; modal on one part with fixed DOFs (no assembly, prestress or
   added mass); printed parts with infill are lighter than the solid mesh.
+
+## 4. After the Codex audits (2026-12-01)
+
+Sources: `bench/openscad-full-audit/OPENSCAD_AUDITAS.txt` (26 findings A01–A26), the reproducibility audit next to it,
+and the maintainer's research plan PDF "OpenSCAD įgūdžių techninis tyrimas ir optimizavimo planas" (2026-12-01, audited
+6fdc9e7, its N01–N08 are hypotheses: it ran no new CAD tests). Rule for every item here: reproduce it with a probe on
+current main first; only a reproduced defect gets a fix, a fixture and a mutant. A10–A14 and A21 were reproduced on
+5dd4642 (probes in `/private/tmp/claude-501/audit_probe/`) and are being fixed in branches `fix-a10-a14`,
+`fix-a11-a12`, `fix-a13`, `fix-a21`.
+
+- [ ] **P60 Bore along its whole depth.** check_fits / check_features measure one section, so a blind or plugged hole
+  passes (A23: 5 mm blind hole under 3 mm of material scored as a 5 mm bore). Sections at several depths plus a 3D
+  gauge cylinder (minimum clear Ø, required depth) intersected with the part: blocked volume > tolerance = FAIL. Also
+  eccentric bore and a thin web between two sections. Oversize still needs the section maximum.
+- [ ] **P61 Uncacheable inputs (N01, N02).** `rands()` without a seed and `text()` (system fonts) make the render key
+  lie. render_key.py already refuses `import()`/`surface()`; add these two (bypass the cache, say why).
+- [ ] **P62 Full containment (N07).** A body fully inside another has no intersecting faces; make sure collisions
+  and motion checks catch it (volume test, not only surface contact). Fixture: small cube inside a big one.
+- [ ] **P63 Period shortcut tolerance (N06).** motion_sweep `symmetric_under()` uses 0.1 mm; a 0.03 mm functional gap
+  can be violated by a bump below that. Tie the tolerance to the smallest declared gap, or sweep the full range.
+- [ ] **P64 Mesh-resolution interval (plan §3.4).** When the facet error ΔD = D(1 − cos(π/n)) straddles a tolerance
+  limit, report INCONCLUSIVE with the needed $fn instead of PASS/FAIL.
+- [ ] **P65 One body registry (plan §3.1, A12, A15).** Collisions, behavior, motion and the validation record take
+  one list of expected bodies with a role (fixed, moving, fastener, purchased, spare, reference); a missing required
+  body blocks the assembly PASS; a `spare` part is checked as geometry but not as held. Fixes A15 (NO_JOINT spare
+  passes joints, fails behavior). Same-bbox different-geometry identity via symmetric-difference volume (A12 rest).
+- [ ] **P66 Validation record v2 (plan §4.5, A11 rest, A17).** Part and assembly records separate; hashes via Python
+  hashlib (Git Bash had no `shasum` and signed an empty `sources`); checker version in the record so a changed
+  checker invalidates only its own results, not the render.
+- [ ] **P67 GenKit input contract (A01, A06, A07, A08).** Separate `genkit_input.json` from `design_manifest.json`
+  (today GenKit --check passes a file check_intake rejects); lid lip deeper than the box cavity rejected before
+  writing (814 mm³ overlap passed --check); relative include paths (absolute paths break a moved project); bad JSON
+  (array, NaN, wrong kind) exits 4, not a traceback.
+- [ ] **P68 Short path for one part (A02, plan §7).** The Codex runs: with the skill median 37 commands / 17 min vs
+  10 / 5.6 min without, same correctness. One validation command per run (validate --all and check_rules re-run the
+  same gates); one part routes to openscad-cad's light path. Measure with the four-mode experiment (no skill,
+  installed skill, full scad-modeler, short path) on the same model, fixed reasoning setting, rotated order.
+- [ ] **P69 Benchmark tasks (A22, A24, A26).** C3's R41 circle has two valid centres (628.18 g vs 783.78 g) and C4's
+  pocket wall is our reading, not a drawing dimension: fix the prompts (state the branch) or score the branch
+  choice separately; check the feature (slot centre, pocket depth, wall), not only mass. Bolt task t6: state the
+  two-thread protrusion. `run-spec.json` per run (model, reasoning, CLI, skill commit, prompt hash).
+- [ ] **P70 Windows / toolchain (A17–A20).** One tool resolver (native OpenSCAD, bash, Python `Scripts/python.exe`),
+  paths passed as arguments; doctor does a real export and checks DXF (ezdxf), STEP, FEA by running them; pinned
+  OpenSCAD and Python lock files for reference runs, a separate latest-versions CI lane; a small Windows + Linux
+  PR smoke set. Note: doctor.py checks the default venv, not `SCAD_VENV` (seen 2026-12-01).
+- [ ] **P71 Organic examples (A03).** limb() ignores d1; snap base has no snap geometry; ship runnable hull and BOSL2
+  reference models (plan §9: O1/O2 with landmark, silhouette and thin-joint negatives).
+- [ ] **P72 Docs vs code (A04, A05).** templates/joints.json says a declared contact leaves the motion check,
+  motion_sweep does the opposite; assembly template header path; confidence table vs physical calibration state.
