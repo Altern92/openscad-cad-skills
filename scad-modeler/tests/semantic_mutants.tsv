@@ -311,3 +311,4 @@ behavior_joint_overlap_skipped	check_behavior	vol = overlap(*k) if frozenset(k) 
 behavior_overlap_limit_ignored	check_behavior	lim = float(j.get("max_overlap_mm3", VOL_EPS))	lim = float("inf")	behavior_cache_overlap
 behavior_overlap_no_derivation	check_behavior	if mo > VOL_EPS and not str(j.get("derivation", "")).strip():	if False:	behavior_cache_overlap
 limits_overlap_no_default	check_limits	    if re.match(r"behavior\.json joints\[.*\]\.max_overlap_mm3$", k):	    if False:	p27_limits
+fits_solid_hole_unchecked	check_fits	            if why:	            if False:	fits
