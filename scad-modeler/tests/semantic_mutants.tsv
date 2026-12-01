@@ -302,3 +302,4 @@ exitcode_plan_fail1	check_plan	EXIT_MISMATCH = 3  # exit-code contract: 1 is res
 exitcode_lint_fail1	check_scad_lint	EXIT_OK, EXIT_FAIL, EXIT_USAGE = 0, 3, 4	EXIT_OK, EXIT_FAIL, EXIT_USAGE = 0, 1, 4	exit_code_contract
 exitcode_fasteners_fail1	check_fasteners	return 3 if nbad or cross or mbad else 0	return 1 if nbad or cross or mbad else 0	exit_code_contract
 exitcode_deps_usage2	check_dependencies	        return 4	        return 2	exit_code_contract
+fits_solid_hole_unchecked	check_fits	            if why:	            if False:	fits

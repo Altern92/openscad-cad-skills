@@ -37,6 +37,8 @@ except ImportError:
     __import__("mesh_python").reexec()
     print("ERROR: trimesh not installed. Run: bash scripts/setup_env.sh", file=sys.stderr)
     sys.exit(EXIT_USAGE)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also when loaded by path (book_table.py)
+from check_features import cavity_contour
 
 # ISO 286-2:2010 limit deviations in micrometres (lower, upper), nominal size ranges over 3 up to 6,
 # 10, 18, 30, 50 mm. Source (checked 2026-11-27): RoyMech "ISO 286-2 Hole/Shaft Tolerance Limits - 3 to
@@ -194,6 +196,12 @@ def main():
             else:
                 ax = np.eye(3)[int(np.argmax(peg.extents))]
             cen = section_centre(peg, at, ax)
+            # A13: rays from inside a SOLID part hit its outer wall, so a solid Ø10.2 pin measured as a Ø10.2 hole
+            why = cavity_contour(hole, cen, ax)[3] if cen is not None else None
+            if why:
+                fails.append(f"fit {pn} in {hn} at ({at[0]:.1f}, {at[1]:.1f}, {at[2]:.1f}): {hn} at the peg's axis: {why} "
+                             f"-- Hint: cut the hole into {hn} (difference()), or fix \"hole\"/\"at\" in the fit in joints.json")
+                continue
             pd = section_dia(peg, cen, ax) if cen is not None else None
             hd = section_dia(hole, cen, ax) if cen is not None else None
             tag = f"fit {pn} in {hn} at ({at[0]:.1f}, {at[1]:.1f}, {at[2]:.1f})"

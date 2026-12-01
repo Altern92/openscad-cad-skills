@@ -109,15 +109,13 @@ def parse_holes(scad_path):
     return holes
 
 
-def measure_hole(mesh, point, axis_name, expected_d):
-    """Slice perpendicular to the axis and measure the hole containing `point`.
+def cavity_contour(mesh, point, normal):
+    """Smallest section contour (normal through point) that encloses point, if it is a cavity.
 
-    Returns (across_flats, circumscribed, note) or (None, None, reason).
-    across_flats is 2x the shortest distance from the axis to the contour --
-    the dimension a shaft binds on. circumscribed is 2x the longest, i.e. what
-    the polygon measures across corners.
+    Returns (polygon, its 2D points, the point in 2D, None) or (None, None, None, reason). Shared with
+    check_fits.py (A13): a ray-cast Ø from inside a solid pin reads as a hole of the pin's size.
     """
-    normal = np.array(AXES[axis_name], dtype=float)
+    normal = np.array(normal, dtype=float)
     origin = np.array(point, dtype=float)
 
     section = mesh.section(plane_origin=origin, plane_normal=normal)
@@ -182,6 +180,21 @@ def measure_hole(mesh, point, axis_name, expected_d):
         # distance to the outside wall as if it were a bore.
         return None, None, None, ("that point is inside the part's outer contour but "
                                   "not inside any cavity -- no hole there")
+
+    return poly, pts, probe, None
+
+
+def measure_hole(mesh, point, axis_name, expected_d):
+    """Slice perpendicular to the axis and measure the hole containing `point`.
+
+    Returns (across_flats, circumscribed, note) or (None, None, reason).
+    across_flats is 2x the shortest distance from the axis to the contour --
+    the dimension a shaft binds on. circumscribed is 2x the longest, i.e. what
+    the polygon measures across corners.
+    """
+    poly, pts, probe, reason = cavity_contour(mesh, point, AXES[axis_name])
+    if reason:
+        return None, None, None, reason
 
     # Distance to the contour ITSELF, not to its vertices: the inradius is the
     # shortest distance to an edge, and on a polygonised bore the vertices all
