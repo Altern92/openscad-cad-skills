@@ -1,0 +1,46 @@
+Workspace C:\Users\<user>\AppData\Local\Temp\openscad-pipeline-control-dn5d9t37; 44 case(s)
+thinner_plate: FAIL MISS thinner_plate                M4 / wrong size        dimensions=None exit 5  MISSED, other: 
+longer_plate: PASS ok   longer_plate                 wrong size             dimensions=FAIL exit 1
+clean: PASS ok   clean                        control                green
+wider_plate: PASS ok   wider_plate                  wrong size             dimensions=FAIL exit 1
+blind_hole_short_cutter: PASS ok   blind_hole_short_cutter      B blind bore           topology=FAIL exit 1
+hole_sealed_by_skin: PASS ok   hole_sealed_by_skin          B sealed bore          topology=FAIL exit 1
+extra_through_hole: PASS ok   extra_through_hole           unintended opening     topology=FAIL exit 1
+cover_shifted_into_plate: PASS ok   cover_shifted_into_plate     E collision            collisions=FAIL exit 1
+cover_sunk_1mm: PASS ok   cover_sunk_1mm               E collision            collisions=FAIL exit 1
+floating_boss: PASS ok   floating_boss                C disconnected         connectivity=FAIL exit 1
+no_holes_declaration: FAIL MISS no_holes_declaration         F1 opt-in gap          declarations=None exit 5  MISSED, other: 
+no_bbox_declaration: PASS ok   no_bbox_declaration          F1 opt-in gap          declarations=FAIL exit 1
+empty_no_bbox_reason: PASS ok   empty_no_bbox_reason         F1 escape abuse        declarations=FAIL exit 1
+unjoined_third_part: PASS ok   unjoined_third_part          D unattached           joints=FAIL exit 1
+computed_default_omitted: FAIL MISS computed_default_omitted     computed default       scad_lint=None exit 5  MISSED, other: 
+rounded_1u: PASS ok   rounded_1u                   rounded standard       scad_lint=FAIL exit 1
+hardcoded_thickness: PASS ok   hardcoded_thickness          hard-coded constant    sensitivity=FAIL exit 1
+three_parts_no_plan: PASS ok   three_parts_no_plan          §0.5 skipped           plan=FAIL exit 1
+acceptance_weakened_part: PASS ok   acceptance_weakened_part     P5 self-weakening      acceptance=FAIL exit 1
+acceptance_unapproved: PASS ok   acceptance_unapproved        P5 unapproved          acceptance=FAIL exit 1
+acceptance_spec_edited: PASS ok   acceptance_spec_edited       P5 spec edited         acceptance=FAIL exit 1
+syntax_error: FAIL MISS syntax_error                 render                 render=None exit 5  MISSED, other: 
+assert_fails: PASS ok   assert_fails                 analytic preflight     analytic_bounds=FAIL exit 1
+bore_refilled: PASS ok   bore_refilled                B refilled cut         bore_reachability=FAIL exit 1
+hole_too_small: PASS ok   hole_too_small               fit                    features=FAIL exit 1
+wrong_library_version: PASS ok   wrong_library_version        P14 library drift      env=FAIL exit 5
+attachment_in_air: PASS ok   attachment_in_air            retention              attachment=FAIL exit 1
+motion_without_assembly: PASS ok   motion_without_assembly      unverifiable           mechanics=INCONCLUSIVE exit 1
+standoff_caps_hole: FAIL MISS standoff_caps_hole           SSD board_shelf: standoffs after difference() topology=None exit 5  MISSED, other: 
+pocket_not_through: FAIL MISS pocket_not_through           chain-20 / board_shelf: centered cut at z=-1 topology=None exit 5  MISSED, other: 
+unknown_part_in_dispatch: PASS ok   unknown_part_in_dispatch     assembly dispatch      collisions=INCONCLUSIVE exit 1
+louver_slots_merged: PASS ok   louver_slots_merged          cnc_v2_fc_louver: pitch < slot length topology=FAIL exit 1
+critical_assumption_open: PASS ok   critical_assumption_open     unverified input       assumptions=FAIL exit 1
+negative_height_cube: FAIL MISS negative_height_cube         chain-19: cube with z_hi < z_lo render=None exit 5  MISSED, other: 
+ctl_no_joint_excused: FAIL MISS ctl_no_joint_excused         control                FALSE ALARM:  (exit 5)
+ctl_blind_hole_declared: FAIL MISS ctl_blind_hole_declared      control                FALSE ALARM:  (exit 5)
+peg_narrows_hole: PASS ok   peg_narrows_hole             fc-004: feature blocks part of a hole features=FAIL exit 1
+ctl_acceptance_approved: PASS ok   ctl_acceptance_approved      control                green
+missing_mirrored_part: PASS ok   missing_mirrored_part        chain-25: mirrored half never built acceptance=FAIL exit 1
+ctl_bores_open: PASS ok   ctl_bores_open               control                green
+ctl_hole_declared_true: PASS ok   ctl_hole_declared_true       control                green
+ctl_attachment_on_material: PASS ok   ctl_attachment_on_material   control                green
+ctl_no_bbox_with_reason: FAIL MISS ctl_no_bbox_with_reason      control                FALSE ALARM:  (exit 5)
+ctl_stale_stl_in_build: PASS ok   ctl_stale_stl_in_build       control (chain-03)     green
+{'defects': 35, 'caught': 28, 'controls': 9, 'controls_passed': 6, 'incomplete': 0}

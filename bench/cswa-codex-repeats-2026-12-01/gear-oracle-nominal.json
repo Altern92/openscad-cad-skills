@@ -1,0 +1,12 @@
+{
+  "samples": 361,
+  "min_gap_mm": 0.13974764996435257,
+  "max_gap_mm": 0.14441087673420455,
+  "max_overlap_mm2": 0.0,
+  "measured_center_mm": 38.84528466973367,
+  "pinion_teeth": 11,
+  "spur_teeth": 66,
+  "reported_center_mm": 38.8453,
+  "reported_ratio": -0.1666667,
+  "pass": true
+}

@@ -33,3 +33,5 @@ git worktree add --detach ../cswa-pinned 84c2bd5
 & $env:SCAD_PYTHON bench/cswa-codex-2026-12-01/codex_bench.py --source ../cswa-pinned --dry-run
 & $env:SCAD_PYTHON bench/cswa-codex-2026-12-01/codex_bench.py --source ../cswa-pinned
 ```
+
+See the [eight-task follow-up](../codex-followup-2026-12-01/README.md) and the [C3/C4 repeats, gear motion, and validator regression](../cswa-codex-repeats-2026-12-01/README.md).

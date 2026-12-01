@@ -1,0 +1,109 @@
+ENV python=C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Scripts\python.exe
+CHECK_RESULT env=PASS
+OpenSCAD version 2026.06.04
+CHECK_RESULT analytic_bounds=PASS
+OK: 0 assert(s) in params.scad checked against 0 clearance variable(s); 3 file(s) checked for wrong-variable-family gaps -- nothing found.
+CHECK_RESULT margin_provenance=PASS
+OK: no use_param() declarations found -- nothing to check (opt-in, see SKILL.md §2).
+CHECK_RESULT param_context=PASS
+PASS: scad_lint, 4 file(s), no computed-default or rounded-standard findings
+CHECK_RESULT scad_lint=PASS
+CHECK_RESULT assumptions=SKIP
+CHECK_RESULT service_envelope=SKIP
+CHECK_RESULT plan=SKIP
+SKIP: acceptance, no acceptance.json
+CHECK_RESULT acceptance=SKIP
+SKIP: 4 limit(s) not locked: no limits.lock. Show the user the limits (check_limits.py check lists them) and run approve --quote with their words.
+CHECK_RESULT limits=SKIP
+--- Validating parts/base.scad -> build/base.stl ---
+CACHED: build/base.stl (inputs unchanged since its last render)
+OK: 56K
+OK: base.stl is 1 connected body (expected 1).
+OK: base.stl bbox [40.000, 20.000, 5.000] within [0.1926, 0.0963, 0.0241] mm (tessellation bound, $fn=32 $fa=12 $fs=2 (parsed from base.scad (or its includes)); facets/axis [32, 32, 32], floor 0.005 mm)
+PASS: topology, 2 through-hole(s) (chi=-2, components=1)
+PASS: sensitivity, parts/base.scad follows plate_t
+--- Validating parts/cover.scad -> build/cover.stl ---
+CACHED: build/cover.stl (inputs unchanged since its last render)
+OK: 60K
+OK: cover.stl is 1 connected body (expected 1).
+OK: cover.stl bbox [40.000, 20.000, 2.000] within [0.1926, 0.0963, 0.0096] mm (tessellation bound, $fn=32 $fa=12 $fs=2 (parsed from cover.scad (or its includes)); facets/axis [32, 32, 32], floor 0.005 mm)
+PASS: topology, 2 through-hole(s) (chi=-2, components=1)
+--- Validating assembly.scad -> build/assembly.stl ---
+CACHED: build/assembly.stl (inputs unchanged since its last render)
+OK: 88K
+CHECK_RESULT render=PASS
+CHECK_RESULT connectivity=PASS
+FAIL: retention, parts/base.scad: nothing declares what holds it -- a joints.json contact only says it touches. Add an attachments.json entry with "part": "base" (a material point check_attachment.py verifies) or `// NO_RETENTION: <reason>` -- Hint: declare it in attachments.json
+FAIL: retention, parts/cover.scad: nothing declares what holds it -- a joints.json contact only says it touches. Add an attachments.json entry with "part": "cover" (a material point check_attachment.py verifies) or `// NO_RETENTION: <reason>` -- Hint: declare it in attachments.json
+CHECK_RESULT joints=FAIL
+CHECK_RESULT behavior=FAIL
+  -> assembly with 2+ printable parts and no behavior.json: nothing proves the parts touch, move without collision and stand. Copy templates/behavior.json to the project root and list every part as a body.
+CHECK_RESULT bore_reachability=SKIP
+CHECK_RESULT attachment=SKIP
+CHECK_RESULT subfeature_overlap=SKIP
+  -> no part declares '// SUBFEATURES: a, b, c' (2+ names), so no sub-feature was compared. Add the line and give each name its own module; see templates/part_template.scad. Until then an overlap inside one part's own union() is invisible to every other check.
+--- Rendering positioned parts (assembly coordinates) for the collisions check ---
+CACHED: build/positioned/base.stl (inputs unchanged since its last render)
+CACHED: build/positioned/cover.stl (inputs unchanged since its last render)
+bash.exe : C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\triangles.py:302: Runt
+imeWarning: invalid value encountered in divide
+At line:10 char:1
++ & $env:SCAD_BASH $fixed --all 2>&1 | Tee-Object -FilePath $log
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\<user> in divide:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  center_mass = integrated[1:4] / volume
+C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\triangles.py:302: RuntimeWarning:
+ divide by zero encountered in divide
+  center_mass = integrated[1:4] / volume
+  OK (intentional resting): base.stl <-> cover.stl, penetration depth 0.000 mm, declared range 0.0-0.05 mm, 0 contact region(s)
+  pairs: 0 of 0 clear pairs distance-tested exactly (the rest have bounding boxes more than 0.200 mm apart)
+OK: no unintended interference and no clearance violations (2 parts, static pose, min-clearance 0.000 mm).
+Note: this is one static configuration only -- it says nothing about interference through motion or assembly feasibility.
+CHECK_RESULT collisions=PASS
+PASS: contact_geometry, 1 declared joint(s) touch within 1.0 mm or are bridged by modelled purchased parts (INFO lines)
+CHECK_RESULT contact_geometry=PASS
+PASS: assembly_sequence, 2 part(s) can be removed one by one
+  1. base along (+1.00, +0.00, +0.00)
+  2. cover along (+1.00, +0.00, +0.00)
+Assembly order = reverse of the above. Straight translations only; one static check.
+CHECK_RESULT assembly_sequence=PASS
+SKIP: fits, no fit declared in joints.json and no undeclared near-contact -- nothing to check
+CHECK_RESULT fits=SKIP
+CHECK_RESULT mechanics=SKIP
+CHECK_RESULT fasteners=SKIP
+STRENGTH: nothing declared (no fasteners with "insert", no loads.json)
+CHECK_RESULT strength=SKIP
+SKIP stackup: no stackup.json (no tolerance chain declared)
+CHECK_RESULT stackup=SKIP
+SKIP metal: no metal_loads.json (no fatigue, bolted joint or weld case declared)
+CHECK_RESULT metal=SKIP
+SKIP relations: no relations.json (no relation between parts declared)
+CHECK_RESULT relations=SKIP
+SKIP dfm: no dfm.json (no metal process declared)
+CHECK_RESULT dfm=SKIP
+CHECK_RESULT step=SKIP
+CHECK_RESULT dimensions=PASS
+CHECK_RESULT features=SKIP
+CHECK_RESULT topology=PASS
+CHECK_RESULT sensitivity=PASS
+CHECK_RESULT proportions=SKIP
+CHECK_RESULT silhouette=SKIP
+CHECK_RESULT printability=ADVISORY
+CHECK_RESULT intake=SKIP
+CHECK_RESULT dependencies=SKIP
+CHECK_RESULT declarations=PASS
+COVERAGE: 13 passed, 2 failed, 22 not-applicable, 0 inconclusive, 1 advisory (38 checks reported).
+  22 check(s) did not apply to this project -- each names the declaration or file it needs.
+render: 5 of 5 renders reused from cache (SCAD_NO_CACHE=1 renders all)
+checks: 0 of 6 per-part verdicts reused from cache (SCAD_NO_CACHE=1 reruns all)
+WARNING: could not sign build/.validation_state.json (key: ${SCAD_RECEIPT_KEY:-~/.config/scad-modeler/receipt.key}); th
+e stop gate will treat it as unsigned.
+
+NEXT: C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Scripts\python.exe /tmp/openscad-pipeline-win-ze3oxnnh/scad-modeler/scripts/check_rules.py --project-dir .
+      This re-runs the pipeline above and reports every rule's verdict (including
+      MANUAL ones you must self-assess). It is not optional: a result nobody
+      re-ran is a result nobody checked.
+FAIL: at least one check above failed -- see CHECK_RESULT lines for which -- Hint: fix the checks listed as FAIL, then 
+re-run.

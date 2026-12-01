@@ -1,0 +1,8 @@
+RUN motion_declared_pair_still_swept
+RESULT motion_declared_pair_still_swept exit=0
+RUN collisions_sunk_plate
+RESULT collisions_sunk_plate exit=0
+RUN fasteners_engage_pass
+RESULT fasteners_engage_pass exit=0
+RUN fasteners_bottom_out_fail
+RESULT fasteners_bottom_out_fail exit=0

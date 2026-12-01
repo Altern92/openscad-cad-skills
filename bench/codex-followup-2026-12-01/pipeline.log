@@ -1,0 +1,28 @@
+python.exe : Traceback (most recent call last):
+At line:11 char:1
++ & $env:SCAD_PYTHON $runner --scripts $ScadScripts --keep "$stage/case ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\<user>\AppData\Local\Temp\scad-pipeline-0f0ba178a83245868c32985b50613c7c\pipeline_bench.py", line
+ 267, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\<user>\AppData\Local\Temp\scad-pipeline-0f0ba178a83245868c32985b50613c7c\pipeline_bench.py", line
+ 241, in main
+    r = subprocess.run([os.environ["SCAD_BASH"], os.path.join(scripts, "validate_scad.sh"), "--all"], cwd=d,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\OpenSCAD-Codex\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.p
+y", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\OpenSCAD-Codex\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.p
+y", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\OpenSCAD-Codex\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.p
+y", line 1630, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['C:/Program Files/Git/bin/bash.exe', 'C:\\Users\\<user>\\.codex\\skills\
+\scad-modeler\\scripts\\validate_scad.sh', '--all']' timed out after 900 seconds

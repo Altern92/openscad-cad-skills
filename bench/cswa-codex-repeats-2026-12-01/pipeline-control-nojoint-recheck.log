@@ -1,0 +1,133 @@
+ENV python=C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Scripts\python.exe
+CHECK_RESULT env=PASS
+OpenSCAD version 2026.06.04
+CHECK_RESULT analytic_bounds=PASS
+OK: 0 assert(s) in params.scad checked against 0 clearance variable(s); 4 file(s) checked for wrong-variable-family gaps -- nothing found.
+CHECK_RESULT margin_provenance=PASS
+OK: no use_param() declarations found -- nothing to check (opt-in, see SKILL.md §2).
+CHECK_RESULT param_context=PASS
+PASS: scad_lint, 5 file(s), no computed-default or rounded-standard findings
+CHECK_RESULT scad_lint=PASS
+CHECK_RESULT assumptions=SKIP
+CHECK_RESULT service_envelope=SKIP
+OK: plan.md -- 2 options listed; decision confirmed; no layout.scad given/found -- skipped.
+CHECK_RESULT plan=PASS
+SKIP: acceptance, no acceptance.json
+CHECK_RESULT acceptance=SKIP
+SKIP: 9 limit(s) not locked: no limits.lock. Show the user the limits (check_limits.py check lists them) and run approve --quote with their words.
+CHECK_RESULT limits=SKIP
+--- Validating parts/base.scad -> build/base.stl ---
+OK: 56K
+OK: base.stl is 1 connected body (expected 1).
+OK: base.stl bbox [40.000, 20.000, 5.000] within [0.1926, 0.0963, 0.0241] mm (tessellation bound, $fn=32 $fa=12 $fs=2 (parsed from base.scad (or its includes)); facets/axis [32, 32, 32], floor 0.005 mm)
+PASS: topology, 2 through-hole(s) (chi=-2, components=1)
+PASS: sensitivity, parts/base.scad follows plate_t
+--- Validating parts/clip.scad -> build/clip.stl ---
+Top level object is a 3D object (PolySet):
+   Convex:       yes
+OK: 4.0K
+OK: clip.stl is 1 connected body (expected 1).
+OK: clip.stl bbox [10.000, 10.000, 2.000] within [0.0482, 0.0482, 0.0096] mm (tessellation bound, $fn=32 $fa=12 $fs=2 (parsed from clip.scad (or its includes)); facets/axis [32, 32, 32], floor 0.005 mm)
+PASS: topology, 0 through-hole(s) (chi=2, components=1)
+--- Validating parts/cover.scad -> build/cover.stl ---
+OK: 60K
+OK: cover.stl is 1 connected body (expected 1).
+OK: cover.stl bbox [40.000, 20.000, 2.000] within [0.1926, 0.0963, 0.0096] mm (tessellation bound, $fn=32 $fa=12 $fs=2 (parsed from cover.scad (or its includes)); facets/axis [32, 32, 32], floor 0.005 mm)
+PASS: topology, 2 through-hole(s) (chi=-2, components=1)
+--- Validating assembly.scad -> build/assembly.stl ---
+WARNING: Ignoring unknown module 'clip' in file assembly.scad, line 11
+TRACE: called by 'translate' in file assembly.scad, line 11
+TRACE: called by 'if' in file assembly.scad, line 11
+TRACE: called by 'if' in file assembly.scad, line 10
+TRACE: called by 'if' in file assembly.scad, line 9
+TRACE: call of 'place(n = "clip")' in file assembly.scad, line 8
+TRACE: called by 'place' in file assembly.scad, line 14
+TRACE: called by 'if' in file assembly.scad, line 14
+bash.exe : ERROR: render failed: assembly.scad
+At line:15 char:1
++ & $env:SCAD_BASH $base --all 2>&1 | Tee-Object -FilePath $out
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: render failed: assembly.scad:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+CHECK_RESULT render=FAIL
+  - no STL produced for:
+      assembly.scad
+CHECK_RESULT connectivity=FAIL
+PASS: joints, 3 part(s) each have a joint (1 excused by NO_JOINT) and a declared retention (3 by NO_JOINT/NO_RETENTION)
+CHECK_RESULT joints=PASS
+FAIL render: a body did not render, nothing about it is known -- Hint: fix the OpenSCAD error below in the body's scad / render parameters in behavior.json:
+C:\Users\<user>\AppData\Local\OpenSCAD-Codex\snapshot\OpenSCAD-2026.06.04-x86-64\openscad.com --backend=Manifold -o C:\Users\<user>\AppData\Local\Temp\pipeline-nojoint-direct-0bc764ad6c5c43b1af59928a4b15774f\build\behavior\360560a56ab00a2129a3.stl.26704.41172.stl -D MODE="part" -D PART="clip" C:\Users\<user>\AppData\Local\Temp\pipeline-nojoint-direct-0bc764ad6c5c43b1af59928a4b15774f\assembly.scad
+
+BEHAVIOR: render failure
+CHECK_RESULT behavior=FAIL
+CHECK_RESULT bore_reachability=SKIP
+CHECK_RESULT attachment=SKIP
+CHECK_RESULT subfeature_overlap=SKIP
+  -> no part declares '// SUBFEATURES: a, b, c' (2+ names), so no sub-feature was compared. Add the line and give each name its own module; see templates/part_template.scad. Until then an overlap inside one part's own union() is invisible to every other check.
+--- Rendering positioned parts (assembly coordinates) for the collisions check ---
+WARNING: Ignoring unknown module 'clip' in file assembly.scad, line 11
+TRACE: called by 'translate' in file assembly.scad, line 11
+TRACE: called by 'if' in file assembly.scad, line 11
+TRACE: called by 'if' in file assembly.scad, line 10
+TRACE: called by 'if' in file assembly.scad, line 9
+TRACE: call of 'place(n = "clip")' in file assembly.scad, line 8
+TRACE: called by 'place' in file assembly.scad, line 15
+TRACE: called by 'if' in file assembly.scad, line 15
+TRACE: called by 'if' in file assembly.scad, line 14
+C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\triangles.py:302: RuntimeWarning:
+ invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\triangles.py:302: RuntimeWarning:
+ divide by zero encountered in divide
+  center_mass = integrated[1:4] / volume
+  OK (intentional resting): base.stl <-> cover.stl, penetration depth 0.000 mm, declared range 0.0-0.05 mm, 0 contact region(s)
+  pairs: 0 of 0 clear pairs distance-tested exactly (the rest have bounding boxes more than 0.200 mm apart)
+OK: no unintended interference and no clearance violations (2 parts, static pose, min-clearance 0.000 mm).
+Note: this is one static configuration only -- it says nothing about interference through motion or assembly feasibility.
+CHECK_RESULT collisions=PASS
+PASS: contact_geometry, 1 declared joint(s) touch within 1.0 mm or are bridged by modelled purchased parts (INFO lines)
+CHECK_RESULT contact_geometry=PASS
+PASS: assembly_sequence, 2 part(s) can be removed one by one
+  1. base along (+1.00, +0.00, +0.00)
+  2. cover along (+1.00, +0.00, +0.00)
+Assembly order = reverse of the above. Straight translations only; one static check.
+CHECK_RESULT assembly_sequence=PASS
+SKIP: fits, no fit declared in joints.json and no undeclared near-contact -- nothing to check
+CHECK_RESULT fits=SKIP
+CHECK_RESULT mechanics=SKIP
+CHECK_RESULT fasteners=SKIP
+STRENGTH: nothing declared (no fasteners with "insert", no loads.json)
+CHECK_RESULT strength=SKIP
+SKIP stackup: no stackup.json (no tolerance chain declared)
+CHECK_RESULT stackup=SKIP
+SKIP metal: no metal_loads.json (no fatigue, bolted joint or weld case declared)
+CHECK_RESULT metal=SKIP
+SKIP relations: no relations.json (no relation between parts declared)
+CHECK_RESULT relations=SKIP
+SKIP dfm: no dfm.json (no metal process declared)
+CHECK_RESULT dfm=SKIP
+CHECK_RESULT step=SKIP
+CHECK_RESULT dimensions=PASS
+CHECK_RESULT features=SKIP
+CHECK_RESULT topology=PASS
+CHECK_RESULT sensitivity=PASS
+CHECK_RESULT proportions=SKIP
+CHECK_RESULT silhouette=SKIP
+CHECK_RESULT printability=ADVISORY
+CHECK_RESULT intake=SKIP
+CHECK_RESULT dependencies=SKIP
+CHECK_RESULT declarations=PASS
+COVERAGE: 13 passed, 3 failed, 21 not-applicable, 0 inconclusive, 1 advisory (38 checks reported).
+  21 check(s) did not apply to this project -- each names the declaration or file it needs.
+render: 0 of 7 renders reused from cache (SCAD_NO_CACHE=1 renders all)
+checks: 0 of 9 per-part verdicts reused from cache (SCAD_NO_CACHE=1 reruns all)
+WARNING: could not sign build/.validation_state.json (key: ${SCAD_RECEIPT_KEY:-~/.config/scad-modeler/receipt.key}); th
+e stop gate will treat it as unsigned.
+
+NEXT: C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Scripts\python.exe /tmp/openscad-regression-2026-12-01/scad-modeler/scripts/check_rules.py --project-dir .
+      This re-runs the pipeline above and reports every rule's verdict (including
+      MANUAL ones you must self-assess). It is not optional: a result nobody
+      re-ran is a result nobody checked.
+FAIL: at least one check above failed -- see CHECK_RESULT lines for which -- Hint: fix the checks listed as FAIL, then 
+re-run.

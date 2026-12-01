@@ -1,0 +1,188 @@
+--- a/scad-modeler/scripts/validate_scad.sh
++++ b/scad-modeler/scripts/validate_scad.sh
+@@ -199,6 +199,9 @@
+ STEP_FAIL=0       # .py parts whose STEP is not proven (a failed build counts too)
+ STEP_SKIPPED=""
+ STEP_PY="${SCAD_STEP_VENV:-$HOME/.local/share/scad-modeler/venv-step}/bin/python"
++if [[ -f "${STEP_PY%/bin/python}/Scripts/python.exe" ]]; then
++    STEP_PY="${STEP_PY%/bin/python}/Scripts/python.exe"
++fi
+ 
+ # P50 gate `step`: every .py part's STEP re-imports as a solid of the STL's volume (check_step.py)
+ report_step() {
+@@ -467,7 +470,7 @@
+     mkdir -p "$BUILD_DIR"
+     tmp_wrapper=$(mktemp -t analytic_preflight_XXXXXX.scad)
+     trap 'rm -f "$tmp_wrapper"' EXIT
+-    printf 'include <%s/params.scad>\ncube(1);\n' "$PWD" > "$tmp_wrapper"
++    printf 'include <%s/params.scad>\ncube(1);\n' "$(pwd -W 2>/dev/null || pwd)" > "$tmp_wrapper"
+     preflight_log=$(mktemp -t analytic_preflight_log_XXXXXX)
+     if "$OPENSCAD" --backend="$BACKEND" --hardwarnings \
+         -o "$BUILD_DIR/.analytic_preflight.stl" "$tmp_wrapper" > "$preflight_log" 2>&1; then
+--- a/scad-modeler/scripts/check_rules.py
++++ b/scad-modeler/scripts/check_rules.py
+@@ -165,7 +165,8 @@
+         # P15: source resolve_python.sh so a `python3` gate gets the mesh interpreter even
+         # when this script was started by the system python3 (audit: false FAIL R-06).
+         resolver = os.path.join(skill_dir, "scripts", "resolve_python.sh")
+-        proc = subprocess.run(f'. "{resolver}"; {cmd}', shell=True, executable="/bin/bash",
++        bash = os.environ.get("SCAD_BASH", "/bin/bash")
++        proc = subprocess.run([bash, "-c", f'. "{resolver}"; {cmd}'],
+                                capture_output=True, text=True, timeout=600, cwd=project_dir)
+         code, output = proc.returncode, proc.stdout + proc.stderr
+     except subprocess.TimeoutExpired:
+--- a/scad-modeler/scripts/check_sensitivity.py
++++ b/scad-modeler/scripts/check_sensitivity.py
+@@ -82,7 +82,7 @@
+     if not names:
+         print(f"SKIP: sensitivity, {a.scad} declares no // SENSITIVE_TO: <param>")
+         return EXIT_OK
+-    exe = shutil.which("openscad") or "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
++    exe = os.environ.get("OPENSCAD") or shutil.which("openscad") or "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
+     base = signature(a.stl)
+     fails = []
+     with tempfile.TemporaryDirectory() as td:
+--- a/scad-modeler/scripts/bore_candidates.py
++++ b/scad-modeler/scripts/bore_candidates.py
+@@ -138,7 +138,7 @@
+ 
+ 
+ def candidates(scad, part):
+-    exe = shutil.which("openscad") or "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
++    exe = os.environ.get("OPENSCAD") or shutil.which("openscad") or "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
+     with tempfile.TemporaryDirectory() as td:
+         csg = os.path.join(td, "part.csg")
+         r = subprocess.run([exe, "-q", "-o", csg, scad], capture_output=True, text=True, timeout=300)
+--- a/scad-modeler/scripts/check_fea.py
++++ b/scad-modeler/scripts/check_fea.py
+@@ -164,7 +164,7 @@
+         print("SKIP fea: fea.json declares no cases")
+         return EXIT_NONE
+     venv = os.environ.get("SCAD_FEA_VENV") or os.path.expanduser("~/.local/share/scad-modeler/venv-fea")
+-    py = os.path.join(venv, "bin", "python")
++    py = os.path.join(venv, *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
+     if not os.access(py, os.X_OK):
+         print(f"SKIP fea: no FEA venv at {venv} -- run setup_env.sh --fea (gmsh + scikit-fem, ~200 MB); "
+               "nothing was checked")
+--- a/scad-modeler/scripts/check_dynamics.py
++++ b/scad-modeler/scripts/check_dynamics.py
+@@ -241,7 +241,7 @@
+                 print(f"OK   {head}; motor / required = {n:.2f} >= safety {sf:g}")
+         if modals:
+             venv = os.environ.get("SCAD_FEA_VENV") or os.path.expanduser("~/.local/share/scad-modeler/venv-fea")
+-            py = os.path.join(venv, "bin", "python")
++            py = os.path.join(venv, *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
+             if not os.access(py, os.X_OK):
+                 print(f"SKIP modal: no FEA venv at {venv} -- run setup_env.sh --fea; {len(modals)} modal case(s) NOT checked")
+                 if not checked:
+--- a/scad-modeler/scripts/check_step.py
++++ b/scad-modeler/scripts/check_step.py
+@@ -34,7 +34,7 @@
+             print(f"ERROR: no file {p}", file=sys.stderr)
+             return EXIT_USAGE
+     venv = os.environ.get("SCAD_STEP_VENV") or os.path.expanduser("~/.local/share/scad-modeler/venv-step")
+-    py = os.path.join(venv, "bin", "python")
++    py = os.path.join(venv, *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
+     if not os.access(py, os.X_OK):
+         print(f"SKIP step: no STEP venv at {venv} -- run setup_env.sh --step; nothing was checked")
+         return EXIT_NONE
+--- a/scad-modeler/scripts/fea_solve.py
++++ b/scad-modeler/scripts/fea_solve.py
+@@ -47,8 +47,8 @@
+                             job["stl"], str(job["h"]), ref, out], capture_output=True, text=True)
+         if r.returncode:
+             sys.exit(f"meshing failed: {r.stderr.strip()[-400:]}")
+-        z = np.load(out)
+-        return MeshTet(z["p"].T.copy(), z["t"].T.copy())
++        with np.load(out) as z:
++            return MeshTet(z["p"].T.copy(), z["t"].T.copy())
+ 
+ 
+ def main(path):
+--- a/scad-modeler/scripts/resolve_python.sh
++++ b/scad-modeler/scripts/resolve_python.sh
+@@ -1,3 +1,6 @@
++export PYTHONPATH="C:/Users/<user>/AppData/Local/Temp/openscad-regression-2026-12-01/drawing-extra${PYTHONPATH:+;$PYTHONPATH}"
++export PYTHONPYCACHEPREFIX="C:/Users/<user>/AppData/Local/Temp/openscad-regression-2026-12-01/pycache"
++unset PYTHONDONTWRITEBYTECODE
+ #!/usr/bin/env bash
+ # Pick the Python that has the mesh libraries (P1, 2026-11-01).
+ # Order: $SCAD_PYTHON > ~/.local/share/scad-modeler/venv/bin/python > python3 on PATH.
+--- /dev/null
++++ b/scad-modeler/scripts/bin/sed
+@@ -0,0 +1,6 @@
++#!/usr/bin/env bash
++if [ "$#" -ge 2 ] && [ "$1" = -i ] && [ -z "$2" ]; then
++    shift 2
++    exec /usr/bin/sed -i "$@"
++fi
++exec /usr/bin/sed "$@"
+--- /dev/null
++++ b/scad-modeler/scripts/bin/shasum
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++case "${1:-}" in
++    -a)
++        case "${2:-}" in
++            1) cmd=sha1sum ;;
++            256) cmd=sha256sum ;;
++            *) echo "Unsupported checksum algorithm" >&2; exit 2 ;;
++        esac
++        shift 2 ;;
++    *) cmd=sha1sum ;;
++esac
++exec "$cmd" "$@"
+--- a/scad-modeler/tests/fixtures/declarations_unparsed/run_test.sh
++++ b/scad-modeler/tests/fixtures/declarations_unparsed/run_test.sh
+@@ -7,7 +7,8 @@
+ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+ cd "$tmp"; mkdir -p parts
+ fail=0
+-openscad --backend=Manifold -o a.stl <(echo 'cube(10);') 2>/dev/null || openscad -o a.stl /dev/stdin <<< 'cube(10);' 2>/dev/null
++printf '%s\n' 'cube(10);' > model.scad
++openscad --backend=Manifold -o a.stl model.scad 2>/dev/null
+ [ -s a.stl ] || { echo "setup: could not render a.stl" >&2; exit 1; }
+ chk() {  # $1 script, $2 decl line, $3 want rc (non-zero) or 0
+     printf '%s\ncube(10);\n' "$2" > a.scad
+--- a/scad-modeler/tests/fixtures/fea_accuracy/run_test.sh
++++ b/scad-modeler/tests/fixtures/fea_accuracy/run_test.sh
+@@ -14,7 +14,7 @@
+ #  max_dofs 30000: level 3 (~116k DOFs) is meshed but not solved -> WARN NOT CHECKED: DOF cap.
+ set -uo pipefail
+ V="${SCAD_FEA_VENV:-$HOME/.local/share/scad-modeler/venv-fea}"
+-[ -x "$V/bin/python" ] || { echo "SKIP fea_accuracy: no FEA venv at $V (setup_env.sh --fea); nothing tested"; exit 0; }
++[ -x "$V/Scripts/python.exe" ] || { echo "SKIP fea_accuracy: no FEA venv at $V (setup_env.sh --fea); nothing tested"; exit 0; }
+ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+ mkdir -p "$t/build"
+ echo 'cube([100, 10, 10]);' > "$t/beam.scad"
+--- a/scad-modeler/tests/fixtures/dynamics_modal_accuracy/run_test.sh
++++ b/scad-modeler/tests/fixtures/dynamics_modal_accuracy/run_test.sh
+@@ -8,7 +8,7 @@
+ # Negative cases: min_freq_hz 250 > f1 FAILs; max_dofs 15000 stops at level 2 (~20k DOFs): DOF cap, exit 5 alone.
+ set -uo pipefail
+ V="${SCAD_FEA_VENV:-$HOME/.local/share/scad-modeler/venv-fea}"
+-[ -x "$V/bin/python" ] || { echo "SKIP dynamics_modal_accuracy: no FEA venv at $V (setup_env.sh --fea); nothing tested"; exit 0; }
++[ -x "$V/Scripts/python.exe" ] || { echo "SKIP dynamics_modal_accuracy: no FEA venv at $V (setup_env.sh --fea); nothing tested"; exit 0; }
+ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+ mkdir -p "$t/build"
+ echo 'cube([200, 10, 10]);' > "$t/beam.scad"
+--- a/scad-modeler/tests/fixtures/step_parts/run_test.sh
++++ b/scad-modeler/tests/fixtures/step_parts/run_test.sh
+@@ -65,7 +65,7 @@
+ [ -e build/plate.stl ] && { echo "[novenv] stale build/plate.stl left for the checkers" >&2; fail=1; }
+ grep -q <<< "$out" "CHECK_RESULT collisions=PASS" && { echo "[novenv] collisions PASS without the .py part" >&2; fail=1; }
+ 
+-if [ ! -x "$SV/bin/python" ]; then
++if [ ! -x "$SV/Scripts/python.exe" ]; then
+     echo "SKIP step_parts (venv subcases): no STEP venv at $SV -- run setup_env.sh --step"
+     [ "$fail" -eq 0 ] && exit 0 || exit 1
+ fi
+@@ -98,7 +98,7 @@
+ want no_result render FAIL "$out"
+ grep -q <<< "$out" "sets no top-level \`result\`" || { echo "[no_result] no hint about result" >&2; fail=1; }
+ # --- the spike's silent failure: STEP from an imported STL has 0 faces ---
+-"$SV/bin/python" - "$tmp" <<'Z' || { echo "[zero] could not build the 0-face STEP" >&2; fail=1; }
++"$SV/Scripts/python.exe" - "$tmp" <<'Z' || { echo "[zero] could not build the 0-face STEP" >&2; fail=1; }
+ import sys
+ from build123d import Box, export_stl, export_step, import_stl
+ t = sys.argv[1]

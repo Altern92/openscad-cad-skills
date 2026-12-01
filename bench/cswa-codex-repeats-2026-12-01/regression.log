@@ -1,0 +1,33 @@
+ENV python=C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Scripts\python.exe
+CHECK_RESULT env=PASS
+--- acceptance_lock ---
+bash.exe : run_test.sh: line 24: shasum: command not found
+At line:15 char:1
++ & $env:SCAD_BASH 'tests/run_all.sh' 2>&1 | Tee-Object -FilePath "$out ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (run_test.sh: li...mmand not found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+PASS: acceptance_lock
+
+--- assembly_sequence ---
+PASS: assembly_sequence
+
+--- assumptions_critical_open_fail ---
+PASS: assumptions_critical_open_fail
+
+--- attachment_bare_fail ---
+PASS: attachment_bare_fail
+
+--- attachment_elsewhere_fail ---
+PASS: attachment_elsewhere_fail
+
+--- attachment_missing_fail ---
+PASS: attachment_missing_fail
+
+--- attachment_present_pass ---
+PASS: attachment_present_pass
+
+--- behavior_gates ---
+validate: no behavior=PASS
+

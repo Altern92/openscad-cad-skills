@@ -1,0 +1,4 @@
+Workspace C:\Users\<user>\AppData\Local\Temp\openscad-pipeline-control-8nnx84bv; 2 case(s)
+thinner_plate: PASS ok   thinner_plate                M4 / wrong size        dimensions=FAIL exit 1
+no_holes_declaration: PASS ok   no_holes_declaration         F1 opt-in gap          declarations=FAIL exit 1
+{'defects': 2, 'caught': 2, 'controls': 0, 'controls_passed': 0, 'incomplete': 0}

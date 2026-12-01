@@ -1,0 +1,24 @@
+[
+  {
+    "mode": "skill",
+    "exit": 0,
+    "completed": true,
+    "samples": 361,
+    "min_gap_mm": 0.06931685781000908,
+    "max_gap_mm": 0.07394615463825067,
+    "max_overlap_mm2": 0.0,
+    "measured_center_mm": 38.84528466967475,
+    "pinion_teeth": 11,
+    "spur_teeth": 66,
+    "reported_center_mm": 38.845284669675,
+    "reported_ratio": -0.16666666666666666,
+    "pass": true
+  },
+  {
+    "mode": "noskill",
+    "exit": 0,
+    "completed": true,
+    "pass": false,
+    "error": "pinion: bore is not 5 mm"
+  }
+]

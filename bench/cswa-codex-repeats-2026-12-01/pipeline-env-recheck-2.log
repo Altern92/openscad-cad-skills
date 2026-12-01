@@ -1,0 +1,6 @@
+Workspace C:\Users\<user>\AppData\Local\Temp\openscad-pipeline-control-joblotm5; 4 case(s)
+computed_default_omitted: PASS ok   computed_default_omitted     computed default       scad_lint=FAIL exit 1
+syntax_error: PASS ok   syntax_error                 render                 render=FAIL exit 1
+standoff_caps_hole: PASS ok   standoff_caps_hole           SSD board_shelf: standoffs after difference() topology=FAIL exit 1
+pocket_not_through: PASS ok   pocket_not_through           chain-20 / board_shelf: centered cut at z=-1 topology=FAIL exit 1
+{'defects': 4, 'caught': 4, 'controls': 0, 'controls_passed': 0, 'incomplete': 0}

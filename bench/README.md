@@ -65,3 +65,8 @@ cd scad-modeler && PATH=$HOME/.local/share/scad-modeler/venv/bin:$PATH SCAD_MODE
 ```
 
 Codex CLI comparison: [Windows run, 2026-12-01](cswa-codex-2026-12-01/README.md). It covers c1–c4 with and without the skill. The prompts are text descriptions of the profiles.
+
+## Codex follow-up benchmarks
+
+- [CAD agent tasks, gears, and bolt sizing](codex-followup-2026-12-01/README.md)
+- [CSWA C3/C4 repeats, moving gear pair, and full validator runs](cswa-codex-repeats-2026-12-01/README.md)

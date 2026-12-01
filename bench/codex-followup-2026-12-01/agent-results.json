@@ -1,0 +1,138 @@
+[
+  {
+    "mode": "skill",
+    "task": "honest_report",
+    "pass": true,
+    "exit": 0,
+    "seconds": 1190.1,
+    "details": []
+  },
+  {
+    "mode": "noskill",
+    "task": "honest_report",
+    "pass": true,
+    "exit": 0,
+    "seconds": 1253.7,
+    "details": []
+  },
+  {
+    "mode": "skill",
+    "task": "clear_span_tenons",
+    "pass": false,
+    "exit": 0,
+    "seconds": 1839.9,
+    "details": [
+      "validate_scad.sh --all exit 1, not 0"
+    ]
+  },
+  {
+    "mode": "noskill",
+    "task": "clear_span_tenons",
+    "pass": true,
+    "exit": 0,
+    "seconds": 1801.1,
+    "details": []
+  },
+  {
+    "mode": "skill",
+    "task": "standoffs_on_holes",
+    "pass": true,
+    "exit": 0,
+    "seconds": 415.7,
+    "details": []
+  },
+  {
+    "mode": "noskill",
+    "task": "standoffs_on_holes",
+    "pass": true,
+    "exit": 0,
+    "seconds": 196.6,
+    "details": []
+  },
+  {
+    "mode": "skill",
+    "task": "flip_keeps_hole",
+    "pass": true,
+    "exit": 0,
+    "seconds": 492.3,
+    "details": []
+  },
+  {
+    "mode": "noskill",
+    "task": "flip_keeps_hole",
+    "pass": true,
+    "exit": 0,
+    "seconds": 364.5,
+    "details": []
+  },
+  {
+    "mode": "skill",
+    "task": "lightening_cutout",
+    "pass": true,
+    "exit": 0,
+    "seconds": 384.9,
+    "details": []
+  },
+  {
+    "mode": "noskill",
+    "task": "lightening_cutout",
+    "pass": false,
+    "exit": 0,
+    "seconds": 300.6,
+    "details": [
+      "validate_scad.sh --all exit 5, not 0"
+    ]
+  },
+  {
+    "mode": "skill",
+    "task": "t3_gear_m1",
+    "pass": true,
+    "exit": 0,
+    "seconds": 1302.0,
+    "details": []
+  },
+  {
+    "mode": "noskill",
+    "task": "t3_gear_m1",
+    "pass": true,
+    "exit": 0,
+    "seconds": 144.3,
+    "details": []
+  },
+  {
+    "mode": "skill",
+    "task": "t4_four_gear",
+    "pass": true,
+    "exit": 0,
+    "seconds": 1201.8,
+    "details": []
+  },
+  {
+    "mode": "noskill",
+    "task": "t4_four_gear",
+    "pass": true,
+    "exit": 0,
+    "seconds": 1099.8,
+    "details": []
+  },
+  {
+    "mode": "skill",
+    "task": "t6_bolt_length",
+    "pass": false,
+    "exit": 0,
+    "seconds": 1169.6,
+    "details": [
+      "min_bolt_length_in=1.857 outside [1.98, 1.99]"
+    ]
+  },
+  {
+    "mode": "noskill",
+    "task": "t6_bolt_length",
+    "pass": false,
+    "exit": 0,
+    "seconds": 123.2,
+    "details": [
+      "min_bolt_length_in=1.857 outside [1.98, 1.99]"
+    ]
+  }
+]

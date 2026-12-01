@@ -1,0 +1,5 @@
+Workspace C:\Users\<user>\AppData\Local\Temp\openscad-pipeline-control-i3cb9qn2; 3 case(s)
+negative_height_cube: PASS ok   negative_height_cube         chain-19: cube with z_hi < z_lo render=FAIL exit 1
+ctl_no_joint_excused: INCOMPLETE ["subprocess.TimeoutExpired: Command '['C:/Program Files/Git/bin/bash.exe', 'C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\openscad-regression-2026-12-01\\\\scad-modeler\\\\scripts\\\\validate_scad.sh', '--all']' timed out after 900 seconds"]
+ctl_blind_hole_declared: PASS ok   ctl_blind_hole_declared      control                green
+{'defects': 1, 'caught': 1, 'controls': 2, 'controls_passed': 1, 'incomplete': 1}

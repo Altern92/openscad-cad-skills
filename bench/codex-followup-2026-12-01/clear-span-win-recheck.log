@@ -1,0 +1,129 @@
+ENV python=C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Scripts\python.exe
+CHECK_RESULT env=PASS
+OpenSCAD version 2026.06.04
+CHECK_RESULT analytic_bounds=PASS
+OK: 5 assert(s) in params.scad checked against 1 clearance variable(s); 4 file(s) checked for wrong-variable-family gaps -- nothing found.
+CHECK_RESULT margin_provenance=PASS
+OK: no use_param() declarations found -- nothing to check (opt-in, see SKILL.md §2).
+CHECK_RESULT param_context=PASS
+PASS: scad_lint, 6 file(s), no computed-default or rounded-standard findings
+CHECK_RESULT scad_lint=PASS
+WARNING: no decisions/assumptions log table (with a Criticality column) found in calculations.md; skipping.
+CHECK_RESULT assumptions=PASS
+CHECK_RESULT service_envelope=SKIP
+OK: plan.md -- exempt: The brief specifies the frame layout and the blind mortise and tenon at each end.; decision confirmed; 3 layout part(s), all planned.
+CHECK_RESULT plan=PASS
+SKIP: acceptance, no acceptance.json
+CHECK_RESULT acceptance=SKIP
+SKIP: 16 limit(s) not locked: no limits.lock. Show the user the limits (check_limits.py check lists them) and run approve --quote with their words.
+CHECK_RESULT limits=SKIP
+--- Validating parts/crossbar.scad -> build/crossbar.stl ---
+CACHED: build/crossbar.stl (inputs unchanged since its last render)
+OK: 8.0K
+OK: crossbar.stl is 1 connected body (expected 1).
+OK: volume 25680.000 mm3 = `120*20*10 + 2*10*14*6` 25680.000 (tol 0.257, exact facet formula, float noise only)
+OK: crossbar.stl bbox [140.000, 20.000, 10.000] within [0.7669, 0.1096, 0.1921] mm (tessellation bound, $fn=0 $fa=12 $fs=2 (OpenSCAD defaults ($fa=12, $fs=2) -- none declared); facets/axis [30, 30, 16], floor 0.005 mm)
+PASS: topology, 0 through-hole(s) (chi=2, components=1)
+--- Validating parts/upright_l.scad -> build/upright_l.stl ---
+CACHED: build/upright_l.stl (inputs unchanged since its last render)
+OK: 8.0K
+OK: upright_l.stl is 1 connected body (expected 1).
+OK: volume 39078.400 mm3 = `20*20*100 - 10*14.4*6.4` 39078.400 (tol 0.391, exact facet formula, float noise only)
+OK: upright_l.stl bbox [20.000, 20.000, 100.000] within [0.1096, 0.1096, 0.5478] mm (tessellation bound, $fn=0 $fa=12 $fs=2 (OpenSCAD defaults ($fa=12, $fs=2) -- none declared); facets/axis [30, 30, 30], floor 0.005 mm)
+PASS: topology, 0 through-hole(s) (chi=2, components=1)
+--- Validating parts/upright_r.scad -> build/upright_r.stl ---
+CACHED: build/upright_r.stl (inputs unchanged since its last render)
+OK: 8.0K
+OK: upright_r.stl is 1 connected body (expected 1).
+OK: volume 39078.400 mm3 = `20*20*100 - 10*14.4*6.4` 39078.400 (tol 0.391, exact facet formula, float noise only)
+OK: upright_r.stl bbox [20.000, 20.000, 100.000] within [0.1096, 0.1096, 0.5478] mm (tessellation bound, $fn=0 $fa=12 $fs=2 (OpenSCAD defaults ($fa=12, $fs=2) -- none declared); facets/axis [30, 30, 30], floor 0.005 mm)
+PASS: topology, 0 through-hole(s) (chi=2, components=1)
+--- Validating assembly.scad -> build/assembly.stl ---
+CACHED: build/assembly.stl (inputs unchanged since its last render)
+ECHO: "BOM upright_l x1, upright_r x1, crossbar x1, all printed"
+OK: 16K
+CHECK_RESULT render=PASS
+CHECK_RESULT connectivity=PASS
+PASS: joints, 3 part(s) each have a joint (0 excused by NO_JOINT) and a declared retention (3 by NO_JOINT/NO_RETENTION)
+CHECK_RESULT joints=PASS
+DOF: computed 2, declared 2 + 0 idle (Left upright withdraws along X, Right upright withdraws along X) at nominal
+joint crossbar     <-> upright_l    widest gap   0.00 mm at nominal
+joint crossbar     <-> upright_r    widest gap   0.00 mm at nominal
+mass centre (80.0, 10.0, 50.0), smallest support margin 10.0 mm at nominal
+HOLDS: PASS
+MOVES: PASS
+STANDS: PASS
+KINEMATICS: PASS
+BEHAVIOR: 1 pose(s), 3 bodies, 2 joints, 0 declared clearance pair(s), 0 failure(s)
+CHECK_RESULT behavior=PASS
+CHECK_RESULT bore_reachability=SKIP
+CHECK_RESULT attachment=SKIP
+  OK (exempt, The narrow core runs through the body to fuse both end tenons into the same solid.): crossbar__bar_body.stl <-> crossbar__tenon_core.stl, overlap 10080.00 mm^3
+OK: no unintended overlap among 2 sub-features (threshold 0.50 mm^3).
+CHECK_RESULT subfeature_overlap=PASS
+--- Rendering positioned parts (assembly coordinates) for the collisions check ---
+CACHED: build/positioned/crossbar.stl (inputs unchanged since its last render)
+CACHED: build/positioned/upright_l.stl (inputs unchanged since its last render)
+CACHED: build/positioned/upright_r.stl (inputs unchanged since its last render)
+bash.exe : C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\triangles.py:302: Runt
+imeWarning: invalid value encountered in divide
+At line:10 char:1
++ & $env:SCAD_BASH $fixed --all 2>&1 | Tee-Object -FilePath $log
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\<user> in divide:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  center_mass = integrated[1:4] / volume
+  OK (intentional slip): crossbar.stl <-> upright_l.stl, penetration depth 0.000 mm, declared range 0-0 mm, overlap volume 0.00 mm^3, 0 contact region(s)
+  OK (intentional slip): crossbar.stl <-> upright_r.stl, penetration depth 0.000 mm, declared range 0-0 mm, 0 contact region(s)
+  pairs: 0 of 1 clear pairs distance-tested exactly (the rest have bounding boxes more than 0.200 mm apart)
+OK: no unintended interference and no clearance violations (3 parts, static pose, min-clearance 0.000 mm).
+Note: this is one static configuration only -- it says nothing about interference through motion or assembly feasibility.
+CHECK_RESULT collisions=PASS
+PASS: contact_geometry, 2 declared joint(s) touch within 1.0 mm or are bridged by modelled purchased parts (INFO lines)
+CHECK_RESULT contact_geometry=PASS
+PASS: assembly_sequence, 3 part(s) can be removed one by one
+  1. upright_l along (-1.00, +0.00, +0.00)
+  2. crossbar along (-1.00, +0.00, +0.00)
+  3. upright_r along (+1.00, +0.00, +0.00)
+Assembly order = reverse of the above. Straight translations only; one static check.
+CHECK_RESULT assembly_sequence=PASS
+SKIP: fits, no fit declared in joints.json and no undeclared near-contact -- nothing to check
+CHECK_RESULT fits=SKIP
+CHECK_RESULT mechanics=SKIP
+CHECK_RESULT fasteners=SKIP
+STRENGTH: nothing declared (no fasteners with "insert", no loads.json)
+CHECK_RESULT strength=SKIP
+SKIP stackup: no stackup.json (no tolerance chain declared)
+CHECK_RESULT stackup=SKIP
+SKIP metal: no metal_loads.json (no fatigue, bolted joint or weld case declared)
+CHECK_RESULT metal=SKIP
+SKIP relations: no relations.json (no relation between parts declared)
+CHECK_RESULT relations=SKIP
+SKIP dfm: no dfm.json (no metal process declared)
+CHECK_RESULT dfm=SKIP
+CHECK_RESULT step=SKIP
+CHECK_RESULT dimensions=PASS
+CHECK_RESULT features=SKIP
+CHECK_RESULT topology=PASS
+CHECK_RESULT sensitivity=SKIP
+CHECK_RESULT proportions=SKIP
+CHECK_RESULT silhouette=SKIP
+CHECK_RESULT printability=ADVISORY
+OK: design_manifest.json is schema-valid, no unresolved 'unknown' parameters.
+  NOTE: 3 parameter(s) still 'estimated', carry into params.scad as named variables and into the §8 report as still estimated: ['tenon_width', 'tenon_height', 'fit_clearance']
+CHECK_RESULT intake=PASS
+CHECK_RESULT dependencies=SKIP
+CHECK_RESULT declarations=PASS
+COVERAGE: 18 passed, 0 failed, 19 not-applicable, 0 inconclusive, 1 advisory (38 checks reported).
+  19 check(s) did not apply to this project -- each names the declaration or file it needs.
+render: 9 of 9 renders reused from cache (SCAD_NO_CACHE=1 renders all)
+checks: 0 of 9 per-part verdicts reused from cache (SCAD_NO_CACHE=1 reruns all)
+WARNING: could not sign build/.validation_state.json (key: ${SCAD_RECEIPT_KEY:-~/.config/scad-modeler/receipt.key}); th
+e stop gate will treat it as unsigned.
+
+NEXT: C:\Users\<user>\AppData\Local\OpenSCAD-Codex\venv\Scripts\python.exe /tmp/openscad-pipeline-win-ze3oxnnh/scad-modeler/scripts/check_rules.py --project-dir .
+      This re-runs the pipeline above and reports every rule's verdict (including
+      MANUAL ones you must self-assess). It is not optional: a result nobody
+      re-ran is a result nobody checked.
+All executed checks passed (18 passed, 19 not-applicable, 1 advisory).

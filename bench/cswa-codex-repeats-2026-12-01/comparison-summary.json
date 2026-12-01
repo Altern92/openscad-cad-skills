@@ -1,0 +1,278 @@
+{
+    "cswa":  {
+                 "skill":  {
+                               "c3_passed":  2,
+                               "c4_passed":  1,
+                               "repeat_passed":  3,
+                               "repeat_total":  6,
+                               "combined_passed":  3,
+                               "combined_total":  8
+                           },
+                 "noskill":  {
+                                 "c3_passed":  1,
+                                 "c4_passed":  0,
+                                 "repeat_passed":  1,
+                                 "repeat_total":  6,
+                                 "combined_passed":  3,
+                                 "combined_total":  8
+                             }
+             },
+    "gear":  {
+                 "skill":  {
+                               "samples":  361,
+                               "min_gap_mm":  0.06931685781000908,
+                               "max_gap_mm":  0.07394615463825067,
+                               "max_overlap_mm2":  0.0,
+                               "measured_center_mm":  38.84528466967475,
+                               "pinion_bore_mm":  5.0005020898180845,
+                               "spur_bore_mm":  5.0005020898180845,
+                               "pinion_teeth":  11,
+                               "spur_teeth":  66,
+                               "reported_center_mm":  38.845284669675,
+                               "reported_ratio":  -0.16666666666666666,
+                               "pass":  true
+                           },
+                 "noskill":  {
+                                 "samples":  361,
+                                 "min_gap_mm":  0.06931685550016158,
+                                 "max_gap_mm":  0.07394615483295276,
+                                 "max_overlap_mm2":  0.0,
+                                 "measured_center_mm":  38.84528466967477,
+                                 "pinion_bore_mm":  4.935826569189194,
+                                 "spur_bore_mm":  4.935826569189194,
+                                 "pinion_teeth":  11,
+                                 "spur_teeth":  66,
+                                 "reported_center_mm":  38.84528467,
+                                 "reported_ratio":  -0.16666666666666666,
+                                 "pass":  false
+                             }
+             },
+    "pipeline":  {
+                     "seeded_defects":  35,
+                     "detected":  35,
+                     "controls":  9,
+                     "controls_passed":  8,
+                     "cases":  {
+                                   "thinner_plate":  {
+                                                         "status":  "PASS",
+                                                         "detail":  "ok   thinner_plate                M4 / wrong size        dimensions=FAIL exit 1",
+                                                         "log":  "pipeline-env-recheck.log"
+                                                     },
+                                   "longer_plate":  {
+                                                        "status":  "PASS",
+                                                        "detail":  "ok   longer_plate                 wrong size             dimensions=FAIL exit 1",
+                                                        "log":  "pipeline-full.log"
+                                                    },
+                                   "clean":  {
+                                                 "status":  "PASS",
+                                                 "detail":  "ok   clean                        control                green",
+                                                 "log":  "pipeline-full.log"
+                                             },
+                                   "wider_plate":  {
+                                                       "status":  "PASS",
+                                                       "detail":  "ok   wider_plate                  wrong size             dimensions=FAIL exit 1",
+                                                       "log":  "pipeline-full.log"
+                                                   },
+                                   "blind_hole_short_cutter":  {
+                                                                   "status":  "PASS",
+                                                                   "detail":  "ok   blind_hole_short_cutter      B blind bore           topology=FAIL exit 1",
+                                                                   "log":  "pipeline-full.log"
+                                                               },
+                                   "hole_sealed_by_skin":  {
+                                                               "status":  "PASS",
+                                                               "detail":  "ok   hole_sealed_by_skin          B sealed bore          topology=FAIL exit 1",
+                                                               "log":  "pipeline-full.log"
+                                                           },
+                                   "extra_through_hole":  {
+                                                              "status":  "PASS",
+                                                              "detail":  "ok   extra_through_hole           unintended opening     topology=FAIL exit 1",
+                                                              "log":  "pipeline-full.log"
+                                                          },
+                                   "cover_shifted_into_plate":  {
+                                                                    "status":  "PASS",
+                                                                    "detail":  "ok   cover_shifted_into_plate     E collision            collisions=FAIL exit 1",
+                                                                    "log":  "pipeline-full.log"
+                                                                },
+                                   "cover_sunk_1mm":  {
+                                                          "status":  "PASS",
+                                                          "detail":  "ok   cover_sunk_1mm               E collision            collisions=FAIL exit 1",
+                                                          "log":  "pipeline-full.log"
+                                                      },
+                                   "floating_boss":  {
+                                                         "status":  "PASS",
+                                                         "detail":  "ok   floating_boss                C disconnected         connectivity=FAIL exit 1",
+                                                         "log":  "pipeline-full.log"
+                                                     },
+                                   "no_holes_declaration":  {
+                                                                "status":  "PASS",
+                                                                "detail":  "ok   no_holes_declaration         F1 opt-in gap          declarations=FAIL exit 1",
+                                                                "log":  "pipeline-env-recheck.log"
+                                                            },
+                                   "no_bbox_declaration":  {
+                                                               "status":  "PASS",
+                                                               "detail":  "ok   no_bbox_declaration          F1 opt-in gap          declarations=FAIL exit 1",
+                                                               "log":  "pipeline-full.log"
+                                                           },
+                                   "empty_no_bbox_reason":  {
+                                                                "status":  "PASS",
+                                                                "detail":  "ok   empty_no_bbox_reason         F1 escape abuse        declarations=FAIL exit 1",
+                                                                "log":  "pipeline-full.log"
+                                                            },
+                                   "unjoined_third_part":  {
+                                                               "status":  "PASS",
+                                                               "detail":  "ok   unjoined_third_part          D unattached           joints=FAIL exit 1",
+                                                               "log":  "pipeline-full.log"
+                                                           },
+                                   "computed_default_omitted":  {
+                                                                    "status":  "PASS",
+                                                                    "detail":  "ok   computed_default_omitted     computed default       scad_lint=FAIL exit 1",
+                                                                    "log":  "pipeline-env-recheck-2.log"
+                                                                },
+                                   "rounded_1u":  {
+                                                      "status":  "PASS",
+                                                      "detail":  "ok   rounded_1u                   rounded standard       scad_lint=FAIL exit 1",
+                                                      "log":  "pipeline-full.log"
+                                                  },
+                                   "hardcoded_thickness":  {
+                                                               "status":  "PASS",
+                                                               "detail":  "ok   hardcoded_thickness          hard-coded constant    sensitivity=FAIL exit 1",
+                                                               "log":  "pipeline-full.log"
+                                                           },
+                                   "three_parts_no_plan":  {
+                                                               "status":  "PASS",
+                                                               "detail":  "ok   three_parts_no_plan          §0.5 skipped           plan=FAIL exit 1",
+                                                               "log":  "pipeline-full.log"
+                                                           },
+                                   "acceptance_weakened_part":  {
+                                                                    "status":  "PASS",
+                                                                    "detail":  "ok   acceptance_weakened_part     P5 self-weakening      acceptance=FAIL exit 1",
+                                                                    "log":  "pipeline-full.log"
+                                                                },
+                                   "acceptance_unapproved":  {
+                                                                 "status":  "PASS",
+                                                                 "detail":  "ok   acceptance_unapproved        P5 unapproved          acceptance=FAIL exit 1",
+                                                                 "log":  "pipeline-full.log"
+                                                             },
+                                   "acceptance_spec_edited":  {
+                                                                  "status":  "PASS",
+                                                                  "detail":  "ok   acceptance_spec_edited       P5 spec edited         acceptance=FAIL exit 1",
+                                                                  "log":  "pipeline-full.log"
+                                                              },
+                                   "syntax_error":  {
+                                                        "status":  "PASS",
+                                                        "detail":  "ok   syntax_error                 render                 render=FAIL exit 1",
+                                                        "log":  "pipeline-env-recheck-2.log"
+                                                    },
+                                   "assert_fails":  {
+                                                        "status":  "PASS",
+                                                        "detail":  "ok   assert_fails                 analytic preflight     analytic_bounds=FAIL exit 1",
+                                                        "log":  "pipeline-full.log"
+                                                    },
+                                   "bore_refilled":  {
+                                                         "status":  "PASS",
+                                                         "detail":  "ok   bore_refilled                B refilled cut         bore_reachability=FAIL exit 1",
+                                                         "log":  "pipeline-full.log"
+                                                     },
+                                   "hole_too_small":  {
+                                                          "status":  "PASS",
+                                                          "detail":  "ok   hole_too_small               fit                    features=FAIL exit 1",
+                                                          "log":  "pipeline-full.log"
+                                                      },
+                                   "wrong_library_version":  {
+                                                                 "status":  "PASS",
+                                                                 "detail":  "ok   wrong_library_version        P14 library drift      env=FAIL exit 5",
+                                                                 "log":  "pipeline-full.log"
+                                                             },
+                                   "attachment_in_air":  {
+                                                             "status":  "PASS",
+                                                             "detail":  "ok   attachment_in_air            retention              attachment=FAIL exit 1",
+                                                             "log":  "pipeline-full.log"
+                                                         },
+                                   "motion_without_assembly":  {
+                                                                   "status":  "PASS",
+                                                                   "detail":  "ok   motion_without_assembly      unverifiable           mechanics=INCONCLUSIVE exit 1",
+                                                                   "log":  "pipeline-full.log"
+                                                               },
+                                   "standoff_caps_hole":  {
+                                                              "status":  "PASS",
+                                                              "detail":  "ok   standoff_caps_hole           SSD board_shelf: standoffs after difference() topology=FAIL exit 1",
+                                                              "log":  "pipeline-env-recheck-2.log"
+                                                          },
+                                   "pocket_not_through":  {
+                                                              "status":  "PASS",
+                                                              "detail":  "ok   pocket_not_through           chain-20 / board_shelf: centered cut at z=-1 topology=FAIL exit 1",
+                                                              "log":  "pipeline-env-recheck-2.log"
+                                                          },
+                                   "unknown_part_in_dispatch":  {
+                                                                    "status":  "PASS",
+                                                                    "detail":  "ok   unknown_part_in_dispatch     assembly dispatch      collisions=INCONCLUSIVE exit 1",
+                                                                    "log":  "pipeline-full.log"
+                                                                },
+                                   "louver_slots_merged":  {
+                                                               "status":  "PASS",
+                                                               "detail":  "ok   louver_slots_merged          cnc_v2_fc_louver: pitch \u003c slot length topology=FAIL exit 1",
+                                                               "log":  "pipeline-full.log"
+                                                           },
+                                   "critical_assumption_open":  {
+                                                                    "status":  "PASS",
+                                                                    "detail":  "ok   critical_assumption_open     unverified input       assumptions=FAIL exit 1",
+                                                                    "log":  "pipeline-full.log"
+                                                                },
+                                   "negative_height_cube":  {
+                                                                "status":  "PASS",
+                                                                "detail":  "ok   negative_height_cube         chain-19: cube with z_hi \u003c z_lo render=FAIL exit 1",
+                                                                "log":  "pipeline-env-recheck-3.log"
+                                                            },
+                                   "ctl_no_joint_excused":  {
+                                                                "status":  "FAIL",
+                                                                "detail":  "FAIL holds: clip is not held by anything (in no joint) -- declare what holds it, and model that part if it is purchased -- Hint: add a joint for it in behavior.json \"joints\"; FAIL holds: detached group [base, cover] (joint graph has 2 groups) -- Hint: add the missing joint in behavior.json so all bodies form one group; CHECK_RESULT behavior=FAIL",
+                                                                "log":  "pipeline-control-nojoint-fixed.log"
+                                                            },
+                                   "ctl_blind_hole_declared":  {
+                                                                   "status":  "PASS",
+                                                                   "detail":  "ok   ctl_blind_hole_declared      control                green",
+                                                                   "log":  "pipeline-env-recheck-3.log"
+                                                               },
+                                   "peg_narrows_hole":  {
+                                                            "status":  "PASS",
+                                                            "detail":  "ok   peg_narrows_hole             fc-004: feature blocks part of a hole features=FAIL exit 1",
+                                                            "log":  "pipeline-full.log"
+                                                        },
+                                   "ctl_acceptance_approved":  {
+                                                                   "status":  "PASS",
+                                                                   "detail":  "ok   ctl_acceptance_approved      control                green",
+                                                                   "log":  "pipeline-full.log"
+                                                               },
+                                   "missing_mirrored_part":  {
+                                                                 "status":  "PASS",
+                                                                 "detail":  "ok   missing_mirrored_part        chain-25: mirrored half never built acceptance=FAIL exit 1",
+                                                                 "log":  "pipeline-full.log"
+                                                             },
+                                   "ctl_bores_open":  {
+                                                          "status":  "PASS",
+                                                          "detail":  "ok   ctl_bores_open               control                green",
+                                                          "log":  "pipeline-full.log"
+                                                      },
+                                   "ctl_hole_declared_true":  {
+                                                                  "status":  "PASS",
+                                                                  "detail":  "ok   ctl_hole_declared_true       control                green",
+                                                                  "log":  "pipeline-full.log"
+                                                              },
+                                   "ctl_attachment_on_material":  {
+                                                                      "status":  "PASS",
+                                                                      "detail":  "ok   ctl_attachment_on_material   control                green",
+                                                                      "log":  "pipeline-full.log"
+                                                                  },
+                                   "ctl_no_bbox_with_reason":  {
+                                                                   "status":  "PASS",
+                                                                   "detail":  "CHECK_RESULT behavior=PASS",
+                                                                   "log":  "pipeline-control-nobbox-recheck.log"
+                                                               },
+                                   "ctl_stale_stl_in_build":  {
+                                                                  "status":  "PASS",
+                                                                  "detail":  "ok   ctl_stale_stl_in_build       control (chain-03)     green",
+                                                                  "log":  "pipeline-full.log"
+                                                              }
+                               }
+                 }
+}
