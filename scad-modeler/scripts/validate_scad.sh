@@ -942,6 +942,9 @@ sys.exit(0 if motion else 1)
             shopt -s nullglob
             positioned_stls=()
             prlog="$(mktemp)"
+            # A12 (audit 2026-12-01): a part whose positioned render failed or was empty used to drop out
+            # silently and collisions passed on the rest. Every expected part is named here when missing.
+            missing_parts=""; exempt_parts=""
             for scad in ${parts[@]+"${parts[@]}"}; do
                 base="$(basename "${scad%.*}")"
                 pstl="$BUILD_DIR/positioned/$base.stl"
@@ -951,6 +954,11 @@ sys.exit(0 if motion else 1)
                 render_log < "$prlog"
                 if [ "$prc" -eq 0 ] && [ -s "$pstl" ]; then
                     positioned_stls+=("$pstl")
+                elif grep -qE '^[[:space:]]*(//|#)[[:space:]]*(PREVIEW_FILE|LIBRARY_FILE)' "$scad" || \
+                     case " $STEP_SKIPPED " in *" $scad "*) true ;; *) false ;; esac; then
+                    exempt_parts="$exempt_parts $base"   # not a positioned part, or already INCONCLUSIVE (P50)
+                else
+                    missing_parts="$missing_parts $base"
                 fi
             done
             # P26 / AC-21: LAYOUT instances that reuse a part file (mirror copies like upper_arm_l)
@@ -959,7 +967,7 @@ sys.exit(0 if motion else 1)
                 for inst in $(python3 -c 'import re,sys
 print(" ".join(dict.fromkeys(re.findall(r"^\s*\[\s*\"([A-Za-z0-9_]+)\"", open("layout.scad").read(), re.M))))'); do
                     pstl="$BUILD_DIR/positioned/$inst.stl"
-                    case " ${positioned_stls[*]-} " in *" $pstl "*) continue ;; esac
+                    case " ${positioned_stls[*]-} $missing_parts $exempt_parts " in *" $pstl "*|*" $inst "*) continue ;; esac
                     scad_render "$pstl" assembly.scad --backend="$BACKEND" --hardwarnings \
                         -D 'MODE="part"' -D "PART=\"$inst\"" >"$prlog" 2>&1
                     prc=$?
@@ -968,6 +976,7 @@ print(" ".join(dict.fromkeys(re.findall(r"^\s*\[\s*\"([A-Za-z0-9_]+)\"", open("l
                         positioned_stls+=("$pstl")
                     else
                         rm -f "$pstl"
+                        missing_parts="$missing_parts $inst"
                     fi
                 done
             fi
@@ -1039,7 +1048,7 @@ print(n if n >= 2 else 0)  # P26 / AC-4: one enclosure may span the assembly; co
                 mechanics_ran=1
             fi
 
-            if [ ${#positioned_stls[@]} -ge 2 ] && [ "$positioned_bogus" -eq 0 ]; then
+            if [ ${#positioned_stls[@]} -ge 2 ] && [ "$positioned_bogus" -eq 0 ] && [ -z "$missing_parts" ]; then
                 # Static collisions ALWAYS run on positioned parts. The
                 # declaration is optional: without it check_collisions.py still
                 # finds unintended interference and prints a stub to paste.
@@ -1123,6 +1132,15 @@ print(n if n >= 2 else 0)  # P26 / AC-4: one enclosure may span the assembly; co
                 # one printable part: nothing to collide with (P8 agent eval, 2026-11-01)
                 echo "CHECK_RESULT collisions=SKIP"
                 log_check "collisions" 0 "n/a" "SKIP: one printable part, no pair to check"
+            elif [ "$positioned_bogus" -eq 0 ] && [ -n "$missing_parts" ]; then
+                echo "WARNING: positioned render failed or was empty for:$missing_parts -- collisions and the checks on positioned parts did not run. Hint: assembly.scad's MODE=\"part\"/PART=\"<name>\" branch for each is empty or the render failed (see the render log above)." >&2
+                echo "CHECK_RESULT collisions=INCONCLUSIVE"
+                log_check "collisions" 0 "INCONCLUSIVE" "INCONCLUSIVE: no positioned STL for:$missing_parts (MODE/PART branch empty or render failed)"
+                if [ "$has_motion" = "yes" ]; then
+                    echo "CHECK_RESULT mechanics=FAIL"
+                    OVERALL_FAIL=1
+                    log_check "mechanics" 1 "validate_scad.sh --all" "FAIL: no positioned STL for:$missing_parts"
+                fi
             elif [ "$positioned_bogus" -eq 0 ]; then
                 echo "WARNING: fewer than 2 parts rendered via MODE=\"part\" -- collisions cannot run. Check that assembly.scad's MODE/PART switch matches SKILL.md §6 and that parts/*.scad basenames match layout.scad's part names." >&2
                 echo "CHECK_RESULT collisions=INCONCLUSIVE"
@@ -1606,21 +1624,32 @@ if [ -d "$BUILD_DIR" ] && [ -w "$BUILD_DIR" ]; then
         printf '"libs":%s,' "$(python3 "$SCRIPT_DIR/env_gate.py" --project-dir . --libs-json 2>/dev/null || echo '{}')"
         printf '"sources":{'
         first=1
-        lone=(); [[ "$MODE" == *.scad && "$MODE" != parts/* ]] && lone=("$MODE")
-        # root-level files the lone target use/includes (e.g. panel_lib.scad) were compiled by this run too
-        if [ ${#lone[@]} -gt 0 ] && [ -f "$MODE" ]; then
+        if [ "$MODE" = "--all" ]; then
+            srcs=(params.scad layout.scad assembly.scad parts/*.scad)
+            # root-level libraries the parts include as ../X.scad (e.g. panel_lib.scad) are compiled with them
             while IFS= read -r dep; do
-                [[ "$dep" == /* || "$dep" == */* ]] && continue
-                [ -f "$dep" ] && [ "$dep" != "$MODE" ] && lone+=("$dep")
-            done < <(grep -oE '^[[:space:]]*(use|include)[[:space:]]*<[^>]+>' "$MODE" | sed -E 's/.*<([^>]+)>/\1/')
-        fi
-        # root-level libraries the parts include as ../X.scad (e.g. panel_lib.scad) are compiled with them
-        if [ ${#lone[@]} -eq 0 ]; then
-            while IFS= read -r dep; do
-                [ -f "$dep" ] && lone+=("$dep")
+                [ -f "$dep" ] && srcs+=("$dep")
             done < <(cat parts/*.scad 2>/dev/null | grep -oE '^[[:space:]]*(use|include)[[:space:]]*<\.\./[^/>]+>' | sed -E 's/.*<\.\.\/([^>]+)>/\1/' | sort -u)
+        else
+            # A11 (audit 2026-12-01): a single-file run checked only $scad and what it use/includes; hashing
+            # every parts/*.scad here made the stop gate treat parts this run never looked at as validated.
+            srcs=()
+            while IFS= read -r dep; do [ -n "$dep" ] && srcs+=("$dep"); done < <(python3 - "$scad" <<'PYEOF'
+import os, re, sys
+inc = re.compile(r"^\s*(?:include|use)\s*<([^>]+)>", re.M)
+root = os.path.realpath("."); todo, seen = [os.path.realpath(sys.argv[1])], []
+while todo:
+    f = todo.pop()
+    if f in seen or not os.path.isfile(f) or not f.startswith(root + os.sep):
+        continue  # shortcut: library-path includes outside the project are not recorded (stop gate never asks)
+    seen.append(f)
+    todo += [os.path.realpath(os.path.join(os.path.dirname(f), n.strip()))
+             for n in inc.findall(open(f, encoding="utf-8", errors="replace").read())]
+print("\n".join(os.path.relpath(f, root) for f in seen))
+PYEOF
+)
         fi
-        for f in params.scad layout.scad assembly.scad parts/*.scad ${lone[@]+"${lone[@]}"}; do
+        for f in ${srcs[@]+"${srcs[@]}"}; do
             [ -f "$f" ] || continue
             h=$(shasum -a 256 "$f" 2>/dev/null | cut -d" " -f1)
             [ -n "$h" ] || continue
