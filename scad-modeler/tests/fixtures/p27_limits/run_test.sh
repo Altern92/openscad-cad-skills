@@ -21,6 +21,7 @@ P
 }
 t "clearance pair below the locked default" 'd["clearance"]["pairs"] = [{"a": "a", "b": "c", "min": 0.0}]' behavior.json
 t "ground.tol above the implicit 0.5" 'd["ground"]["tol"] = 50' behavior.json
+t "joint max_overlap_mm3 above the implicit 0.01" 'd["joints"][0]["max_overlap_mm3"] = 500' behavior.json   # audit A14
 t "interference hi above the implicit 0" 'd["contacts"][0]["expected_interference_mm"] = [0, 5.0]' joints.json
 t "force direction changed" 'd["cases"][0]["force_N"] = [45, 0, 0]' loads.json
 t "coarser motion step" 'd["motion"][0]["step_deg"] = 90' joints.json

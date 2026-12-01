@@ -730,11 +730,15 @@ sweep script for linkages `motion_sweep.py` cannot express (four-bars, steering 
 | Gate | FAIL when |
 |---|---|
 | HOLDS | a body is in no joint; a joint gap exceeds its `max_gap` at any pose; `max_gap` > 1.0 mm (fixed cap: model the bridging part); the joint graph splits, or a group does not reach a `ground` body |
-| MOVES | two non-joint bodies intersect > 0.01 mm³ at any pose; a `clearance.pairs` entry (or `default`) is undercut |
+| MOVES | two non-joint bodies intersect > 0.01 mm³ at any pose; two joint bodies intersect more than the joint's `max_overlap_mm3` (default 0.01) at any pose; a `clearance.pairs` entry (or `default`) is undercut |
 | STANDS (only with `ground`) | a ground body's lowest point is off `ground.z` by more than `tol`; the mass centre's XY leaves the convex hull of the ground-contact points (prints the margin) |
 
-Joint pairs may overlap (a ball in its cup, a screw in its insert). Renders are cached in
-`build/behavior/`, keyed on every `.scad` file's content. Exit 0 / 3 / 4 (usage: bad JSON, unknown
+Joint pairs may touch, not interpenetrate (audit A14: two jointed bodies overlapping 500 mm³ after the
+motion passed). A modelled-solid press fit, pin in its bore or screw in its insert declares
+`"max_overlap_mm3": V` with a non-empty `"derivation"` (as `joints.json` does for interference; without
+it exit 4); `check_limits.py` locks V (bigger = looser, implicit 0.01). Renders are cached in
+`build/behavior/` under `render_key.py`'s key (every included file incl. OPENSCADPATH / library dirs,
+OpenSCAD version; audit A10); `SCAD_NO_CACHE=1`, an unresolvable include or `import()` render fresh. Exit 0 / 3 / 4 (usage: bad JSON, unknown
 body). Not physics: no forces, friction or strength.
 
 ### Kinematics (P24, 2026-11-18)
@@ -1157,7 +1161,7 @@ Declare a fit on a `joints.json` contact (`peg` and `hole` are positioned part n
 
 The gates read their limits from files the agent writes, so one edited number turns a FAIL into a
 PASS. `check_limits.py check` lists every limit and which way is looser:
-- `behavior.json`: `max_gap`, `angle.max_deg`, `ground.tol` (bigger = looser); `clearance` (smaller);
+- `behavior.json`: `max_gap`, `max_overlap_mm3`, `angle.max_deg`, `ground.tol` (bigger = looser); `clearance` (smaller);
 - `loads.json`: `safety`, `|force_N|` (smaller = looser);
 - `joints.json`: interference range (wider), `min_clearance_mm` (smaller);
 - `attachments.json`: `min_material_mm` (smaller);

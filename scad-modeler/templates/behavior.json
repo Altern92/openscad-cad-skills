@@ -1,5 +1,5 @@
 {
-  "_comment": "P23 assembly behaviour (check_behavior.py). Every body = printed parts AND purchased vitamins (rod ends, pins, bearings, motors) positioned as in assembly.scad. joints: what holds each body, max_gap <= 1.0 mm (a bigger gap is a missing part). poses: every combination is rendered (-D). ground: optional, enables the stands gate. Delete this key. P24: joints may carry type (fixed|ball|revolute|slider), at, axis, angle {echo,max_deg,source}; dof declares the expected mobility.",
+  "_comment": "P23 assembly behaviour (check_behavior.py). Every body = printed parts AND purchased vitamins (rod ends, pins, bearings, motors) positioned as in assembly.scad. joints: what holds each body, max_gap <= 1.0 mm (a bigger gap is a missing part). poses: every combination is rendered (-D). ground: optional, enables the stands gate. Delete this key. P24: joints may carry type (fixed|ball|revolute|slider), at, axis, angle {echo,max_deg,source}; dof declares the expected mobility. Joint bodies may touch, not overlap: a press-fit pin modelled solid in its bore needs max_overlap_mm3 (mm3) + derivation on that joint.",
   "scad": "assembly.scad",
   "poses": {
     "ANGLE": [
