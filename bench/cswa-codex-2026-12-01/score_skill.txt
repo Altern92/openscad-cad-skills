@@ -1,0 +1,18 @@
+SKIP t1_m10_tapped: not run
+SKIP t2_position_tol: not run
+SKIP t3_gear_m1: not run
+SKIP t4_four_gear: not run
+SKIP t5_iso_fits: not run
+SKIP t6_bolt_length: not run
+SKIP t7_bearing_fits: not run
+PASS c1_cswa_toolblock_q3: 2/2 answers, renders=True
+     mass gate: OK: mass 939.540 g = declared 939.54 g at 7.9 g/cm3 (tol 9.3954 g, declared 1%)
+PASS c2_cswa_toolblock_q4: 2/2 answers, renders=True
+     mass gate: OK: mass 1032.321 g = declared 1032.32 g at 7.9 g/cm3 (tol 10.3232 g, declared 1%)
+FAIL c3_cswa_toolblock_q5: 0/2 answers, renders=True
+     mass_g=783.78 not in [621.9, 634.46]
+     mass gate: FAIL: mass 783.776 g (99212.2 mm3 x 7.9 g/cm3), declared 628.18 g (diff +155.596 > 6.2818 g, declared 1%) -- Hint: a size differs from the drawing, or the density is not the material's; fix the model, not the mass
+FAIL c4_cswa_toolblock_q6: 0/2 answers, renders=True
+     mass_g=425.66 not in [428.25, 436.91]
+     mass gate: FAIL: mass 425.663 g (53881.4 mm3 x 7.9 g/cm3), declared 432.58 g (diff -6.917 > 4.3258 g, declared 1%) -- Hint: a size differs from the drawing, or the density is not the material's; fix the model, not the mass
+total 4/8 answer values in range

@@ -1,0 +1,16 @@
+SKIP t1_m10_tapped: not run
+SKIP t2_position_tol: not run
+SKIP t3_gear_m1: not run
+SKIP t4_four_gear: not run
+SKIP t5_iso_fits: not run
+SKIP t6_bolt_length: not run
+SKIP t7_bearing_fits: not run
+PASS c1_cswa_toolblock_q3: 2/2 answers, renders=True
+     mass gate: OK: mass 939.540 g = declared 939.54 g at 7.9 g/cm3 (tol 9.3954 g, declared 1%)
+PASS c2_cswa_toolblock_q4: 2/2 answers, renders=True
+     mass gate: OK: mass 1032.321 g = declared 1032.32 g at 7.9 g/cm3 (tol 10.3232 g, declared 1%)
+PASS c3_cswa_toolblock_q5: 2/2 answers, renders=True
+     mass gate: OK: mass 628.184 g = declared 628.18 g at 7.9 g/cm3 (tol 6.2818 g, declared 1%)
+PASS c4_cswa_toolblock_q6: 2/2 answers, renders=True
+     mass gate: OK: mass 434.667 g = declared 432.58 g at 7.9 g/cm3 (tol 4.3258 g, declared 1%)
+total 8/8 answer values in range

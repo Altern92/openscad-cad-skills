@@ -64,6 +64,4 @@ cd scad-modeler && PATH=$HOME/.local/share/scad-modeler/venv/bin:$PATH SCAD_MODE
   bash ../bench/cswa/selftest.sh
 ```
 
-Not done: no agent run on c1–c4 yet (needs the maintainer's go-ahead; `run_bench.sh c1_cswa_toolblock_q3 ...` runs
-on the Claude subscription with `claude -p`, no API key). The prompts are text, so this measures text → model →
-mass; giving the agent the drawing image instead would need the PDF page, which we do not redistribute.
+Codex CLI comparison: [Windows run, 2026-12-01](cswa-codex-2026-12-01/README.md). It covers c1–c4 with and without the skill. The prompts are text descriptions of the profiles.
