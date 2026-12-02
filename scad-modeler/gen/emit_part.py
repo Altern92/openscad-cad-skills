@@ -21,11 +21,14 @@ Hole Ø values are NEVER written here: the generator passes only the designation
 ("M4"); the table lives in kit/lib.scad (AC-31).
 """
 import argparse
+import hashlib
 import json
 import math
 import re
 import os
 import sys
+import tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
@@ -256,7 +259,40 @@ def resolve_params(kind, params):
     return out
 
 
-def emit(doc, json_path, kit_root):
+def bundle_kit(kit_root, out_dir):
+    """Keep an immutable copy of the kit alongside the generated model so the project can move."""
+    root = Path(kit_root)
+    project_dir = Path(out_dir)
+    files = {path.relative_to(root): path.read_bytes()
+             for path in sorted(root.rglob("*.scad")) if path.is_file()}
+    if not files:
+        raise ValueError(f"no SCAD source files in kit directory {kit_root}")
+    digest = hashlib.sha256()
+    for path, data in files.items():
+        digest.update(path.as_posix().encode("utf-8") + b"\0")
+        digest.update(hashlib.sha256(data).digest())
+    destination = project_dir / "_genkit" / digest.hexdigest()[:16]
+    if not destination.is_dir():
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+            stage = Path(temp) / "kit"
+            stage.mkdir()
+            for path, data in files.items():
+                target = stage / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            try:
+                stage.rename(destination)
+            except OSError:
+                if not destination.is_dir():
+                    raise
+    for path, data in files.items():
+        if (destination / path).read_bytes() != data:
+            raise ValueError(f"generated kit snapshot was changed: {destination / path}")
+    return destination.relative_to(project_dir).as_posix()
+
+
+def emit(doc, json_path, kit_root, kit_include="_genkit"):
     kind = doc["kind"]
     spec = KINDS[kind]
     p = resolve_params(kind, doc["params"])
@@ -325,7 +361,6 @@ def emit(doc, json_path, kit_root):
             decls.append('// EXPECTED_HOLE: [%s, %s, %s, "Z", %s]' % (
                 fmt_num(x), fmt_num(y), fmt_num(z), fmt_num(hd)))
 
-    kit = os.path.abspath(kit_root)
     call_items = [
         (k, v) for k, v in p.items()
         if not (kind == "box" and k in ("hole", "inset") and p.get("hole", "") == "" and p.get("inset", 0) == 0)
@@ -334,8 +369,8 @@ def emit(doc, json_path, kit_root):
     lines = [
         f"// GENERATED: gen/emit_part.py from {json_path}",
         f"// kind: {kind}",
-        f"include <{os.path.join(kit, 'lib.scad')}>",
-        f"include <{os.path.join(kit, kind + '.scad')}>",
+        f"include <{kit_include}/lib.scad>",
+        f"include <{kit_include}/{kind}.scad>",
         "",
         *decls,
         "",
@@ -357,14 +392,18 @@ def emit_box_with_lid(doc, json_path, kit_root, out_path=None):
         "clearance": p["clearance"], "wall": p["wall"], "corner_r": p["corner_r"],
         "hole": p["hole"], "inset": p["inset"],
     }
-    box_scad = emit({"kind": "box", "params": box_params}, json_path, kit_root)
-    lid_scad = emit({"kind": "lid", "params": lid_params}, json_path, kit_root)
+    kit_include = "_genkit"
+    if out_path is not None:
+        abs_out = os.path.abspath(out_path)
+        proj_dir = os.path.dirname(abs_out) if abs_out.endswith(".scad") else abs_out
+        kit_include = bundle_kit(kit_root, proj_dir)
+    box_scad = emit({"kind": "box", "params": box_params}, json_path, kit_root, f"../{kit_include}")
+    lid_scad = emit({"kind": "lid", "params": lid_params}, json_path, kit_root, f"../{kit_include}")
     # retention rule (INC-2026-11-07-01): say what holds each part, not only that they touch
     box_scad += "\n// NO_RETENTION: base part, stands on the table; the lid closes onto it\n"
     lid_scad += ("\n// NO_RETENTION: held by 4 %s screws into the box corner posts\n" % p["hole"] if p["hole"]
                  else "\n// NO_RETENTION: rests on the box rim, lip keeps it from sliding (no screws)\n")
 
-    kit = os.path.abspath(kit_root)
     box_call = ", ".join(
         f"{k} = {fmt_param(v)}" for k, v in box_params.items()
         if not (k in ("hole", "inset") and box_params["hole"] == "" and box_params["inset"] == 0)
@@ -373,9 +412,9 @@ def emit_box_with_lid(doc, json_path, kit_root, out_path=None):
     asm_scad = "\n".join([
         f"// GENERATED: gen/emit_part.py from {json_path}",
         "// kind: box_with_lid (2-part assembly)",
-        f"include <{os.path.join(kit, 'lib.scad')}>",
-        f"include <{os.path.join(kit, 'box.scad')}>",
-        f"include <{os.path.join(kit, 'lid.scad')}>",
+        f"include <{kit_include}/lib.scad>",
+        f"include <{kit_include}/box.scad>",
+        f"include <{kit_include}/lid.scad>",
         "",
         "$fn = 64;",
         f"BOX_H = {fmt_num(p['h'])};",
@@ -422,8 +461,6 @@ def emit_box_with_lid(doc, json_path, kit_root, out_path=None):
         "ground": {"z": 0, "bodies": ["box"], "tol": 0.05},
     }
     if out_path is not None:
-        abs_out = os.path.abspath(out_path)
-        proj_dir = os.path.dirname(abs_out) if abs_out.endswith(".scad") else abs_out
         parts_dir = os.path.join(proj_dir, "parts")
         os.makedirs(parts_dir, exist_ok=True)
         with open(os.path.join(parts_dir, "box.scad"), "w", encoding="utf-8") as fh:
@@ -458,7 +495,7 @@ def main(argv):
     ap.add_argument("json", help="requirements.json file")
     ap.add_argument("-o", "--output", help="where to write the .scad (required unless --check)")
     ap.add_argument("--kit-root", default=DEFAULT_KIT,
-                    help="kit/ directory (default: <project>/kit)")
+                    help="kit/ SCAD sources bundled with the output (default: <project>/kit)")
     ap.add_argument("--check", action="store_true",
                     help="only check the input; write nothing (AC-33)")
     args = ap.parse_args(argv)
@@ -521,22 +558,28 @@ def main(argv):
             print(f"FAIL {args.json}: lid lip {params['lip']:g} mm exceeds usable cavity depth {depth:g} mm "
                   "(box height minus floor thickness)", file=sys.stderr)
             return 4
-        emit_box_with_lid(doc, args.json, args.kit_root,
-                          None if args.check else args.output)
+        try:
+            emit_box_with_lid(doc, args.json, args.kit_root, None if args.check else args.output)
+        except (OSError, ValueError) as exc:
+            print(f"FAIL {args.json}: {exc}", file=sys.stderr)
+            return 4
+        if not args.check:
+            print(f"OK {args.output} (kind={kind}, parts=box+lid)")
+        return 0
+
+    try:
+        # --check still validates the part declarations and never creates an output directory.
         if args.check:
+            emit(doc, args.json, args.kit_root)
             return 0
-        print(f"OK {args.output} (kind={kind}, parts=box+lid)")
-        return 0
-
-    text = emit(doc, args.json, args.kit_root)
-
-    if args.check:
-        return 0
-
-    out_dir = os.path.dirname(os.path.abspath(args.output))
-    os.makedirs(out_dir, exist_ok=True)
-    with open(args.output, "w", encoding="utf-8") as fh:
-        fh.write(text)
+        out_dir = os.path.dirname(os.path.abspath(args.output))
+        kit_include = bundle_kit(args.kit_root, out_dir)
+        text = emit(doc, args.json, args.kit_root, kit_include)
+        with open(args.output, "w", encoding="utf-8") as fh:
+            fh.write(text)
+    except (OSError, ValueError) as exc:
+        print(f"FAIL {args.json}: {exc}", file=sys.stderr)
+        return 4
     print(f"OK {args.output} (kind={kind})")
     return 0
 

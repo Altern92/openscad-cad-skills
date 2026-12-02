@@ -292,7 +292,7 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
 - [ ] **P66 Validation record v2 (plan §4.5, A11 rest, A17).** Part and assembly records separate; hashes via Python
   hashlib (Git Bash had no `shasum` and signed an empty `sources`); checker version in the record so a changed
   checker invalidates only its own results, not the render.
-- [ ] **P67 GenKit input contract (A01, A06, A07, A08).** Separate `genkit_input.json` from `design_manifest.json`
+- [x] **P67 GenKit input contract (A01, A06, A07, A08).** (PR #8) Separate `genkit_input.json` from `design_manifest.json`
   (today GenKit --check passes a file check_intake rejects); lid lip deeper than the box cavity rejected before
   writing (814 mm³ overlap passed --check); relative include paths (absolute paths break a moved project); bad JSON
   (array, NaN, wrong kind) exits 4, not a traceback.
@@ -336,4 +336,3 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 - [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
 - [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.
-

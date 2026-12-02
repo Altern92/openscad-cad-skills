@@ -1,12 +1,14 @@
 """GenKit input errors must fail without writing a project."""
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
-EMITTER = Path(__file__).resolve().parents[2] / "gen/emit_part.py"
+EMITTER = Path(os.environ.get("GENKIT_TEST_EMITTER", Path(__file__).resolve().parents[2] / "gen/emit_part.py"))
 SOURCE = {"brief": "Box with lid", "date": "2026-12-02"}
 
 
@@ -47,6 +49,34 @@ class InputContractTest(unittest.TestCase):
         result, wrote = self.generate(json.dumps(spec))
         self.assertEqual(result.returncode, 0)
         self.assertTrue(wrote)
+
+
+    def test_project_moves_without_source_kit(self):
+        for kind, params, names in (
+            ("plate", {"w": 20, "d": 20, "t": 4}, ("part.scad",)),
+            ("box_with_lid", {"w": 24, "d": 24, "h": 12}, ("assembly.scad", "parts/box.scad", "parts/lid.scad")),
+        ):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as work:
+                root = Path(work)
+                kit = root / "original kit"
+                shutil.copytree(EMITTER.parents[1] / "kit", kit)
+                request = root / "genkit_input.json"
+                request.write_text(json.dumps({"version": 1, "kind": kind, "params": params, "source": SOURCE}),
+                                   encoding="utf-8")
+                project = root / "generated"
+                output = project / names[0]
+                result = subprocess.run([sys.executable, str(EMITTER), str(request), "--kit-root", str(kit),
+                                         "-o", str(output)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                kit.rename(root / "removed kit")
+                moved = project.rename(root / "moved project")
+                for name in names:
+                    model = moved / name
+                    mesh = model.with_suffix(".stl")
+                    result = subprocess.run([os.environ.get("OPENSCAD", "openscad"), "--hardwarnings",
+                                             "-o", str(mesh), str(model)], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertGreater(mesh.stat().st_size, 0)
 
 
 if __name__ == "__main__":
