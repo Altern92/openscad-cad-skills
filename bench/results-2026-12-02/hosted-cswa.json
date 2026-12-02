@@ -1,0 +1,181 @@
+{
+  "baseline": "e32f86051cdff4378f73fd6845d5be6c7264bab2",
+  "model": "gpt-6.2-sol",
+  "runtime": "hosted_codex_subagent",
+  "completed": 9,
+  "planned": 24,
+  "measurement_note": "Hosted trial outcomes. The original CLI remained unauthenticated. No comparable CLI timing, shell-command or render telemetry is available.",
+  "rows": [
+    {
+      "task": "c1_cswa_toolblock_q3",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 1,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 939.539568,
+      "mesh_mass_g": 939.539736549058,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 939.540 g = declared 939.54 g at 7.9 g/cm3 (tol 9.3954 g, declared 1%)"
+      ]
+    },
+    {
+      "task": "c2_cswa_toolblock_q4",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 1,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 1032.320677,
+      "mesh_mass_g": 1032.3208117248207,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 1032.321 g = declared 1032.32 g at 7.9 g/cm3 (tol 10.3232 g, declared 1%)"
+      ]
+    },
+    {
+      "task": "c3_cswa_toolblock_q5",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 1,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 628.183,
+      "mesh_mass_g": 628.1840423190438,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 628.184 g = declared 628.18 g at 7.9 g/cm3 (tol 6.2818 g, declared 1%)"
+      ]
+    },
+    {
+      "task": "c4_cswa_toolblock_q6",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 1,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 434.6672,
+      "mesh_mass_g": 434.66717557053994,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 434.667 g = declared 432.58 g at 7.9 g/cm3 (tol 4.3258 g, declared 1%)"
+      ]
+    },
+    {
+      "task": "c1_cswa_toolblock_q3",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 1,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 939.539568,
+      "mesh_mass_g": 939.539736549058,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 939.540 g = declared 939.54 g at 7.9 g/cm3 (tol 9.3954 g, declared 1%)"
+      ]
+    },
+    {
+      "task": "c2_cswa_toolblock_q4",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 1,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 1032.320677,
+      "mesh_mass_g": 1032.3208825600327,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 1032.321 g = declared 1032.32 g at 7.9 g/cm3 (tol 10.3232 g, declared 1%)"
+      ]
+    },
+    {
+      "task": "c3_cswa_toolblock_q5",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 1,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 628.1834,
+      "mesh_mass_g": 628.1847416284364,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 628.185 g = declared 628.18 g at 7.9 g/cm3 (tol 6.2818 g, declared 1%)"
+      ]
+    },
+    {
+      "task": "c4_cswa_toolblock_q6",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 1,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 434.66711,
+      "mesh_mass_g": 434.66741098259666,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 434.667 g = declared 432.58 g at 7.9 g/cm3 (tol 4.3258 g, declared 1%)"
+      ]
+    },
+    {
+      "task": "c1_cswa_toolblock_q3",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "replicate": 2,
+      "answer_points": 1,
+      "answer_max": 1,
+      "rendered": true,
+      "mesh_pass": true,
+      "reported_mass_g": 939.539568,
+      "mesh_mass_g": 939.539736549058,
+      "full_pass": true,
+      "notes": [
+        "OK: mass 939.540 g = declared 939.54 g at 7.9 g/cm3 (tol 9.3954 g, declared 1%)"
+      ]
+    }
+  ]
+}
