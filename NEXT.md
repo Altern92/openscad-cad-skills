@@ -331,7 +331,7 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 - [ ] **P78 Seat obstruction, rotated slab (A6/A8 rest).** Obstruction at the seat shrinks the inferred bore width;
   a rotated plain slab reads as a feature.
 - [ ] **P79 Bevel undercut warning (P32 rest).** z/cosγ < 2/sin²α.
-- [ ] **P80 Vents under 3.5 mm (P38 rest).** A cavity vented only by a small hole passes today.
+- [x] **P80 Vents under 3.5 mm (P38 rest).** (PR #15) A cavity vented only by a small hole passes today.
 - [ ] **P81 Nut against the parts (P41 rest).** Nut inside material or without a seat.
 - [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
