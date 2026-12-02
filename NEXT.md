@@ -6,7 +6,7 @@ This file lists only open work. Done items and their history are archived:
 root cause) and [`docs/archive/NEXT_2026-11-27.md`](docs/archive/NEXT_2026-11-27.md) (P1–P29). Item IDs
 cited in code, specs and `INCIDENTS.json` refer to those files.
 
-**State:** 68e4379 (shaft and spring load cases) pushed and deployed (canonical 158/158); P43–P49 done in dev (below), P50 spike done.
+**State:** edf7bec pushed and deployed (canonical 191/191): audit fixes A10–A14, A21. Open work: §4, §5; agent order in `bench/AGENT_WORK_QUEUE_2026-12-02.md`.
 
 **Workflow for every code item:** `feature-loop`: Acceptance Criteria → maintainer approval → TDD →
 fresh-context review → `scad-modeler/tests/run_all.sh` green in dev and via `~/.claude/skills` →
@@ -316,3 +316,24 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
   UTF-8 BOM in answer.json, reject duplicate keys. Same fresh-export rule for `bench/agent_eval.py` render() and
   `bench/cswa-codex-repeats-2026-12-01/gear_pair.py` section() (fixed output paths today). Record skill commit and
   scorer commit separately; mark resumed `result.json` / `finished.json` rows as historical when the scorer changed.
+
+## 5. New items for the external agent (2026-12-02)
+
+Order, file ownership and acceptance per item: `bench/AGENT_WORK_QUEUE_2026-12-02.md`. A10–A14 and A21 are fixed on
+main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P66 above.
+
+- [ ] **P74 Install from the git tree (A18).** install.sh copies the working dir: an untracked file ships with a commit
+  label; needs rsync (missing in Git Bash). Package from tracked files only, reproducible file list and hashes.
+- [ ] **P75 Drawing open ends (P57 rest).** `hole_centre` parity negative case, hole Ø in detail views, edges behind cut.
+- [ ] **P76 Approval status (A16).** Checksum state and human-approval state shown apart; no human action = waiting.
+- [ ] **P77 Bench status accounting (A25).** Declared expected gate/status/exit per case; env exit 5 never "killed";
+  unmutated control first; first try and recheck kept as separate rows.
+- [ ] **P78 Seat obstruction, rotated slab (A6/A8 rest).** Obstruction at the seat shrinks the inferred bore width;
+  a rotated plain slab reads as a feature.
+- [ ] **P79 Bevel undercut warning (P32 rest).** z/cosγ < 2/sin²α.
+- [ ] **P80 Vents under 3.5 mm (P38 rest).** A cavity vented only by a small hole passes today.
+- [ ] **P81 Nut against the parts (P41 rest).** Nut inside material or without a seat.
+- [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
+  re-validate every example.
+- [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.
+
