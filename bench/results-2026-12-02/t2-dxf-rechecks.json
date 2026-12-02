@@ -1,0 +1,33 @@
+{
+  "base": "e32f86051cdff4378f73fd6845d5be6c7264bab2",
+  "rechecks": [
+    {
+      "fixture": "drawing_bom",
+      "attempt": "primary",
+      "status": "ENV-ERROR",
+      "exit": 1,
+      "detail": "ModuleNotFoundError: ezdxf"
+    },
+    {
+      "fixture": "drawing_bom",
+      "attempt": "temporary ezdxf recheck",
+      "status": "PASS",
+      "exit": 0,
+      "ezdxf": "1.4.5"
+    },
+    {
+      "fixture": "drawing_details",
+      "attempt": "primary",
+      "status": "ENV-ERROR",
+      "exit": 1,
+      "detail": "ModuleNotFoundError: ezdxf"
+    },
+    {
+      "fixture": "drawing_details",
+      "attempt": "temporary ezdxf recheck",
+      "status": "PASS",
+      "exit": 0,
+      "ezdxf": "1.4.5"
+    }
+  ]
+}
