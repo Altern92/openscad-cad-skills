@@ -5,7 +5,7 @@ Key = OpenSCAD version string + the openscad arguments (backend, flags, every -D
 every file it include<>s / use<>s, recursively: the resolved path and its bytes. An include is resolved the
 way OpenSCAD does it: next to the including file, then OPENSCADPATH and the default library dirs
 (doctor.library_search_paths). No key (exit 1) when an include cannot be resolved or the file reads other
-files (import(), surface()): those renders always run. A stale STL is the one failure this must never have.
+files (import(), surface()) or uses random numbers or system fonts. Those renders always run.
 
 Usage (validate_scad.sh calls hit / store around each render; KF is <stl dir>/.cache/<stl name>):
   render_key.py key SCAD [ARGS...]            print the key, exit 1 if the render is not cacheable
@@ -24,6 +24,7 @@ from doctor import library_search_paths  # noqa: E402
 
 INCLUDE = re.compile(rb"\b(?:include|use)\s*<([^>]*)>")
 READS_FILES = re.compile(rb"\b(?:import|surface)\s*\(")
+UNCACHEABLE = re.compile(rb"\b(rands|text|textmetrics)\s*\(")
 
 
 def resolve(name, here, libs):
@@ -53,6 +54,12 @@ def key(scad, args):
         data = open(f, "rb").read()
         # shortcut: a file that reads meshes/images is never cached; key their bytes if that ever costs time
         if READS_FILES.search(data):
+            return None
+        dynamic = UNCACHEABLE.search(data)
+        if dynamic:
+            name = dynamic.group(1).decode("ascii")
+            print(f"Render cache bypass: {name}() in {os.path.basename(f)} uses randomness or external fonts",
+                  file=sys.stderr)
             return None
         h.update(f.encode() + b"\0" + hashlib.sha256(data).digest())
         for name in INCLUDE.findall(data):

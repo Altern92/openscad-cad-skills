@@ -10,6 +10,8 @@ bash bench/run_bench.sh            # all tasks not yet run (resumable); BENCH_MO
 python3 bench/score.py             # score bench/runs/
 ```
 
+Each new run writes a run-spec.json under its task directory with the requested model, CLI version, available installed skill revision, scorer revision, and SHA-256 fingerprints of the prompt and scorer. Unsupplied or undiscoverable fields are null. Historical results keep their original provenance.
+
 ## Result 2026-11-28 (Opus 5.5, Claude Code 2.1.325, skills at 4271c78, one run each)
 
 | Task | Skill | Values in range | Renders | Time | Cost (API-equivalent) |

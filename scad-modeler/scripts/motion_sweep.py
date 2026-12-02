@@ -788,6 +788,11 @@ def run_motion(motion, meshes, paths, contacts, step_override, verbose=True):
     lo0, hi0 = lo, hi
 
     period = sweep_period(motion)
+    if period and (min_clear > 0.0 or any(value > 0.0 for value in req.values())):
+        # Sampled approximate symmetry cannot certify a specified minimum gap.
+        if verbose:
+            print("  gear periodicity refused: minimum clearance requires the full range")
+        period = None
     if period and period < (hi - lo) and not all(symmetric_under(meshes[d["_path"]], d, period) for d in drivers):
         # P27 / AC-5: `teeth` is a claim; a part that does not repeat every pitch gets the full sweep
         if verbose:

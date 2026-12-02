@@ -20,7 +20,9 @@ true exterior surface").
 
 This does a point-containment scan along each declared bore's own axis,
 from a point outside the part to the bore's seat position, and fails if any
-sampled point along that path is inside the solid mesh.
+sampled point along that path is inside the solid mesh. A declared
+"diameter" also checks a 3D gauge over that entire segment, catching features
+that lie between the centreline and perimeter rays.
 
 Declare each bore to check in a JSON file passed with --bores:
 
@@ -55,6 +57,7 @@ Exit codes:
     0  pass -- every declared bore's path is clear along its whole segment.
     3  fail -- at least one declared bore is blocked by solid material.
     4  usage/runtime error (missing file, no matching part, bad declaration).
+    5  inconclusive (the specified 3D gauge could not be measured).
 """
 import argparse
 import json
@@ -65,6 +68,7 @@ import sys
 EXIT_OK = 0
 EXIT_FAIL = 3
 EXIT_USAGE = 4
+EXIT_INCONCLUSIVE = 5
 
 try:
     import numpy as np
@@ -151,6 +155,14 @@ def seat_diameter(m, axis_pts, d, n=72):
     return None
 
 
+def gauge_overlap(mesh, start, end, diameter, radial_allowance=0.01):
+    """Volume of material within the nominal gauge, with the same radial allowance as the ray check."""
+    gauge = trimesh.creation.cylinder(radius=diameter / 2 - radial_allowance,
+                                      segment=np.array([start, end]), sections=96)
+    overlap = trimesh.boolean.intersection([mesh, gauge], engine="manifold")
+    return abs(float(overlap.volume))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                       formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -203,6 +215,12 @@ def main():
                 hit = m.ray.intersects_location(s0[None, :], dvec[None, :], multiple_hits=False)[0][0]
                 blocked = hit[None, :]
             dia = entry.get("diameter")
+            declared_diameter = dia is not None
+            if declared_diameter:
+                if isinstance(dia, bool) or not isinstance(dia, (int, float)) or not math.isfinite(dia) or dia <= 0.02 or not length:
+                    print(f"ERROR: bore '{entry['name']}' needs a finite diameter above 0.02 mm and different endpoints",
+                          file=sys.stderr)
+                    return EXIT_USAGE
             if dia is None and not len(blocked) and length:
                 dia = seat_diameter(m, axis_pts, dvec)
                 if dia is None:
@@ -217,6 +235,19 @@ def main():
                 failures.append(f"BLOCKED: '{entry['name']}' in {os.path.basename(stl_path)} -- narrower than the {kind} "
                                 f"diameter {dia:g}: a ray at radius {float(dia) / 2:g} mm from the axis hits material before the seat")
                 continue
+            if declared_diameter and not len(blocked):
+                try:
+                    volume = gauge_overlap(m, s0, e0, float(dia))
+                except (ImportError, ValueError, RuntimeError) as exc:
+                    print(f"INCONCLUSIVE: could not measure the 3D gauge for '{entry['name']}': {exc}", file=sys.stderr)
+                    return EXIT_INCONCLUSIVE
+                if not math.isfinite(volume):
+                    print(f"INCONCLUSIVE: non-finite 3D gauge volume for '{entry['name']}'", file=sys.stderr)
+                    return EXIT_INCONCLUSIVE
+                if volume > 1e-6:
+                    failures.append(f"BLOCKED: '{entry['name']}' in {os.path.basename(stl_path)} -- "
+                                    f"3D gauge of diameter {dia:g} mm intersects {volume:.6g} mm? of material")
+                    continue
             if len(blocked) > 0:
                 first = blocked[0]
                 failures.append(

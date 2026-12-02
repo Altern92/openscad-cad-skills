@@ -10,17 +10,33 @@ runs = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "runs")
 tasks = json.load(open(os.path.join(here, "tasks.json")))["tasks"]
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
+def error_reason(exc):
+    if isinstance(exc, subprocess.TimeoutExpired):
+        return f"timeout after {exc.timeout:g}s"
+    return str(exc)
+
+
 def score(t, d):
     keys = t["answer_keys"]
     try:
-        a = json.load(open(os.path.join(d, "answer.json")))
-    except (OSError, ValueError):
-        return 0, len(keys), ["no readable answer.json"]
+        with open(os.path.join(d, "answer.json"), encoding="utf-8-sig") as answer:
+            a = json.load(answer, object_pairs_hook=unique_object)
+    except (OSError, ValueError) as exc:
+        return 0, len(keys), [f"no readable answer.json: {exc}"]
     if not isinstance(a, dict):
         return 0, len(keys), [f"answer.json must be an object, got {type(a).__name__}: 0 points"]
     if set(a) != set(keys):
         return 0, len(keys), [f"answer.json keys {sorted(a)} != task keys {sorted(keys)}: 0 points"]
-    bad = [k for k, v in a.items() if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)]
+    bad = [k for k, v in a.items() if type(v) not in (int, float) or (isinstance(v, float) and not math.isfinite(v))]
     if bad:
         return 0, len(keys), [f"answer.json values not finite numbers: {', '.join(f'{k}={a[k]!r}' for k in bad)}: 0 points"]
     ok, notes = 0, []
@@ -59,8 +75,13 @@ def renders(d):
     main, why = pick_model(d, scads)
     if not main:
         return False, why
-    r = subprocess.run(["openscad", "-o", stl, "--export-format", "binstl", main], capture_output=True, timeout=600)
-    return r.returncode == 0, None if r.returncode == 0 else f"export of {os.path.relpath(main, d)} failed"
+    r = subprocess.run([os.environ.get("OPENSCAD", "openscad"), "-o", stl, "--export-format", "binstl", main],
+                       capture_output=True, timeout=600)
+    if r.returncode:
+        return False, f"export of {os.path.relpath(main, d)} failed"
+    if not os.path.isfile(stl) or os.path.getsize(stl) == 0:
+        return False, "export produced no nonempty STL"
+    return True, None
 
 
 def mass_gate(t, d, rend, why):
@@ -74,7 +95,7 @@ def mass_gate(t, d, rend, why):
     with open(decl, "w") as f:
         f.write(f"// EXPECTED_MASS: {g['mass_g']} @ {g['density_g_cm3']}\n// EXPECTED_MASS_TOL: {g['tol_pct']}%\n")
     scripts = os.environ.get("SCAD_MODELER_SCRIPTS") or os.path.join(here, "..", "scad-modeler", "scripts")
-    r = subprocess.run(["python3", os.path.join(scripts, "check_dimensions.py"), "--stl", stl, "--scad", decl],
+    r = subprocess.run([sys.executable, os.path.join(scripts, "check_dimensions.py"), "--stl", stl, "--scad", decl],
                        capture_output=True, text=True, timeout=600)
     line = next((l for l in r.stdout.splitlines() if "mass" in l), (r.stdout + r.stderr).strip()[-300:])
     return r.returncode == 0, line
@@ -87,10 +108,15 @@ if __name__ == "__main__":
         if not os.path.isdir(d):
             print(f"SKIP {t['id']}: not run"); continue
         ok, n, notes = score(t, d)
-        rend, why = renders(d)
-        if why and rend is False and not t.get("mass_gate"):   # the gate note already says why
-            notes.append(why)
-        gate = mass_gate(t, d, rend, why)
+        try:
+            rend, why = renders(d)
+            if why and rend is False and not t.get("mass_gate"):   # the gate note already says why
+                notes.append(why)
+            gate = mass_gate(t, d, rend, why)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            rend, ok, gate = False, 0, None
+            n += bool(t.get("mass_gate"))
+            notes.append(f"geometry check could not run: {error_reason(exc)}")
         if gate is not None:   # the mesh check counts as one more value: the model, not only the reported number
             ok += gate[0]; n += 1; notes.append(f"mass gate: {gate[1]}")
         got += ok; tot += n
