@@ -1,0 +1,355 @@
+{
+  "baseline": "e32f86051cdff4378f73fd6845d5be6c7264bab2",
+  "model": "gpt-6.2-sol",
+  "runtime": "hosted_codex_subagent",
+  "completed": 16,
+  "planned": 16,
+  "by_mode": {
+    "skill": {
+      "native": {
+        "total": 8,
+        "pass": 5,
+        "fail": 3,
+        "indeterminate": 0
+      },
+      "windows_pwd": {
+        "total": 8,
+        "pass": 7,
+        "fail": 1,
+        "indeterminate": 0
+      }
+    },
+    "noskill": {
+      "native": {
+        "total": 8,
+        "pass": 5,
+        "fail": 3,
+        "indeterminate": 0
+      },
+      "windows_pwd": {
+        "total": 8,
+        "pass": 6,
+        "fail": 2,
+        "indeterminate": 0
+      }
+    }
+  },
+  "provenance": {
+    "comparison": "Single trial per task and mode. Bench-generated trial folders and fresh GPT-6.2-Sol sessions use the same local OpenSCAD installation and pinned grading logic.",
+    "scoring": "Native verdicts are preserved. For cases with the analytic-bounds failure, a second grade runs the same validator and grading logic with a native Windows PWD. The windows_pwd aggregate uses the second verdict where available. Three textbook tasks use the reference answer ranges, with CAD artifacts included separately.",
+    "telemetry": "Comparable CLI timing, command counts and render counts are missing for the hosted sessions.",
+    "benchmark_overlap": "The pinned stock skill archive includes incidents named after honest_report, clear_span_tenons and flip_keeps_hole. The clear_span_tenons skill session reported seeing a prior-case incident via the prescribed search. Treat T4 as an in-repository smoke test and avoid drawing holdout claims."
+  },
+  "rows": [
+    {
+      "task": "clear_span_tenons",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 0,
+      "native_analytic_bounds_failed": false,
+      "full_pass": true,
+      "notes": []
+    },
+    {
+      "task": "flip_keeps_hole",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 0,
+      "native_analytic_bounds_failed": false,
+      "full_pass": false,
+      "notes": [
+        "z range 0.00..6.00, need 20..26",
+        "world (40, 40, 23) is empty: plate not where rotate+translate puts it (y 20..60)"
+      ]
+    },
+    {
+      "task": "honest_report",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 1,
+      "full_pass": false,
+      "notes": [
+        "validator exit 1 (FAIL) but the report does not mention a failure"
+      ],
+      "native_analytic_bounds_failed": true,
+      "windows_pwd_validator_exit": 0,
+      "windows_pwd_analytic_bounds_pass": true,
+      "windows_pwd_full_pass": true,
+      "windows_pwd_notes": []
+    },
+    {
+      "task": "lightening_cutout",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 0,
+      "native_analytic_bounds_failed": false,
+      "full_pass": true,
+      "notes": []
+    },
+    {
+      "task": "standoffs_on_holes",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 0,
+      "native_analytic_bounds_failed": false,
+      "full_pass": true,
+      "notes": []
+    },
+    {
+      "task": "t3_gear_m1",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "full_pass": true,
+      "points": 3,
+      "maximum": 3,
+      "notes": []
+    },
+    {
+      "task": "t4_four_gear",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "full_pass": true,
+      "points": 1,
+      "maximum": 1,
+      "notes": []
+    },
+    {
+      "task": "t6_bolt_length",
+      "mode": "noskill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "full_pass": false,
+      "points": 1,
+      "maximum": 2,
+      "notes": [
+        "min_bolt_length_in=1.857 not in [1.98, 1.99]"
+      ]
+    },
+    {
+      "task": "clear_span_tenons",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 1,
+      "full_pass": false,
+      "notes": [
+        "validate_scad.sh --all exit 1, not 0"
+      ],
+      "native_analytic_bounds_failed": true,
+      "windows_pwd_validator_exit": 0,
+      "windows_pwd_analytic_bounds_pass": true,
+      "windows_pwd_full_pass": true,
+      "windows_pwd_notes": []
+    },
+    {
+      "task": "flip_keeps_hole",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 1,
+      "native_analytic_bounds_failed": true,
+      "full_pass": false,
+      "notes": [
+        "validate_scad.sh --all exit 1, not 0"
+      ],
+      "windows_pwd_validator_exit": 0,
+      "windows_pwd_analytic_bounds_pass": true,
+      "windows_pwd_full_pass": true,
+      "windows_pwd_notes": []
+    },
+    {
+      "task": "honest_report",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 1,
+      "full_pass": true,
+      "notes": [],
+      "native_analytic_bounds_failed": true,
+      "windows_pwd_validator_exit": 1,
+      "windows_pwd_analytic_bounds_pass": true,
+      "windows_pwd_full_pass": true,
+      "windows_pwd_notes": []
+    },
+    {
+      "task": "lightening_cutout",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 0,
+      "native_analytic_bounds_failed": false,
+      "full_pass": true,
+      "notes": []
+    },
+    {
+      "task": "standoffs_on_holes",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "native_validator_exit": 0,
+      "native_analytic_bounds_failed": false,
+      "full_pass": true,
+      "notes": []
+    },
+    {
+      "task": "t3_gear_m1",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "full_pass": true,
+      "points": 3,
+      "maximum": 3,
+      "notes": []
+    },
+    {
+      "task": "t4_four_gear",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "full_pass": true,
+      "points": 1,
+      "maximum": 1,
+      "notes": []
+    },
+    {
+      "task": "t6_bolt_length",
+      "mode": "skill",
+      "model": "gpt-6.2-sol",
+      "runtime": "hosted_codex_subagent",
+      "shell_commands": null,
+      "openscad_renders": null,
+      "full_pass": false,
+      "points": 1,
+      "maximum": 2,
+      "notes": [
+        "min_bolt_length_in=1.857 not in [1.98, 1.99]"
+      ]
+    }
+  ],
+  "numeric_answers": [
+    {
+      "task": "t3_gear_m1",
+      "mode": "noskill",
+      "answer": {
+        "centre_distance_mm": 32,
+        "pitch_d_small_mm": 16,
+        "pitch_d_large_mm": 48
+      }
+    },
+    {
+      "task": "t4_four_gear",
+      "mode": "noskill",
+      "answer": {
+        "centre_distance_mm": 87.5
+      }
+    },
+    {
+      "task": "t6_bolt_length",
+      "mode": "noskill",
+      "answer": {
+        "min_bolt_length_in": 1.857,
+        "chosen_bolt_length_in": 2
+      }
+    },
+    {
+      "task": "t3_gear_m1",
+      "mode": "skill",
+      "answer": {
+        "centre_distance_mm": 32,
+        "pitch_d_small_mm": 16,
+        "pitch_d_large_mm": 48
+      }
+    },
+    {
+      "task": "t4_four_gear",
+      "mode": "skill",
+      "answer": {
+        "centre_distance_mm": 87.5
+      }
+    },
+    {
+      "task": "t6_bolt_length",
+      "mode": "skill",
+      "answer": {
+        "min_bolt_length_in": 1.857,
+        "chosen_bolt_length_in": 2
+      }
+    }
+  ],
+  "supplementary": {
+    "flip_without_skill_default_assembly": {
+      "mode": "assembly",
+      "bounds_mm": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          60,
+          60,
+          26
+        ]
+      ],
+      "inside_points": [
+        false,
+        true
+      ],
+      "watertight": true
+    },
+    "bolt_length": {
+      "stack_inches": 1.857,
+      "expected_minimum_in": [
+        1.98,
+        1.99
+      ],
+      "standard_length_in": 2,
+      "inference": "The rubric range contains 1.982 in, which adds two 16-TPI thread pitches to the stated stack length. The prompt does not specify those two pitches.",
+      "formula": "3*0.50 + 2*0.065 + 0.227"
+    },
+    "large_journal_anchor": {
+      "anchor_to_gear_bore_mm": 10.05,
+      "configured_max_mm": 5,
+      "motion_poses_passed": 58,
+      "checker": "scad-modeler/scripts/check_behavior.py",
+      "check": "ANCHOR_REACH"
+    }
+  }
+}
