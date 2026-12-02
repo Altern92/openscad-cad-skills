@@ -7,14 +7,21 @@
 set -uo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-rsync -a --exclude .git --exclude __pycache__ --exclude build "$SRC/" "$t/work/"
-git init -q --bare "$t/bare.git"
+mkdir "$t/work" || exit 1
+tar --exclude=.git --exclude=__pycache__ --exclude=build -cf - -C "$SRC" . |
+    tar -xf - -C "$t/work" || exit 1
+git init -q --bare -b main "$t/bare.git"
 ( cd "$t/work" && git init -q -b main && git add -A && git -c user.name=t -c user.email=t@t commit -qm init \
   && git remote add origin "$t/bare.git" && git push -q origin main ) || { echo "test_install: setup failed" >&2; exit 1; }
-export SCAD_SKILLS_REPO="$t/bare.git"
+SCAD_SKILLS_REPO=$(git -C "$t/work" remote get-url origin)
+export SCAD_SKILLS_REPO
 fail() { echo "test_install: $*" >&2; exit 1; }
 
-bash "$t/work/install.sh" --no-test "$t/a" >/dev/null 2>&1 || fail "clean clone: install failed"
+printf 'untracked local skill file\\n' > "$t/work/scad-modeler/local-draft.scad"
+bash "$t/work/install.sh" --no-test "$t/a" || fail "clean clone: install failed"
+[ ! -e "$t/a/scad-modeler/local-draft.scad" ] || fail "clean clone: untracked file was installed"
+bash "$t/work/install.sh" --no-test "$t/a2" >/dev/null 2>&1 || fail "second clean install failed"
+diff -r "$t/a" "$t/a2" >/dev/null || fail "second install differs from the first"
 [ -f "$t/a/scad-modeler/kit/lib.scad" ] && [ -f "$t/a/scad-modeler/tests/genkit/run_all.sh" ] \
     && [ -f "$t/a/scad-modeler/gen/emit_part.py" ] || fail "clean clone: GenKit not installed"
 grep -q "^disable-model-invocation" "$t/a/openscad-cad/SKILL.md" "$t/a/scad-modeler/SKILL.md" && fail "plain install must not add disable-model-invocation"
@@ -26,12 +33,13 @@ bash "$t/work/install.sh" --no-test --manual-only "$t/m" >/dev/null 2>&1 && grep
 S="$t/settings.json"; echo '{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo other"}]}]}, "x": 1}' > "$S"
 SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 || fail "--register-hook: install failed"
 SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 || fail "--register-hook: second run failed"
-python3 - "$S" "$t/h" <<'PY' || fail "--register-hook: wrong settings: $(cat "$S")"
-import json, sys
+SCAD_HOOK_EXPECTED="$t/h/scad-modeler/hooks/scad_stop_gate.py" MSYS2_ENV_CONV_EXCL=SCAD_HOOK_EXPECTED \
+  python3 - "$S" <<'PY' || fail "--register-hook: wrong settings: $(cat "$S")"
+import json, os, sys
 d = json.load(open(sys.argv[1])); cmds = [h["command"] for e in d["hooks"]["Stop"] for h in e["hooks"]]
 assert d["x"] == 1 and "echo other" in cmds, cmds
 assert sum("scad_stop_gate.py" in c for c in cmds) == 1, cmds
-assert any(sys.argv[2] + "/scad-modeler/hooks/scad_stop_gate.py" in c for c in cmds), cmds
+assert "python3 " + os.environ["SCAD_HOOK_EXPECTED"] in cmds, cmds
 PY
 echo '{broken' > "$S"
 SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 && fail "--register-hook: broken settings accepted"
@@ -51,4 +59,4 @@ bash "$t/work/install.sh" --no-test "$t/c" >/dev/null 2>&1 && fail "unpushed com
 SCAD_SKILLS_SRC="$t/managed" bash -s -- --no-test "$t/p" < "$t/work/install.sh" >/dev/null 2>&1 || fail "piped install failed"
 [ -f "$t/p/scad-modeler/kit/lib.scad" ] && [ -d "$t/managed/.git" ] || fail "piped install did not clone from the repo URL"
 grep -q '# dirty' "$t/p/scad-modeler/SKILL.md" && fail "piped install took the local tree, not origin/main"
-echo "test_install: 7/7 OK"
+echo "test_install: tracked, repeatable installs and installer guards OK"

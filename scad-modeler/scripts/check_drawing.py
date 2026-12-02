@@ -66,8 +66,8 @@ drawing.json (project root, optional):
 --all (validate_scad.sh --all, only when drawing.json exists): every part in drawing.json "parts"; a drawing
 already on disk is re-checked (--check-only), a missing one is made.
 
-NOT DONE: visible edges behind the cutting plane in the section view, auto-dimensioning beyond the bounding box,
-declared holes / features and section mid-line runs, hole Ø labels in detail views, ASME-specific symbols and inch,
+NOT DONE: auto-dimensioning beyond the bounding box,
+declared holes / features and section mid-line runs, ASME-specific symbols and inch,
 jogged ordinate extension lines (coordinates under ~3 mm apart overlap), text-over-line clashes, a stack-up link
 checking the nominal as well as the tolerance. Wall runs are read on the mid-lines only: a wall
 face lying exactly on a mid-line makes that run ambiguous.
@@ -244,6 +244,12 @@ def get_details(spec, holes, feats, secs, lo, hi):
         inside = lambda p: np.hypot(p[h_] - c[0], p[v_] - c[1]) <= r
         keys = {f"{L}_{key}": key for view, _, a, b, key in base_dims(lo, hi, holes, feats)
                 if view == V and inside(a) and inside(b)}
+        for i, hole in enumerate(holes, 1):
+            if LOOK[hole["axis"]] != V:
+                continue
+            point = hole["point"]
+            if np.hypot(point[h_] - c[0], point[v_] - c[1]) + hole["d"] / 2 <= r:
+                keys[f"{L}_H{i}_D"] = f"H{i}_D"
         out.append((L, V, h_, v_, np.array(c, float), float(r), float(sc), keys))
     return out
 
@@ -481,6 +487,19 @@ def view_edges(mesh, rings, hi_, hs, vi, di, ds):
     return polylines(vis.difference(outline).simplify(1e-4)), polylines(hidden.simplify(1e-4))
 
 
+def retained_section_edges(mesh, at, hi_, hs, vi, di, ds):
+    """Visible edges from the half of the part retained behind the cut, in view coordinates."""
+    normal = np.eye(3)[di]
+    origin = at * normal
+    retained = mesh.slice_plane(origin, -ds * normal)
+    if retained is None or not len(retained.faces):
+        return []
+    retained.merge_vertices()
+    rings = silhouette(retained, hi_, hs, vi)
+    visible, _ = view_edges(retained, rings, hi_, hs, vi, di, ds)
+    return rings + visible
+
+
 def get_sections(spec, mesh):
     """drawing.json parts.<name>.section {"name": "A", "axis": "X"|"Y"|"Z", "at": mm}, or "sections": [...] ->
     [(name, axis, at), ...]; letters unique."""
@@ -658,12 +677,15 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
     for L, V, _, _, _, r, sc, keys in dets:     # detail views after the sections; org = the detail circle's centre
         v = "DETAIL_" + L
         for dk in sorted(keys, key=lambda k: abs(s[k])):
+            if keys[dk] not in bd:
+                continue
             g = (v, AX.index(bd[keys[dk]][1]) == geo[V][0])
             drow[dk] = nrows.get(g, 0)
             nrows[g] = drow[dk] + 1
         x += gap(v, False)
         org[v] = (x + r * sc, r * sc)
-        x += 2 * r * sc
+        diameter_widths = [4 + 0.6 * TXT * len(dim_txt(dk, s[dk], tols)) for dk in keys if keys[dk] not in bd]
+        x += 2 * r * sc + max(diameter_widths, default=0.0)
     sh = Sheet()
 
     def to2(view, p):
@@ -688,6 +710,11 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
             for c in np.arange(x0 - (y1 - y0), x1, HATCH):          # 45 degree hatch lines, clipped to the cut face
                 for seg in polylines(reg.intersection(LineString([(c, y0), (c + y1 - y0, y1)])), 1e-6):
                     sh.line(seg[0], seg[-1], "HATCH_" + nm)
+            # Material in the cut face hides any projected edges behind it.
+            cover = reg.buffer(1e-4)
+            for edge in retained_section_edges(mesh, sec[2], hi_, hs, vi, di, ds):
+                for seg in polylines(LineString(off(edge)).difference(cover)):
+                    sh.poly(seg, "EDGES_" + v)
             sh.text((ox, oy + size[vi] + 3), f"SECTION {nm}-{nm}", h=TXT)
             continue
         rings = silhouette(mesh, hi_, hs, vi)
@@ -780,6 +807,17 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
         sh.circle(D0, R, "DETAIL_" + L)
         sh.text((D0[0] - R, D0[1] + R + 3), f"DETAIL {L} ({sc:g}:1)", "DIM_SCALE_" + L, key="SCALE_" + L)
         for dk, k in keys.items():
+            if k not in bd:
+                index = int(k[1:-2]) - 1
+                hole = holes[index]
+                centre = tf(to2(V, hole["point"]))
+                label = dim_txt(dk, s[dk], tols)
+                spots = [tuple(D0 + [R + 4, R - TXT * 2 * row]) for row in range(len(holes) + 1)]
+                label_at = spots[sh.free(spots, 0.6 * TXT * len(label), TXT)]
+                edge = centre + np.array([sc * hole["d"] / 2, 0])
+                sh.line(edge, label_at)
+                sh.text(label_at, label, f"DIM_{dk}", key=dk)
+                continue
             _, axis, a, b, _ = bd[k]
             horiz = AX.index(axis) == geo[V][0]
             dimension(tf(to2(V, a)), tf(to2(V, b)), horiz, D0[1] - R if horiz else D0[0] - R, dk, s[dk], drow[dk])

@@ -13,7 +13,7 @@ For every golden fixture:
   3. render + run the scad-modeler gates on each mutant.
 
 Outcome per mutant:
-  killed_gate    gates exit != 0           (good: the gates saw it)
+  killed_gate    a named gate fails with exit 1
   killed_assert  the kit's assert() refused the parameters (good: never renders)
   survived       gates exit 0              (the gates are blind to this change)
 
@@ -99,14 +99,16 @@ def gate_run(job):
                 first = next((l for l in log.splitlines() if "ERROR" in l), "render failed")
                 return (fixture, param, label, "error", first.strip()[:120])
             return (fixture, param, label, "killed_assert", msg.strip()[:120])
-        g = subprocess.run(["bash", GATE, "part.scad"], cwd=d,
+        g = subprocess.run([os.environ.get("SCAD_BASH", "bash"), GATE, "part.scad"], cwd=d,
                            capture_output=True, text=True)
         out = g.stdout + g.stderr
         if g.returncode == 0:
             return (fixture, param, label, "survived", "")
         fails = [l.split()[1] for l in out.splitlines()
-                 if l.startswith("CHECK_RESULT") and ("=FAIL" in l or "=INCONCLUSIVE" in l)]
-        return (fixture, param, label, "killed_gate", ",".join(fails) or f"exit {g.returncode}")
+                 if l.startswith("CHECK_RESULT ") and l.endswith("=FAIL") and not l.startswith("CHECK_RESULT env=")]
+        if g.returncode == 1 and fails:
+            return (fixture, param, label, "killed_gate", ",".join(fails))
+        return (fixture, param, label, "error", f"validator exit {g.returncode}: {out.strip()[-180:]}")
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -140,6 +142,7 @@ def main():
     only = set(a.only.split(",")) if a.only else None
     fixtures = sorted(f for f in os.listdir(os.path.join(TESTS, "fixtures")) if f.endswith(".json"))
     jobs = []
+    controls = []
     for f in fixtures:
         name = f[:-5]
         if only and name not in only:
@@ -154,12 +157,22 @@ def main():
         if r.returncode != 0 or not m:
             print(f"ERROR: cannot emit {f}: {r.stderr.strip()[:200]}", file=sys.stderr)
             return 4
+        controls.append((name, "", "", text))
         for am in ARG_RE.finditer(m.group(2)):
             pname, raw = am.group(1), am.group(2)
             for label, new in mutations(pname, raw):
                 args = m.group(2)[:am.start(2)] + new + m.group(2)[am.end(2):]
                 mutated = text[:m.start(2)] + args + text[m.end(2):]
                 jobs.append((name, pname, label, mutated))
+
+    if not jobs:
+        print("ERROR: no geometric mutants selected", file=sys.stderr)
+        return 4
+    for control in controls:
+        name, _, _, outcome, detail = gate_run(control)
+        if outcome != "survived":
+            print(f"BASELINE_RED {name}: {detail}", file=sys.stderr)
+            return 4
 
     print(f"GATE: {GATE}")
     print(f"{len(jobs)} mutants over {len({j[0] for j in jobs})} fixtures, {a.jobs} workers")
@@ -168,8 +181,8 @@ def main():
 
     known = load_baseline()
     new = [r for r in rows if r[3] == "survived" and r[:3] not in known]
-    gone = [k for k in known if not any(r[:3] == k and r[3] == "survived" for r in rows)
-            and (not only or k[0] in only)]
+    killed = {r[:3] for r in rows if r[3] in ("killed_gate", "killed_assert")}
+    gone = [k for k in known if k in killed]
 
     for r in rows:
         tag = {"killed_gate": "KILL", "killed_assert": "ASRT", "survived": "SURV",
@@ -206,9 +219,12 @@ def main():
         with open(BASELINE, "w", encoding="utf-8") as fh:
             fh.write("# Known geometric blind spots: mutants that change geometry but pass the gates.\n"
                      "# fixture\tparam\tmutation\treason -- keep a reason on every line.\n")
+            retained = {k: reason for k, reason in known.items() if k not in killed}
             for r in rows:
                 if r[3] == "survived":
-                    fh.write("\t".join(r[:3]) + "\t" + known.get(r[:3], "TODO: reason") + "\n")
+                    retained.setdefault(r[:3], "TODO: reason")
+            for key, reason in sorted(retained.items()):
+                fh.write("\t".join(key) + "\t" + reason + "\n")
         print(f"baseline written: {BASELINE}")
         return 0
 

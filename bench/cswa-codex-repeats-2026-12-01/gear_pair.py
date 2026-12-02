@@ -18,10 +18,14 @@ from codex_bench import codex_options, run_task
 
 def section(path, name):
     stl = path / f"_grade_{name}.stl"
-    with (path / f"render-{name}.txt").open("wb") as log:
-        subprocess.run([os.environ["OPENSCAD"], "--backend=Manifold", "-o", str(stl), str(path / f"{name}.scad")],
+    with tempfile.TemporaryDirectory(dir=path) as temp, (path / f"render-{name}.txt").open("wb") as log:
+        fresh = Path(temp) / stl.name
+        subprocess.run([os.environ["OPENSCAD"], "--backend=Manifold", "-o", str(fresh), str(path / f"{name}.scad")],
                        stdout=log, stderr=subprocess.STDOUT, check=True, timeout=600)
-    mesh = trimesh.load(str(stl), force="mesh")
+        if not fresh.is_file() or fresh.stat().st_size == 0:
+            raise ValueError(f"{name}: export produced no nonempty STL")
+        mesh = trimesh.load(str(fresh), force="mesh")
+        fresh.replace(stl)
     if not mesh.is_watertight or mesh.body_count != 1 or not np.allclose(mesh.bounds[:,2], [-4,4], atol=0.05):
         raise ValueError(f"{name}: require one watertight 8 mm solid centred at z=0")
     planar = mesh.section(plane_origin=[0,0,0], plane_normal=[0,0,1])

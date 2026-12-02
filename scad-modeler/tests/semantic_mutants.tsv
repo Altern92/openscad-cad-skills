@@ -312,3 +312,12 @@ behavior_overlap_limit_ignored	check_behavior	lim = float(j.get("max_overlap_mm3
 behavior_overlap_no_derivation	check_behavior	if mo > VOL_EPS and not str(j.get("derivation", "")).strip():	if False:	behavior_cache_overlap
 limits_overlap_no_default	check_limits	    if re.match(r"behavior\.json joints\[.*\]\.max_overlap_mm3$", k):	    if False:	p27_limits
 fits_solid_hole_unchecked	check_fits	            if why:	            if False:	fits
+genkit_absolute_include	../gen/emit_part	return destination.relative_to(project_dir).as_posix()	return root.resolve().as_posix()	genkit_input_contract
+period_minimum_clearance	motion_sweep	if period and (min_clear > 0.0 or any(value > 0.0 for value in req.values())):	if False:	period_clearance
+render_key_dynamic_inputs	render_key	(rands|text|textmetrics)	(not_a_dynamic_input)	render_key_dynamic_inputs
+declared_bore_gauge	check_bore_reachability	if volume > 1e-6:	if False:	bore_declared_gauge
+fits_seat_ignores_gauge	check_fits	if overlap > 1e-6:	if False:	fits_seat_gauge
+feature_depth_ignores_gauge	check_features	if overlap > 1e-6:	if False:	features_hole_depth
+drawing_detail_hole_label	check_drawing	keys[f"{L}_H{i}_D"] = f"H{i}_D"	pass	drawing_detail_hole
+drawing_section_foreground	check_drawing	retained = mesh.slice_plane(origin, -ds * normal)	retained = mesh.slice_plane(origin, ds * normal)	drawing_section_edges
+drawing_section_cut_transparent	check_drawing	LineString(off(edge)).difference(cover)	LineString(off(edge))	drawing_section_edges

@@ -1,6 +1,6 @@
 // RAG-passport: file=references/organic-patterns.scad | skill=openscad-organic | applies_to=[hull-chain, skin, sweep, detail-on-surface, snap-fit] | units=mm | printer=FDM | version=2026-09-11 | source=06_RAG_taisykles (T2). 1 pattern = 1 retrievable chunk.
 // organic-patterns.scad — copy-paste templates.
-// BOSL2 required for skin/sweep/bezier: add 'use <BOSL2/std.scad>' in YOUR file,
+// BOSL2 required for skin/sweep/bezier: add 'include <BOSL2/std.scad>' in YOUR file,
 // or place these templates in a file that already includes it.
 // Sources: makerblock jack, BOSL2 skin tutorial, adeptus-dad plating, review 2026-09-09.
 
@@ -32,9 +32,9 @@ module body(sections) {
 // Pattern 2: swept limb along bezier (arm / leg / horn / tail).
 // path_pts = 4 bezier controls; d0/d1 = start/end diameter.
 module limb(path_pts, d0, d1, N = 32) {
-    path = bezier(path_pts, N);
-    // taper: scale profile along path — approximate with two sweeps
-    path_sweep(circle(d = d0, $fn = 24), path);
+    assert(d0 > 0 && d1 > 0, "limb diameters must be positive");
+    path = bezier_curve(path_pts, splinesteps = N);
+    path_sweep(circle(d = d0, $fn = 24), path, scale = d1/d0);
 }
 
 // CHUNK: pattern=detail_on_surface | applies_to=[eye, rivet, scale, detail] | depends_on=hull_chain
@@ -45,8 +45,28 @@ module detail_on(pos, r) {
 }
 
 // CHUNK: pattern=snap_base | applies_to=[base, minibase, snap-fit] | depends_on=none
-// Pattern 4: snap-fit round base (minibase-style: flat rim, parametric).
+// Pattern 4: round base and optional split peg for a mating socket.
 // d = base diameter, h = height.
 module base_round(d = 30, h = 4) {
     cylinder(d1 = d, d2 = d - 2, h = h, $fn = 64);
+}
+
+
+// Split peg with a tapered snap bead. Size the mating socket and test it in the chosen material.
+module snap_base(d = 30, h = 4, peg_d = 6, peg_h = 6, slot = 1.2, bead = 0.35) {
+    assert(d > peg_d + 2 * bead + 2 && h > 0 && peg_h > 2);
+    assert(peg_d > slot && slot > 0 && bead > 0);
+    union() {
+        base_round(d, h);
+        translate([0, 0, h-0.01])
+            difference() {
+                union() {
+                    cylinder(d = peg_d, h = peg_h + 0.01, $fn = 64);
+                    translate([0, 0, peg_h-1])
+                        cylinder(d1 = peg_d + 2*bead, d2 = peg_d, h = 1, $fn = 64);
+                }
+                translate([-slot/2, -peg_d, 0.01])
+                    cube([slot, 2*peg_d, peg_h + 1]);
+            }
+    }
 }

@@ -33,6 +33,8 @@ In the part's .scad file, next to its dimension variables:
 meaning: a point on the hole's axis at (0, 0, 5) in the same coordinates the
 STL is exported in, the axis direction, and the target across-flats diameter in
 mm. Declare one line per hole; all are checked. No declarations = skipped.
+To check clearance along a bore, add its required depth as a sixth value:
+[x, y, z, "Z", d, depth_mm]. The span is centred on the declared point.
 
 The target is what you want to MEASURE, not what you typed into cylinder(). If
 you wrote `cylinder(d=8)` with coarse facets, this reports ~7.77 and fails --
@@ -57,6 +59,7 @@ Exit codes:
     0  pass (or skipped -- no EXPECTED_HOLE declared)
     3  a hole measured outside tolerance
     4  usage/runtime error, or a declared hole could not be measured
+    5  inconclusive (the declared depth gauge could not be computed)
 """
 import argparse
 import math
@@ -70,6 +73,7 @@ from markers import unparsed
 EXIT_OK = 0
 EXIT_MISMATCH = 3  # exit-code contract: 1 is reserved for an uncaught exception
 EXIT_USAGE = 4
+EXIT_INCONCLUSIVE = 5
 
 try:
     import numpy as np
@@ -84,7 +88,7 @@ except ImportError:
 HOLE_RE = re.compile(
     r'^\s*//\s*EXPECTED_HOLE\s*:\s*\[\s*'
     r'([0-9.eE+\-]+)\s*,\s*([0-9.eE+\-]+)\s*,\s*([0-9.eE+\-]+)\s*,\s*'
-    r'["\']?([XYZxyz])["\']?\s*,\s*([0-9.eE+\-]+)\s*\]'
+    r'["\']?([XYZxyz])["\']?\s*,\s*([0-9.eE+\-]+)(?:\s*,\s*([0-9.eE+\-]+))?\s*\]'
 )
 
 AXES = {"X": [1.0, 0.0, 0.0], "Y": [0.0, 1.0, 0.0], "Z": [0.0, 0.0, 1.0]}
@@ -102,6 +106,7 @@ def parse_holes(scad_path):
                         "axis": m.group(4).upper(),
                         "d": float(m.group(5)),
                         "line": lineno,
+                        "depth": float(m.group(6)) if m.group(6) is not None else None,
                     })
     except OSError as e:
         print(f"ERROR: cannot read SCAD file {scad_path}: {e}", file=sys.stderr)
@@ -215,6 +220,35 @@ def measure_hole(mesh, point, axis_name, expected_d):
     return across_flats, across_corners, center_offset, None
 
 
+def check_hole_depth(mesh, hole, tol):
+    """Gauge the whole required interval, then check maximum width and shape at sampled sections."""
+    from check_bore_reachability import gauge_overlap
+
+    point = np.asarray(hole["point"])
+    axis = np.asarray(AXES[hole["axis"]])
+    depth = hole["depth"]
+    start, end = point - axis * depth / 2, point + axis * depth / 2
+    k = int(axis.argmax())
+    if start[k] < mesh.bounds[0, k] - 1e-6 or end[k] > mesh.bounds[1, k] + 1e-6:
+        return f"depth {depth:g} mm extends outside the mesh along {hole['axis']}"
+    overlap = gauge_overlap(mesh, start, end, hole["d"] - tol, radial_allowance=0.0)
+    if not np.isfinite(overlap):
+        raise ValueError("non-finite intersection volume")
+    if overlap > 1e-6:
+        return f"depth gauge intersects {overlap:.6g} mm^3 of material over {depth:g} mm"
+    # Check both ends just inside the interval. The gauge covers all material between samples.
+    inset = min(1e-4, depth / 4)
+    count = min(101, max(3, math.ceil(min(depth, 50.0) / 0.5) + 1))
+    for offset in np.linspace(-depth / 2 + inset, depth / 2 - inset, count):
+        flats, corners, shift, reason = measure_hole(mesh, point + axis * offset, hole["axis"], hole["d"])
+        if flats is None:
+            return f"depth section at offset {offset:g} mm: {reason}"
+        if abs(flats - hole["d"]) > tol or shift > tol or corners > flats / math.cos(math.radians(30)) + tol:
+            return (f"depth section at offset {offset:g} mm: across-flats {flats:.3f} mm, "
+                    f"across-corners {corners:.3f} mm, axis offset {shift:.3f} mm")
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stl", required=True)
@@ -250,7 +284,7 @@ def main():
         print(f"ERROR: STL is empty or invalid: {args.stl}", file=sys.stderr)
         return EXIT_USAGE
 
-    failures, unmeasured = [], []
+    failures, unmeasured, depth_unknown = [], [], []
     for h in holes:
         label = (f"Ø{h['d']:g} on {h['axis']} at "
                  f"({h['point'][0]:g}, {h['point'][1]:g}, {h['point'][2]:g}) "
@@ -284,8 +318,23 @@ def main():
                 f"{label}: across-flats {flats:.3f} mm, expected {h['d']:.3f} mm "
                 f"(off by {diff:+.3f} mm, tol {args.tol:.3f} mm){off_note}{hint}")
         else:
+            depth_note = ""
+            if h["depth"] is not None:
+                if not math.isfinite(h["depth"]) or h["depth"] <= 0 or not 0 <= args.tol < h["d"]:
+                    print(f"ERROR: {label}: depth requires a positive finite length and a positive minimum diameter",
+                          file=sys.stderr)
+                    return EXIT_USAGE
+                try:
+                    problem = check_hole_depth(mesh, h, args.tol)
+                except Exception as exc:
+                    depth_unknown.append(f"{label}: cannot measure depth gauge: {exc}")
+                    continue
+                if problem:
+                    failures.append(f"{label}: {problem} -- Hint: clear the bore along the declared depth")
+                    continue
+                depth_note = f", depth {h['depth']:g} mm"
             print(f"  OK: {label} -- across-flats {flats:.3f} mm "
-                  f"(across corners {corners:.3f} mm)")
+                  f"(across corners {corners:.3f} mm{depth_note})")
 
     if unmeasured:
         print("ERROR: declared holes that could not be measured:")
@@ -299,6 +348,10 @@ def main():
             print(f"  - {f}")
         return EXIT_MISMATCH
 
+    if depth_unknown:
+        for report in depth_unknown:
+            print(f"INCONCLUSIVE: {report}")
+        return EXIT_INCONCLUSIVE
     print(f"OK: {len(holes)} declared hole(s) within {args.tol} mm across-flats.")
     return EXIT_OK
 

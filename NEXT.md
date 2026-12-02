@@ -269,7 +269,7 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
 5dd4642 (probes in `/private/tmp/claude-501/audit_probe/`) and are being fixed in branches `fix-a10-a14`,
 `fix-a11-a12`, `fix-a13`, `fix-a21`.
 
-- [ ] **P60 Bore along its whole depth.** check_fits / check_features measure one section, so a blind or plugged hole
+- [x] **P60 Bore along its whole depth.** (PR #7) check_fits / check_features measure one section, so a blind or plugged hole
   passes (A23: 5 mm blind hole under 3 mm of material scored as a 5 mm bore). Sections at several depths plus a 3D
   gauge cylinder (minimum clear Ø, required depth) intersected with the part: blocked volume > tolerance = FAIL. Also
   eccentric bore and a thin web between two sections. Oversize still needs the section maximum.
@@ -292,7 +292,7 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
 - [ ] **P66 Validation record v2 (plan §4.5, A11 rest, A17).** Part and assembly records separate; hashes via Python
   hashlib (Git Bash had no `shasum` and signed an empty `sources`); checker version in the record so a changed
   checker invalidates only its own results, not the render.
-- [ ] **P67 GenKit input contract (A01, A06, A07, A08).** Separate `genkit_input.json` from `design_manifest.json`
+- [x] **P67 GenKit input contract (A01, A06, A07, A08).** (PR #8) Separate `genkit_input.json` from `design_manifest.json`
   (today GenKit --check passes a file check_intake rejects); lid lip deeper than the box cavity rejected before
   writing (814 mm³ overlap passed --check); relative include paths (absolute paths break a moved project); bad JSON
   (array, NaN, wrong kind) exits 4, not a traceback.
@@ -322,9 +322,9 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
 Order, file ownership and acceptance per item: `bench/AGENT_WORK_QUEUE_2026-12-02.md`. A10–A14 and A21 are fixed on
 main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P66 above.
 
-- [ ] **P74 Install from the git tree (A18).** install.sh copies the working dir: an untracked file ships with a commit
+- [x] **P74 Install from the git tree (A18).** (PR #11) install.sh copies the working dir: an untracked file ships with a commit
   label; needs rsync (missing in Git Bash). Package from tracked files only, reproducible file list and hashes.
-- [ ] **P75 Drawing open ends (P57 rest).** `hole_centre` parity negative case, hole Ø in detail views, edges behind cut.
+- [x] **P75 Drawing open ends (P57 rest).** (PR #10) `hole_centre` parity negative case, hole Ø in detail views, edges behind cut.
 - [ ] **P76 Approval status (A16).** Checksum state and human-approval state shown apart; no human action = waiting.
 - [ ] **P77 Bench status accounting (A25).** Declared expected gate/status/exit per case; env exit 5 never "killed";
   unmutated control first; first try and recheck kept as separate rows.
@@ -336,4 +336,3 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 - [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
 - [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.
-

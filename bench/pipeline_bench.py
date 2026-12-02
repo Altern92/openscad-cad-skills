@@ -213,15 +213,28 @@ def build(case_dir, files, scripts):
             f.write(text)
 
 
+def expected_outcome(case, gate):
+    if gate is None:
+        return None, 0
+    if case in {"motion_without_assembly", "unknown_part_in_dispatch"}:
+        return "INCONCLUSIVE", 2
+    if case == "wrong_library_version":
+        return "FAIL", 5
+    return "FAIL", 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scripts", default=DEFAULT_SCRIPTS)
     ap.add_argument("--only", default=None)
     ap.add_argument("--keep", default=None, help="keep case directories here")
+    ap.add_argument("--json", metavar="PATH", help="write this attempt's observed and expected outcomes")
     a = ap.parse_args()
+    if a.only and not any(name == a.only for name, *_ in CASES):
+        ap.error(f"unknown case: {a.only}")
     scripts = os.path.abspath(a.scripts)
     root = a.keep or tempfile.mkdtemp(prefix="scad-bench-")
-    rows, t0 = [], time.time()
+    rows, attempts, t0 = [], [], time.time()
     for name, cls, mut, want in CASES:
         if a.only and a.only != name:
             continue
@@ -238,18 +251,25 @@ def main():
             lock = open(os.path.join(d, "acceptance.lock")).read()
             files = dict(files, **{"acceptance.lock": lock})
         build(d, files, scripts)
-        r = subprocess.run(["bash", os.path.join(scripts, "validate_scad.sh"), "--all"], cwd=d,
-                           capture_output=True, text=True, timeout=900)
-        out = r.stdout + r.stderr
+        try:
+            r = subprocess.run([os.environ.get("SCAD_BASH", "bash"), os.path.join(scripts, "validate_scad.sh"), "--all"],
+                               cwd=d, capture_output=True, text=True, timeout=900)
+            out = r.stdout + r.stderr
+            exit_code = r.returncode
+        except subprocess.TimeoutExpired:
+            out, exit_code = "validator timeout", 124
+        except OSError as exc:
+            out, exit_code = f"validator launch error: {exc}", None
         verdicts = dict(re.findall(r"^CHECK_RESULT (\w+)=(\w+)", out, re.M))
-        if want is None:
-            ok = r.returncode == 0
-            got = "green" if ok else "FALSE ALARM: " + ", ".join(k for k, v in verdicts.items() if v in ("FAIL", "INCONCLUSIVE")) + f" (exit {r.returncode})"
-        else:
-            v = verdicts.get(want)
-            ok = r.returncode != 0 and v in ("FAIL", "INCONCLUSIVE")
-            got = f"{want}={v} exit {r.returncode}" + ("" if ok else "  MISSED, other: " +
-                  ", ".join(k for k, x in verdicts.items() if x == "FAIL"))
+        status, expected_exit = expected_outcome(name, want)
+        actual = verdicts.get(want)
+        ok = exit_code == expected_exit and actual == status
+        observed = f"{want}={actual}" if want else "green" if ok else "control failed"
+        got = f"{observed} exit {exit_code}"
+        if not ok:
+            got += f"  EXPECTED {want or 'control'}={status} exit {expected_exit}"
+        attempts.append({"case": name, "gate": want, "expected_status": status, "expected_exit": expected_exit,
+                         "observed_status": actual, "observed_exit": exit_code, "matched": ok})
         rows.append((name, cls, want, ok, got))
         print(f"{'ok  ' if ok else 'MISS'} {name:28} {cls:22} {got}", flush=True)
     defects = [r for r in rows if r[2] is not None]
@@ -258,6 +278,10 @@ def main():
     alarms = sum(not r[3] for r in controls)
     print(f"\nrecall {caught}/{len(defects)} defects caught by the named check; "
           f"false alarms {alarms}/{len(controls)} controls; {time.time() - t0:.0f} s")
+    if a.json:
+        with open(a.json, "x", encoding="utf-8") as report:
+            json.dump(attempts, report, indent=2)
+            report.write("\n")
     if not a.keep:
         shutil.rmtree(root, ignore_errors=True)
     return 0 if caught == len(defects) and alarms == 0 else 1

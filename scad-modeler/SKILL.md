@@ -267,10 +267,10 @@ to `references/design_constraints.md` **at once**, before fixing it, with its ch
 
 If the request fits one of the 8 shapes (plate, plate_with_holes, bracket_l, box, lid,
 boss, hole_pattern, snap_hook) or the composite `box_with_lid` (2-part enclosure with
-optional corner screws), do not hand-write the `.scad`. Write `requirements.json` and
+optional corner screws), do not hand-write the `.scad`. Write `genkit_input.json` and
 run:
 
-    python3 gen/emit_part.py requirements.json -o parts/<part>.scad
+    python3 gen/emit_part.py genkit_input.json -o parts/<part>.scad
 
 For `kind: "box_with_lid"`, pass `-o assembly.scad` — it emits `parts/box.scad`,
 `parts/lid.scad`, `assembly.scad` and `joints.json`. The generator writes `// EXPECTED_*`
