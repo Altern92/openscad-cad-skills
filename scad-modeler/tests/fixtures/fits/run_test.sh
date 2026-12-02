@@ -22,7 +22,7 @@ out=$(python3 "$C" --project-dir "$t/clr" 2>&1); rc=$?
 out=$(python3 "$C" --project-dir "$t/small" 2>&1); rc=$?
 [ $rc -eq 3 ] && grep -q "^FAIL: .*plate.*peg" <<< "$out" && grep -q "clearance -0.10" <<< "$out" || die "(b) hole 0.3 too small: expected FAIL exit 3, rc=$rc"
 out=$(python3 "$C" --project-dir "$t/solid" 2>&1); rc=$?
-[ $rc -eq 3 ] && grep -q "^FAIL: .*plate.*not a cavity.*Hint:" <<< "$out" && ! grep -q "^OK:" <<< "$out" || die "(i) A13 solid Ø10.2 cylinder as the hole: expected FAIL exit 3, rc=$rc"
+[ $rc -eq 3 ] && grep -q "^FAIL: fit peg in plate at .*plate at the peg's axis: .*not a cavity.*Hint: cut the hole into plate" <<< "$out" && ! grep -q "^OK:" <<< "$out" || die "(i) A13 solid Ø10.2 cylinder as the hole: expected FAIL exit 3, rc=$rc"
 out=$(python3 "$C" --project-dir "$t/iso_ok" 2>&1); rc=$?
 [ $rc -eq 0 ] && grep -q "^PASS: fits, 1 fit" <<< "$out" || die "(c) H7/g6 in class: expected PASS, rc=$rc"
 out=$(python3 "$C" --project-dir "$t/iso_bad" 2>&1); rc=$?

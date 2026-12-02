@@ -106,5 +106,5 @@ export_stl(Box(10, 10, 10), f"{t}/cube.stl")
 export_step(import_stl(f"{t}/cube.stl"), f"{t}/zero.step")
 Z
 out=$(python3 "$S/check_step.py" --step "$tmp/zero.step" --stl "$tmp/cube.stl" 2>&1); r=$?
-[ "$r" -eq 3 ] && grep -q <<< "$out" "0 solid(s) and 0 face(s) -- Hint:" || { echo "[zero] expected exit 3 + Hint, got $r: $out" >&2; fail=1; }
+[ "$r" -eq 3 ] && grep -q <<< "$out" "^FAIL step zero[.]step: re-imported STEP has 0 solid(s) and 0 face(s) -- Hint:" || { echo "[zero] expected exit 3 + Hint, got $r: $out" >&2; fail=1; }
 exit $fail

@@ -78,7 +78,7 @@ for e in doc.modelspace().query('TEXT[layer=="DIM_X"]'): e.dxf.text = "61.00"
 doc.saveas(sys.argv[1])
 PY
 out=$(run --part plate --check-only); rc=$?
-[ $rc -eq 3 ] && grep -q "FAIL.*X.*61.00.*60.00" <<< "$out" && grep -q "Hint:" <<< "$out" || bad "tampered DXF X not FAIL (rc $rc): $out"
+[ $rc -eq 3 ] && grep -Eq '^FAIL: .*plate[.]dxf: X states 61[.]00, mesh measures 60[.]00.*Hint:' <<< "$out" || bad "tampered DXF X not FAIL (rc $rc): $out"
 cp "$t/good.dxf" $D
 perl -pi -e 's/(data-dim="H1_Y"[^>]*>)15\.00</${1}16.00</' $S
 out=$(run --part plate --check-only); rc=$?
