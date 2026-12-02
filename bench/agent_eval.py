@@ -17,6 +17,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -100,11 +101,17 @@ def py():
 
 
 def render(d, scad, out, defs=()):
-    args = [EXE, "-q", "-o", out]
-    for k in defs:
-        args += ["-D", k]
-    r = subprocess.run(args + [scad], cwd=d, capture_output=True, text=True, timeout=600)
-    return r.returncode == 0 and os.path.isfile(out)
+    output = os.path.abspath(os.path.join(d, out))
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(output)) as temp:
+        fresh = os.path.join(temp, os.path.basename(output))
+        args = [EXE, "-q", "-o", fresh]
+        for k in defs:
+            args += ["-D", k]
+        r = subprocess.run(args + [scad], cwd=d, capture_output=True, text=True, timeout=600)
+        if r.returncode or not os.path.isfile(fresh) or os.path.getsize(fresh) == 0:
+            return False
+        os.replace(fresh, output)
+        return True
 
 
 MEASURE = r"""
