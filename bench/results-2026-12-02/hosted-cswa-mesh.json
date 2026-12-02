@@ -1,0 +1,268 @@
+{
+  "entries": [
+    {
+      "trial": "r1/noskill/c1_cswa_toolblock_q3",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        81,
+        57,
+        43
+      ]
+    },
+    {
+      "trial": "r1/noskill/c2_cswa_toolblock_q4",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        84,
+        59,
+        45
+      ]
+    },
+    {
+      "trial": "r1/noskill/c3_cswa_toolblock_q5",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r1/noskill/c4_cswa_toolblock_q6",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r1/skill/c1_cswa_toolblock_q3",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        81,
+        57,
+        43
+      ]
+    },
+    {
+      "trial": "r1/skill/c2_cswa_toolblock_q4",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        84,
+        59,
+        45
+      ]
+    },
+    {
+      "trial": "r1/skill/c3_cswa_toolblock_q5",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r1/skill/c4_cswa_toolblock_q6",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r2/noskill/c1_cswa_toolblock_q3",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        81,
+        57,
+        43
+      ]
+    },
+    {
+      "trial": "r2/noskill/c2_cswa_toolblock_q4",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        84,
+        59,
+        45
+      ]
+    },
+    {
+      "trial": "r2/noskill/c3_cswa_toolblock_q5",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r2/noskill/c4_cswa_toolblock_q6",
+      "raw_watertight": false,
+      "degenerate_faces": 4,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r2/skill/c1_cswa_toolblock_q3",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        81,
+        57,
+        43
+      ]
+    },
+    {
+      "trial": "r2/skill/c2_cswa_toolblock_q4",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        84,
+        59,
+        45
+      ]
+    },
+    {
+      "trial": "r2/skill/c3_cswa_toolblock_q5",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r2/skill/c4_cswa_toolblock_q6",
+      "raw_watertight": false,
+      "degenerate_faces": 4,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r3/noskill/c1_cswa_toolblock_q3",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        81,
+        57,
+        43
+      ]
+    },
+    {
+      "trial": "r3/noskill/c2_cswa_toolblock_q4",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        84,
+        59,
+        45
+      ]
+    },
+    {
+      "trial": "r3/noskill/c3_cswa_toolblock_q5",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r3/noskill/c4_cswa_toolblock_q6",
+      "raw_watertight": false,
+      "degenerate_faces": 5,
+      "watertight_after_ignoring_zero_area_faces": false,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r3/skill/c1_cswa_toolblock_q3",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        81,
+        57,
+        43
+      ]
+    },
+    {
+      "trial": "r3/skill/c2_cswa_toolblock_q4",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        84,
+        59,
+        45
+      ]
+    },
+    {
+      "trial": "r3/skill/c3_cswa_toolblock_q5",
+      "raw_watertight": true,
+      "degenerate_faces": 0,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    },
+    {
+      "trial": "r3/skill/c4_cswa_toolblock_q6",
+      "raw_watertight": false,
+      "degenerate_faces": 6,
+      "watertight_after_ignoring_zero_area_faces": true,
+      "bbox_mm": [
+        86,
+        58,
+        44
+      ]
+    }
+  ]
+}
