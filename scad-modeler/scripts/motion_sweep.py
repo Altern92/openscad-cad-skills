@@ -716,13 +716,19 @@ class Pairwise:
     def evaluate(self, transforms):
         """Returns (worst_clearance, worst_pair, colliding_pairs); worst = smallest margin over each pair's
         own required clearance (P27b: a declared contact may state its own, else the motion's applies)."""
+        from check_collisions import contained_interference
         worst, worst_pair, colliding, margin = float("inf"), None, [], float("inf")
         for (a, b), m in self.mgr.items():
             for name in (a, b):
                 if name in transforms:
                     m.set_transform(name, transforms[name])
-            if m.in_collision_internal():
-                if (a, b) in self.allow and self.depth(a, b, transforms) <= self.allow[(a, b)]:
+            surface_contact = m.in_collision_internal()
+            contained = None
+            if not surface_contact:
+                contained = contained_interference(self.meshes[a], self.meshes[b], (transforms.get(a), transforms.get(b)))
+            if surface_contact or contained is not None:
+                allowed = self.allow.get((a, b))
+                if allowed is not None and (contained[0] if contained is not None else self.depth(a, b, transforms)) <= allowed:
                     d = 0.0          # overlap within its declared range: clearance 0
                 else:
                     colliding.append((a, b))

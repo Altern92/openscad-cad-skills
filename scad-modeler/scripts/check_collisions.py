@@ -279,6 +279,33 @@ def overlap_volume(mesh_a, mesh_b):
         return None
 
 
+def contained_interference(mesh_a, mesh_b, transforms=(None, None)):
+    """Find a part fully inside the other's solid material when FCL sees no surface contact."""
+    meshes = (mesh_a, mesh_b)
+    bounds = []
+    for mesh, transform in zip(meshes, transforms):
+        if transform is None:
+            bounds.append(mesh.bounds)
+        else:
+            vertices = trimesh.transform_points(mesh.vertices, transform)
+            bounds.append(np.array([vertices.min(axis=0), vertices.max(axis=0)]))
+    for inner, outer in ((0, 1), (1, 0)):
+        s0, s1 = bounds[inner]
+        b0, b1 = bounds[outer]
+        if np.any(s0 < b0 - 1e-8) or np.any(s1 > b1 + 1e-8):
+            continue
+        if not (mesh_a.is_volume and mesh_b.is_volume):
+            return None
+        posed = [mesh if tf is None else mesh.copy().apply_transform(tf)
+                 for mesh, tf in zip(meshes, transforms)]
+        overlap = overlap_volume(*posed)
+        if overlap is not None and overlap >= 0.99 * abs(meshes[inner].volume) > 0:
+            # Consistent with bounded_depth: axis-aligned escape distance, an upper bound
+            # for nonconvex containers.
+            return float(min(min(b1 - s0), min(s1 - b0))), overlap
+    return None
+
+
 def intersection_regions(mesh_a, mesh_b, noise_floor=0.5):
     """Split the boolean intersection of two meshes into disjoint connected
     regions, returning a list of {"volume": mm^3, "bounds": [[x,y,z],[x,y,z]]}
@@ -534,12 +561,19 @@ def main():
         overlaps = frozenset((a, b)) in colliding
         label = f"{os.path.basename(a)} <-> {os.path.basename(b)}"
 
-        if overlaps:
-            depth = bounded_depth(pair_penetration_depth(contact_data, a, b), meshes[a], meshes[b])
-            vol = overlap_volume(meshes[a], meshes[b])
+        contained = None if overlaps else contained_interference(meshes[a], meshes[b])
+        if overlaps or contained is not None:
+            if contained is not None:
+                depth, vol = contained
+            else:
+                depth = bounded_depth(pair_penetration_depth(contact_data, a, b), meshes[a], meshes[b])
+                vol = overlap_volume(meshes[a], meshes[b])
             if decl is None:
-                extra = f", penetration depth {depth:.3f} mm" if depth is not None else (
-                    f", overlap volume {vol:.2f} mm^3" if vol else "")
+                if contained is not None:
+                    extra = f", contained overlap volume {vol:.2f} mm^3"
+                else:
+                    extra = f", penetration depth {depth:.3f} mm" if depth is not None else (
+                        f", overlap volume {vol:.2f} mm^3" if vol else "")
                 # Clash classification (2026-08-19 Phase-2 Pattern 2,
                 # implemented 2026-08-22): an undeclared overlap this
                 # shallow is exactly the shape of a benign "kissing"
