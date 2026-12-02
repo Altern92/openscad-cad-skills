@@ -13,4 +13,6 @@ This checkpoint records the six T1 probes on base `e32f86051cdff4378f73fd6845d5b
 
 Additional native probe: after editing an external library used by `echo_values`, a warm behavior cache returned current values of 5° and then 25°. This runs the actual ECHO exporter and parser. It does not exercise a complete kinematic-limit check.
 
-Full T2 regression was started on the base checkout and continues separately. No T3 or T4 runs are included in this checkpoint.
+T2 Windows regression completed all 191 groups. [Fixture results and comparison](regression.json) contain the raw exit codes, classifications, and available diagnostics. [DXF dependency rechecks](t2-dxf-rechecks.json) and [GNU sed compatibility rechecks](t2-sed-rechecks.json) are separate measurements.
+
+The T2 semantic mutation campaign is tracked separately. No T3 or T4 runs are included in this checkpoint.

@@ -1,0 +1,1926 @@
+{
+  "baseline": "e32f86051cdff4378f73fd6845d5be6c7264bab2",
+  "platform": {
+    "os": "Windows",
+    "shell": "Git Bash",
+    "python": "3.12.14",
+    "openscad": "2026.06.04",
+    "jobs": 3
+  },
+  "fixture_timeout_seconds": 1800,
+  "measurement_note": "The historical Windows launcher records fixture exit codes and logs but does not measure per-group wall time. PASS means exit 0 without an explicit skip-only log. ENV-ERROR reflects observed environment evidence. FAIL means nonzero exit without an isolated environmental cause. Excerpts may show an expected negative control before the terminal assertion.",
+  "regression_exit": 1,
+  "group_count": 191,
+  "counts": {
+    "ENV-ERROR": 22,
+    "FAIL": 20,
+    "PASS": 141,
+    "SKIP": 6,
+    "TIMEOUT": 2
+  },
+  "exit_counts": {
+    "0": 147,
+    "1": 42,
+    "124": 2
+  },
+  "comparison": {
+    "prior_date": "2026-12-01",
+    "prior_group_count": 188,
+    "prior_raw_exit_counts": {
+      "0": 154,
+      "1": 31,
+      "124": 3
+    },
+    "changed_groups": [
+      {
+        "group": "acceptance_lock",
+        "prior_exit_code": 1,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "behavior_gates",
+        "prior_exit_code": 1,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "bore_candidates",
+        "prior_exit_code": 1,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "contact_geometry",
+        "prior_exit_code": 124,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "dimensions_bbox_pass",
+        "prior_exit_code": 1,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "dimensions_minkowski_sphere_pass",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "drawing_views",
+        "prior_exit_code": 1,
+        "exit_code": 124,
+        "status": "TIMEOUT"
+      },
+      {
+        "group": "exit_code_contract",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "joint_graph",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "layout_instances",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "ENV-ERROR"
+      },
+      {
+        "group": "limits_lock",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "metal_dfm",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "ENV-ERROR"
+      },
+      {
+        "group": "metamorphic_checks",
+        "prior_exit_code": 124,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "mutant_coverage",
+        "prior_exit_code": 124,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "organic_checks",
+        "prior_exit_code": 1,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "p27_fasteners",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "ENV-ERROR"
+      },
+      {
+        "group": "render_cache",
+        "prior_exit_code": 0,
+        "exit_code": 124,
+        "status": "TIMEOUT"
+      },
+      {
+        "group": "retention",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "rules_cover_and_pervasive",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "ENV-ERROR"
+      },
+      {
+        "group": "rules_ignore_echoed_verdict",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "rules_no_vacuous_pass",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "run_leaves_trace",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "validate_libs_state_and_warning",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "FAIL"
+      },
+      {
+        "group": "validate_single_file",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "ENV-ERROR"
+      },
+      {
+        "group": "verdict_cache",
+        "prior_exit_code": 0,
+        "exit_code": 1,
+        "status": "ENV-ERROR"
+      }
+    ],
+    "new_groups": [
+      {
+        "group": "behavior_cache_overlap",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "positioned_missing_part",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "group": "validation_record_scope",
+        "exit_code": 1,
+        "status": "FAIL"
+      }
+    ],
+    "note": "Prior results record only exit codes. The differences include tooling, shell and resource effects. A transition alone does not identify a code regression."
+  },
+  "groups": [
+    {
+      "group": "acceptance_lock",
+      "exit_code": 0,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "assembly_sequence",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "assumptions_critical_open_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "attachment_bare_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "attachment_elsewhere_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "attachment_missing_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "attachment_present_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "behavior_cache_overlap",
+      "exit_code": 0,
+      "prior_exit_code": null,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "behavior_gates",
+      "exit_code": 0,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "behavior_multishell",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "bore_candidates",
+      "exit_code": 0,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "bore_reachability_open_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "bore_reachability_sealed_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "bore_reachability_skin_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "bore_reachability_wall_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "collisions_candidate_touch",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "collisions_coplanar_contact",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "collisions_near_miss",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "collisions_sunk_plate",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "collisions_tilted_contact",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "collisions_two_face_tenon",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "connectivity_cavity_declared",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "FAIL: p.stl has 1 enclosed internal cavity/cavities (size(s) [(5.949, 5.949, 5.949)]), declared 0. Intended (magnet or nut pocket, air gap)? Hint: declare // EXPECTED_CAVITIES: 1. If not, a hole does not reach the surface or two shells were...",
+      "status": "ENV-ERROR",
+      "note": "Git Bash's GNU sed rejects the BSD inline-edit syntax; a compatibility recheck passed."
+    },
+    {
+      "group": "connectivity_declared_bodies_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "connectivity_degenerate_edge_note",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "connectivity_disconnected_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "connectivity_shattered_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "contact_geometry",
+      "exit_code": 1,
+      "prior_exit_code": 124,
+      "seconds": null,
+      "first_failing_line": "FAIL: contact_geometry, base and shelf are declared joined but are 100.0 mm apart (cap 1.0 mm) -- Hint: move the part onto its support or add the part that bridges the gap",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "declarations_unparsed",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "setup: could not render a.stl",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "dependencies_change_class",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "dependencies_reaches_part",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "dimensions_bbox_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "dimensions_bbox_pass",
+      "exit_code": 0,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "dimensions_declared_tol_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "dimensions_minkowski_sphere_pass",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "expected exit 0, got 4",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "dimensions_volume",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "dynamics_gates",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "FAIL axis arm (rotary): J 0.000528567 kg m2 about (0.00, 10.00, 0.00) dir (0.00, 0.00, 1.00); required motor torque 0.5193 N m = (1e-05 + 0.0005286) x 500 rad/s2 + (0.2 + 0.05) / 1; motor 0.6 N m",
+      "status": "ENV-ERROR",
+      "note": "A subprocess returned Windows error 193."
+    },
+    {
+      "group": "dynamics_modal_accuracy",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "SKIP",
+      "note": null
+    },
+    {
+      "group": "doctor_calibration_fresh",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "doctor_machine_report",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "doctor_reports_degraded",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "doctor_uses_mesh_python",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "SKIP",
+      "note": null
+    },
+    {
+      "group": "drawing_bom",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "ModuleNotFoundError: No module named 'ezdxf'",
+      "status": "ENV-ERROR",
+      "note": "The primary Python environment lacked ezdxf; the dependency recheck passed."
+    },
+    {
+      "group": "drawing_details",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "ModuleNotFoundError: No module named 'ezdxf'",
+      "status": "ENV-ERROR",
+      "note": "The primary Python environment lacked ezdxf; the dependency recheck passed."
+    },
+    {
+      "group": "drawing_tol_sections",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "ModuleNotFoundError: No module named 'ezdxf'",
+      "status": "ENV-ERROR",
+      "note": "The primary Python environment lacked ezdxf; the dependency recheck passed."
+    },
+    {
+      "group": "drawing_views",
+      "exit_code": 124,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "ModuleNotFoundError: No module named 'ezdxf'",
+      "status": "TIMEOUT",
+      "note": "Primary log showed missing ezdxf before Windows denied taskkill; separate dependency recheck passed."
+    },
+    {
+      "group": "empty_part_and_lone_file",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "env_gate_documented",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "env_gate_run_all",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "no env=FAIL line",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "env_gate_validate",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "AC-3: no env=FAIL line",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "env_python_resolution",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "[line omitted because it contains a local path or sensitive field]",
+      "status": "ENV-ERROR",
+      "note": "The fixture looked for a POSIX-style venv bin/python path on Windows."
+    },
+    {
+      "group": "env_setup",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "[line omitted because it contains a local path or sensitive field]",
+      "status": "ENV-ERROR",
+      "note": "Windows denied access to the uv cache."
+    },
+    {
+      "group": "example_gear_reduction",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "FAIL: params.scad stopped on a warning under --hardwarnings (not an assert) -- Hint: fix the OpenSCAD warning below (an unknown function or module in params.scad):",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "exit_code_contract",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "crash injection did not apply",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "fail_hints",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "Traceback (most recent call last):",
+      "status": "ENV-ERROR",
+      "note": "Windows denied a required symlink privilege (error 1314)."
+    },
+    {
+      "group": "fasteners_2p",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_aluminum_alias_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_bottom_out_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_empty_space",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_engage_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_engage_short_alu_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_engage_short_warn",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_head_cross_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_insert_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_insert_short_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_mount",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_mount_covers_host_hole_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_mount_two_plane_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_mount_unfastened_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_nut_protrusion_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_position_tol",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_purchased",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_unknown_insert_usage",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fasteners_unknown_material_usage",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fea_accuracy",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "SKIP",
+      "note": null
+    },
+    {
+      "group": "fea_gates",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "[ok] expected exit 0, got 1",
+      "status": "ENV-ERROR",
+      "note": "A subprocess returned Windows error 193."
+    },
+    {
+      "group": "features_axis_offset_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "features_coarse_fn_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "features_fine_fn_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "features_slot_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "fits",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "[line omitted because it contains a local path or sensitive field]",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "fits_seat_depth",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "genkit",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "FAIL asm_box_lid         ERROR: render failed: assembly.scad",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "honest_verdict",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "incidents_index_accurate",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "intake_manifest_runs",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "intake_no_manifest",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "joint_graph",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "FAIL: joints, parts/c.scad is joined to nothing -- add a joints.json contact or an attachments.json entry (\"part\"/\"to\"), or `// NO_JOINT: <reason>` -- Hint: declare it in joints.json",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "kinematics_gates",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "layout_instances",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "3. peg_l along (+1.00, +0.00, +0.00)",
+      "status": "ENV-ERROR",
+      "note": "Git Bash's GNU sed rejects the BSD inline-edit syntax; a compatibility recheck passed."
+    },
+    {
+      "group": "libs_lock",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "[line omitted because it contains a local path or sensitive field]",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "limits_lock",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "CHECK_RESULT declarations=PASS",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "margin_provenance_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "margin_provenance_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "margin_wrong_variable_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "margin_wrong_variable_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "mechanics_empty_motion_is_skip",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "mesh_scripts_reexec_venv",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "SKIP",
+      "note": null
+    },
+    {
+      "group": "metal_dfm",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "pass case: expected exit 0, got 1",
+      "status": "ENV-ERROR",
+      "note": "The primary Python environment lacked ezdxf."
+    },
+    {
+      "group": "metal_fatigue_bolt_weld",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "metal_parts_lib",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "metamorphic_checks",
+      "exit_code": 0,
+      "prior_exit_code": 124,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "minkowski_radius_forms",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "motion_declared_pair_still_swept",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "motion_entry_without_drivers",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "motion_groups",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "motion_groups_unassigned_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "motion_sign_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "motion_sign_internal_optout",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "motion_sign_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "motion_stops",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "mutant_coverage",
+      "exit_code": 0,
+      "prior_exit_code": 124,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "openscad_shim",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "validate_scad.sh did not call openscad through the shim",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "organic_checks",
+      "exit_code": 0,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "p27_behavior",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "p27_fasteners",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "Traceback (most recent call last):",
+      "status": "ENV-ERROR",
+      "note": "The primary log includes an allocation failure; a separate GNU sed compatibility recheck passed."
+    },
+    {
+      "group": "p27_features_dims",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "p27_limits",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "p27_motion",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "p27_strength",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "p29_gear_axes",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "p32_bevel_apex_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "p32_gear_kinds",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "param_context_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "param_context_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "pipeline_catches_three_defects",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "pipeline_empty_run_fails",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "plan_no_decision_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "positioned_missing_part",
+      "exit_code": 0,
+      "prior_exit_code": null,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "positioned_tripwire_single_part",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_bed_volume",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_bed_warp",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_bridge",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_horizontal_hole",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_inplace_gap_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_knife_edge",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_layer_support",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_overhang_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_overhang_region",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_stair_step",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_support_volume",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_thick_section_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_trapped_volume_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "printability_wall_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "purchased_parts_lib",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "reference_toc_matches_headings",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "relations_declared",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "render_cache",
+      "exit_code": 124,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "ERROR: Access denied",
+      "status": "TIMEOUT",
+      "note": "GNU sed rejected the BSD inline-edit syntax before Windows denied taskkill."
+    },
+    {
+      "group": "retention",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "FAIL: retention, parts/panel.scad: nothing declares what holds it -- a joints.json contact only says it touches. Add an attachments.json entry with \"part\": \"panel\" (a material point check_attachment.py verifies) or `// NO_RETENTION: <reason...",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "rules_cover_and_pervasive",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "Traceback (most recent call last):",
+      "status": "ENV-ERROR",
+      "note": "Windows could not resolve the hardcoded /bin/bash subprocess path."
+    },
+    {
+      "group": "rules_gate_fails_unchecked_project",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "Traceback (most recent call last):",
+      "status": "ENV-ERROR",
+      "note": "Windows could not resolve the hardcoded /bin/bash subprocess path."
+    },
+    {
+      "group": "rules_gate_interpreter",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "SKIP",
+      "note": null
+    },
+    {
+      "group": "rules_ignore_echoed_verdict",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "AC-18: echoed CHECK_RESULT satisfied the connectivity rule:",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "rules_no_vacuous_pass",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "expected R-09 to be FAIL or INCONC when the sweep could not run, got:",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "rules_unique_ids",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "run_leaves_trace",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "no sources recorded",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "scad_lint_clean_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "scad_lint_computed_default_fail",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "FAIL: parts\\beam.scad:2: module beam(len = 211): assembly.scad:3 computes len (len = span - 2*node_r) but parts\\beam.scad:3 omits it and silently gets 211. Hint: make it `len = undef` with assert(!is_undef(len)) and pass it everywhere.",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "scad_lint_rounded_standard_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "scale_broadphase",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "semantic_mutants",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "Access is denied.",
+      "status": "ENV-ERROR",
+      "note": "Default Windows Bash resolves to a WSL launcher denied by the sandbox; the separate campaign uses explicit Git Bash."
+    },
+    {
+      "group": "sensitivity",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "service_envelope_blank_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "skill_docs_match_code",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "run_test.sh: line 11: shasum: command not found",
+      "status": "ENV-ERROR",
+      "note": "The Windows environment lacked rsync."
+    },
+    {
+      "group": "slicer_oracle_stub",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "agree/stricter: expected exit 0, got 1: Traceback (most recent call last):",
+      "status": "ENV-ERROR",
+      "note": "A subprocess returned Windows error 193."
+    },
+    {
+      "group": "stackup_chain",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "step_gates",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "Traceback (most recent call last):",
+      "status": "ENV-ERROR",
+      "note": "Native Python failed to resolve the temporary STL path passed from Bash."
+    },
+    {
+      "group": "step_parts",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "SKIP",
+      "note": null
+    },
+    {
+      "group": "stl_extent_both_formats",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "stop_gate",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "run_test.sh: line 33: shasum: command not found",
+      "status": "ENV-ERROR",
+      "note": "The Windows environment lacked shasum."
+    },
+    {
+      "group": "stop_gate_declarations",
+      "exit_code": 1,
+      "prior_exit_code": 1,
+      "seconds": null,
+      "first_failing_line": "run_test.sh: line 17: shasum: command not found",
+      "status": "ENV-ERROR",
+      "note": "The Windows environment lacked shasum."
+    },
+    {
+      "group": "strength_formulas",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "strength_gates",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "strength_shaft_spring",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "strength_single_piece",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "strength_snap_column",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "strength_thermal",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "subfeature_names_exact",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "subfeature_overlap_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "subfeature_overlap_pass",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "subfeature_overlap_wired",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "tessellation_minkowski_sphere",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "topology_cases",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "topology_sealed_hole_fail",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "validate_libs_state_and_warning",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "FAIL: params.scad stopped on a warning under --hardwarnings (not an assert) -- Hint: fix the OpenSCAD warning below (an unknown function or module in params.scad):",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "validate_lint_topology_wired",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "validate_quiet_render_log",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    },
+    {
+      "group": "validate_single_file",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "run_test.sh: line 21: shasum: command not found",
+      "status": "ENV-ERROR",
+      "note": "The Windows environment lacked shasum."
+    },
+    {
+      "group": "validation_record_scope",
+      "exit_code": 1,
+      "prior_exit_code": null,
+      "seconds": null,
+      "first_failing_line": "A11: --all did not record b.scad:",
+      "status": "FAIL",
+      "note": "Nonzero fixture exit. The excerpt is diagnostic evidence; the cause was not isolated."
+    },
+    {
+      "group": "verdict_cache",
+      "exit_code": 1,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": "sed: can't read s/EXPECTED_BBOX: \\[10, 10, 6\\]/EXPECTED_BBOX: [10, 10, 5]/: No such file or directory",
+      "status": "ENV-ERROR",
+      "note": "Git Bash's GNU sed rejected the BSD inline-edit syntax used to alter fixture declarations."
+    },
+    {
+      "group": "verdict_schema_closed",
+      "exit_code": 0,
+      "prior_exit_code": 0,
+      "seconds": null,
+      "first_failing_line": null,
+      "status": "PASS",
+      "note": null
+    }
+  ]
+}
