@@ -1,0 +1,93 @@
+{
+  "base": "e32f86051cdff4378f73fd6845d5be6c7264bab2",
+  "probes": [
+    {
+      "probe": "A10",
+      "attempt": "primary",
+      "expected": "updated STL and no-cache bypass",
+      "observed": "behavior_cache_overlap PASS",
+      "fixture_exit": 0
+    },
+    {
+      "probe": "A11",
+      "attempt": "primary",
+      "expected": "only checked source and dependencies recorded",
+      "observed": "sources is empty and part a has no validation hash",
+      "fixture_exit": 1
+    },
+    {
+      "probe": "A11",
+      "attempt": "compatibility recheck",
+      "expected": "selected source verified",
+      "observed": "fixture still failed",
+      "fixture_exit": 1
+    },
+    {
+      "probe": "A12",
+      "attempt": "primary",
+      "expected": "complete PASS; empty positioned c INCONCLUSIVE",
+      "observed": "positioned_missing_part PASS",
+      "fixture_exit": 0
+    },
+    {
+      "probe": "A13",
+      "attempt": "primary (full fixture group)",
+      "expected": "all fit controls",
+      "observed": "group failed at later mate() render; fit triplet repeated directly",
+      "fixture_exit": 1
+    },
+    {
+      "probe": "A13",
+      "attempt": "native fit triplet",
+      "expected": [
+        0,
+        3,
+        3
+      ],
+      "observed": [
+        0,
+        3,
+        3
+      ],
+      "detail": [
+        "10.2 mm through bore: +0.20 mm",
+        "solid Ø10.2 mm cylinder: not a cavity",
+        "9.6 mm bore: -0.40 mm"
+      ]
+    },
+    {
+      "probe": "A14",
+      "attempt": "primary",
+      "expected": "500 mm3 moving interference rejected; declared valid control accepted",
+      "observed": "behavior_cache_overlap PASS",
+      "fixture_exit": 0
+    },
+    {
+      "probe": "A21",
+      "attempt": "primary",
+      "expected": "reject stale mesh; good input 2/2",
+      "observed": "stale mesh correctly PART 1/2; good model unexpectedly PART 1/2, rendered=true with empty mass gate output",
+      "fixture_exit": 1
+    },
+    {
+      "probe": "A21",
+      "attempt": "P73 recheck",
+      "expected": "good 2/2; stale mesh 1/2",
+      "observed": "both correctly scored; all 4 reference models 8/8; known bad hole 1/2",
+      "fixture_exit": 0
+    },
+    {
+      "probe": "ECHO",
+      "attempt": "native library change",
+      "expected": [
+        5,
+        25
+      ],
+      "observed": [
+        5,
+        25
+      ],
+      "output_kind": "numeric ECHO readback"
+    }
+  ]
+}
