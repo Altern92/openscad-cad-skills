@@ -33,12 +33,13 @@ bash "$t/work/install.sh" --no-test --manual-only "$t/m" >/dev/null 2>&1 && grep
 S="$t/settings.json"; echo '{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo other"}]}]}, "x": 1}' > "$S"
 SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 || fail "--register-hook: install failed"
 SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 || fail "--register-hook: second run failed"
-python3 - "$S" "$t/h" <<'PY' || fail "--register-hook: wrong settings: $(cat "$S")"
-import json, sys
+SCAD_HOOK_EXPECTED="$t/h/scad-modeler/hooks/scad_stop_gate.py" MSYS2_ENV_CONV_EXCL=SCAD_HOOK_EXPECTED \
+  python3 - "$S" <<'PY' || fail "--register-hook: wrong settings: $(cat "$S")"
+import json, os, sys
 d = json.load(open(sys.argv[1])); cmds = [h["command"] for e in d["hooks"]["Stop"] for h in e["hooks"]]
 assert d["x"] == 1 and "echo other" in cmds, cmds
 assert sum("scad_stop_gate.py" in c for c in cmds) == 1, cmds
-assert any(sys.argv[2] + "/scad-modeler/hooks/scad_stop_gate.py" in c for c in cmds), cmds
+assert "python3 " + os.environ["SCAD_HOOK_EXPECTED"] in cmds, cmds
 PY
 echo '{broken' > "$S"
 SCAD_SETTINGS="$S" bash "$t/work/install.sh" --no-test --register-hook "$t/h" >/dev/null 2>&1 && fail "--register-hook: broken settings accepted"
