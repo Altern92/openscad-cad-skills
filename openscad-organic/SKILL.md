@@ -17,8 +17,8 @@ and print-safe fine details in a CSG modeler.
 1. Load openscad-cad (render/export) and, for 2+ interacting parts
    (articulated limbs, head+body+base), scad-modeler (planning, tolerances).
 2. Read ../INCIDENTS.md — a logged organic bug never re-read will recur.
-3. Require BOSL2 (`use <BOSL2/std.scad>`): skin(), path_sweep(),
-   bezier() live there. No BOSL2 — single-hull blobs only, say so honestly.
+3. Require BOSL2 (`include <BOSL2/std.scad>`): skin(), path_sweep(),
+   bezier_curve() live there. No BOSL2 — single-hull blobs only, say so honestly.
 4. RESEARCH-FIRST for replicas (INCIDENTS 2026-09-09): before modeling a
    real-world object, use agent-reach (Exa/GitHub/web) to fetch REAL
    dimensions + print practice. Never model from one artwork photo alone.
@@ -39,7 +39,7 @@ because hulls never span the gaps between satellites.
 ### 1.2 skin() for bodies (profiles, not primitives)
 Body = list of 2D cross-sections at heights, connected by BOSL2 skin():
 ```openscad
-use <BOSL2/std.scad>
+include <BOSL2/std.scad>
 profiles = [circle profile at z=0, ellipse at z=10, smaller at z=20];
 skin(profiles, slices=8, refine=12, method="distance", caps=true);
 ```
