@@ -92,11 +92,11 @@ PY
 grep -qF 'data-dim="SCALE_C">DETAIL C (4:1)<' build/drawings/blk.svg || bad "SVG lacks the detail scale label"
 grep -q '<polygon class="DATUM_A"[^>]*fill="#000"' build/drawings/blk.svg || bad "SVG datum triangle not filled"
 # negatives: edited feature text, edited detail dimension (SVG), edited scale label, stale model (slot 7 wide)
-for edit in "STEP|5.50|STEP states 5.50" "SCALE_C|DETAIL C (2:1)|SCALE_C" "C_SLOT|6.40|C_SLOT states 6.40"; do
+for edit in "STEP|5.50|STEP states 5[.]50, mesh measures 5[.]00" "SCALE_C|DETAIL C (2:1)|SCALE_C label .*DETAIL C (2:1).*declares DETAIL C (4:1)" "C_SLOT|6.40|C_SLOT states 6[.]40, mesh measures 6[.]00"; do
     IFS='|' read -r k v w <<< "$edit"
     run --part blk >/dev/null; setdim "$k" "$v"
     out=$(run --part blk --check-only); rc=$?
-    [ $rc -eq 3 ] && grep -q "FAIL.*$w" <<< "$out" && grep -q "Hint:" <<< "$out" || bad "edited $k='$v': rc $rc, want 3 + '$w': $out"
+    [ $rc -eq 3 ] && grep -q "FAIL: .*blk[.]dxf: $w.*Hint:" <<< "$out" || bad "edited $k='$v': rc $rc, want 3 + '$w': $out"
 done
 run --part blk >/dev/null
 perl -pi -e 's/(data-dim="C_SLOT"[^>]*>)6\.00</${1}5.00</' build/drawings/blk.svg

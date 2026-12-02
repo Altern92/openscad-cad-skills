@@ -43,7 +43,21 @@ want=("OK   coplanar base ~ lid_ok: angle 0.00 deg, offset 0.000 mm"
       "FAIL symmetric arm_r ~ arm_bad: deviation"
       "RELATIONS: 12 relation(s), 6 failure(s)")
 for w in "${want[@]}"; do grep -qF <<< "$o" "$w" || { echo "missing: $w"; echo "$o"; exit 1; }; done
-[ "$(grep -c 'Hint:' <<< "$o")" -ge 6 ] || { echo "expected a Hint: for every FAIL"; echo "$o"; exit 1; }
+check_hint() {
+    local subject="$1" detail="$2"
+    awk -v subject="$subject" -v detail="$detail" '
+        /^FAIL / { active = index($0, "FAIL " subject ":") == 1 }
+        /^OK / { active = 0 }
+        active && $0 ~ detail { found = 1 }
+        END { exit !found }
+    ' <<< "$o" || { echo "missing actionable hint for $subject: $detail"; echo "$o"; exit 1; }
+}
+check_hint "coplanar base ~ lid_proud" 'offset 0[.]300 > 0[.]05 mm.*Hint: move lid_proud 0[.]300 mm'
+check_hint "coaxial plate ~ peg_off" 'axes 0[.]300 mm apart > 0[.]05.*Hint: move peg_off onto the axis of plate'
+check_hint "coaxial plate ~ peg_tilt" 'axes 2[.]00 deg apart > 0[.]5.*Hint: .*fix its rotate'
+check_hint "perpendicular wall ~ bracket_tilt" '3[.]00 deg off perpendicular.*Hint: .*rotate'
+check_hint "parallel base ~ bracket_tilt" '3[.]00 deg off parallel.*Hint: .*rotate'
+check_hint "symmetric arm_r ~ arm_bad" 'arm_bad is not arm_r mirrored .*worst point [0-9]+[.][0-9]{3} mm off.*Hint: make arm_bad with mirror.*arm_r'
 # no relations.json: nothing to check (exit 2, SKIP)
 mkdir "$t/none"; o=$(python3 "$C" --project-dir "$t/none" 2>&1); r=$?
 [ "$r" -eq 2 ] && grep -q '^SKIP' <<< "$o" || { echo "no file: expected exit 2 + SKIP, got $r: $o"; exit 1; }

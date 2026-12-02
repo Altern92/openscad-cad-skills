@@ -11,8 +11,7 @@ trimesh.creation.box(bounds=[[0, 0, 0], [30, 30, 4]]).export(f"{sys.argv[1]}/pla
 PY
 P="$SCAD_MODELER_SCRIPTS/check_printability.py"; fail=0
 o=$(python3 "$P" --stl "$t/cube.stl" --max-thick 10 2>&1); r=$?
-[ "$r" -eq 3 ] && grep -q "THICK SECTION" <<< "$o" && grep -q "Hint:" <<< "$o" || { echo "cube: must FAIL THICK SECTION (rc $r): $o"; fail=1; }
-grep -Eq "THICK SECTION: .*(29|30|31)\.[0-9] mm" <<< "$o" || { echo "cube: thickness must read ~30 mm: $o"; fail=1; }
+[ "$r" -eq 3 ] && grep -Eq 'THICK SECTION: solid (29|30|31)[.][0-9] mm thick .* > --max-thick 10 mm.*Hint: hollow or core it out' <<< "$o" || { echo "cube: must FAIL THICK SECTION (rc $r): $o"; fail=1; }
 o=$(python3 "$P" --stl "$t/plate.stl" --max-thick 10 2>&1); r=$?
 [ "$r" -eq 0 ] || { echo "plate: 4 mm plate must PASS under --max-thick 10 (rc $r): $o"; fail=1; }
 grep -Eq "Thick section: max [3-5]\.[0-9]+ mm" <<< "$o" || { echo "plate: thickness must read ~4 mm: $o"; fail=1; }

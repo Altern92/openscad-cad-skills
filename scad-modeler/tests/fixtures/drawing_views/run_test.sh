@@ -129,7 +129,7 @@ grep -q 'LEAD LEADER_2 FRONT' <<< "$g" || bad "cup: no leader for frame 2: $g"
 cp build/drawings/cup.svg "$t/cup.svg"
 perl -pi -e 's/(data-dim="A_W2"[^>]*>)4\.00</${1}5.00</' build/drawings/cup.svg
 out=$(run --part cup --check-only); rc=$?
-[ $rc -eq 3 ] && grep -q "FAIL.*A_W2 states 5.00, mesh measures 4.00.*Hint:" <<< "$out" || bad "edited section dim not FAIL (rc $rc): $out"
+[ $rc -eq 3 ] && grep -q '^FAIL: .*cup[.]svg: A_W2 states 5[.]00, mesh measures 4[.]00.*Hint:' <<< "$out" || bad "edited section dim not FAIL (rc $rc): $out"
 cp "$t/cup.svg" build/drawings/cup.svg
 cup 32
 out=$(run --part cup --check-only); rc=$?

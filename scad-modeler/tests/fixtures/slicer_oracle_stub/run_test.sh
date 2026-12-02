@@ -38,7 +38,7 @@ grep -q "^AGREE    round12.stl: slicer support 78.4 s" <<< "$o" || { echo "round
 python3 -c "import json,sys; d=json.load(open('$t/process_seen.json')); sys.exit(not (d.get('from_base')=='yes' and d.get('leaf')=='P' and d.get('enable_support')=='1'))" \
     || { echo "process profile not flattened with support on: $(cat "$t/process_seen.json")"; fail=1; }
 o=$(STUB_DIR="$t" SLICER_BIN="$t/stub.sh" SLICER_PROFILES="$t/prof" python3 "$O" "$t/cube.stl" --machine M --process P --filament F 2>&1); r=$?
-[ "$r" -eq 3 ] && grep -q "^MISSED   cube.stl" <<< "$o" && grep -q "Hint:" <<< "$o" || { echo "cube: expected MISSED exit 3 with a Hint, got $r: $o"; fail=1; }
+[ "$r" -eq 3 ] && grep -q "^MISSED   cube[.]stl: slicer support 20[.]0 s, check_printability no overhang FAIL -- Hint:" <<< "$o" || { echo "cube: expected MISSED exit 3 with a Hint, got $r: $o"; fail=1; }
 o=$(SLICER_BIN="$t/none" python3 "$O" "$t/cube.stl" 2>&1); r=$?
 [ "$r" -eq 2 ] && grep -q "^SKIP" <<< "$o" || { echo "no slicer: expected SKIP exit 2, got $r: $o"; fail=1; }
 exit $fail

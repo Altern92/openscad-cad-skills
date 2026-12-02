@@ -30,8 +30,7 @@ run() { o=$(python3 "$M" --joints "$1" b1.stl b2.stl 2>&1); r=$?; }
 run ref.json; [ $r -eq 0 ] && grep -q "OK: bevel apex b1<->b2 apexes 0.000 mm apart" <<< "$o" || { echo "correct pair: apex not OK at 0.000 mm (rc $r): $o" >&2; fail=1; }
 for d in 1.0 -1.0 0.2; do
     slide $d; run ref.json
-    [ $r -eq 3 ] && grep -q "bevel apex b1<->b2: the pitch-cone apexes are $(python3 -c "print(f'{abs($d):.3f}')") mm apart" <<< "$o" \
-        && grep -q "'b2' $(python3 -c "print(f'{$d:+.3f}')") mm along its axis" <<< "$o" && grep -q "Hint:" <<< "$o" \
+    [ $r -eq 3 ] && grep -q "bevel apex b1<->b2: the pitch-cone apexes are $(python3 -c "print(f'{abs($d):.3f}')") mm apart.*'b2' $(python3 -c "print(f'{$d:+.3f}')") mm along its axis.*Hint: slide the gear" <<< "$o" \
         || { echo "b2 slid $d mm along its axis: apex not FAILed with the right gap (rc $r): $o" >&2; fail=1; }
 done
 cp b2_ok.stl b2.stl

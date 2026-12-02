@@ -17,5 +17,5 @@ fail=0
 b ledge 18; [ $rc -eq 3 ] && grep -q "narrower than the seat (inferred) diameter" <<< "$o" || { echo "ledge in the bore wall passed (rc $rc): $o"; fail=1; }
 b open 25; [ $rc -eq 0 ] && grep -q "inferred 7.9" <<< "$o" || { echo "open Ø8 through bore (end outside the part) did not pass at ~Ø8 (rc $rc): $o"; fail=1; }
 b cbore 18; [ $rc -eq 0 ] || { echo "counterbore (wide entry, Ø8 seat) failed (rc $rc): $o"; fail=1; }
-b slot 18; [ $rc -eq 3 ] && grep -q "UNDECLARED" <<< "$o" && grep -q 'Hint: add "diameter"' <<< "$o" || { echo "open slot without diameter: must FAIL as undeclared (rc $rc): $o"; fail=1; }
+b slot 18; [ $rc -eq 3 ] && grep -q "UNDECLARED: 'bore' in slot[.]stl.*Hint: add \"diameter\"" <<< "$o" || { echo "open slot without diameter: must FAIL as undeclared (rc $rc): $o"; fail=1; }
 exit $fail

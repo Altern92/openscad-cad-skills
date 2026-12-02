@@ -13,7 +13,7 @@ for g in (0.3, 0.6):
 PY
 P="$SCAD_MODELER_SCRIPTS/check_printability.py"; fail=0
 o=$(python3 "$P" --stl "$t/gap0.3.stl" 2>&1); r=$?
-[ "$r" -eq 3 ] && grep -Eq "IN-PLACE GAP: .*0\.30 mm < 0\.5" <<< "$o" && grep -q "Hint:" <<< "$o" || { echo "gap0.3: must FAIL IN-PLACE GAP (rc $r): $o"; fail=1; }
+[ "$r" -eq 3 ] && grep -Eq 'IN-PLACE GAP: bodies 1 and 2 .*0[.]30 mm < 0[.]5 mm.*Hint: widen the clearance to at least 0[.]5 mm' <<< "$o" || { echo "gap0.3: must FAIL IN-PLACE GAP (rc $r): $o"; fail=1; }
 o=$(python3 "$P" --stl "$t/gap0.6.stl" 2>&1); r=$?
 [ "$r" -eq 0 ] && grep -Eq "In-place gap: 2 bodies, min 0\.60 mm" <<< "$o" || { echo "gap0.6: must PASS (rc $r): $o"; fail=1; }
 o=$(python3 "$P" --stl "$t/gap0.3.stl" --inplace-gap 0.2 2>&1); r=$?
