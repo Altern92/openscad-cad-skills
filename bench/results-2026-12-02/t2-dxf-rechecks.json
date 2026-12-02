@@ -28,6 +28,34 @@
       "status": "PASS",
       "exit": 0,
       "ezdxf": "1.4.5"
+    },
+    {
+      "fixture": "drawing_tol_sections",
+      "attempt": "primary",
+      "status": "ENV-ERROR",
+      "exit": 1,
+      "detail": "ModuleNotFoundError: ezdxf"
+    },
+    {
+      "fixture": "drawing_tol_sections",
+      "attempt": "temporary ezdxf recheck",
+      "status": "PASS",
+      "exit": 0,
+      "ezdxf": "1.4.5"
+    },
+    {
+      "fixture": "drawing_views",
+      "attempt": "primary",
+      "status": "TIMEOUT",
+      "exit": 124,
+      "detail": "The log recorded missing ezdxf before the 30-minute cap. Git Bash taskkill returned Access denied. The timed-out fixture's verified shells were terminated directly."
+    },
+    {
+      "fixture": "drawing_views",
+      "attempt": "temporary ezdxf recheck",
+      "status": "PASS",
+      "exit": 0,
+      "ezdxf": "1.4.5"
     }
   ]
 }
