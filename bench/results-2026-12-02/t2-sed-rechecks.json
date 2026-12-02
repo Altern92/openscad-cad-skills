@@ -1,0 +1,44 @@
+{
+  "base": "e32f86051cdff4378f73fd6845d5be6c7264bab2",
+  "rechecks": [
+    {
+      "fixture": "connectivity_cavity_declared",
+      "attempt": "primary",
+      "status": "ENV-ERROR",
+      "exit": 1,
+      "detail": "Git Bash GNU sed does not accept the fixture's BSD sed -i '' syntax."
+    },
+    {
+      "fixture": "connectivity_cavity_declared",
+      "attempt": "temporary GNU sed syntax adapter",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "fixture": "p27_fasteners",
+      "attempt": "primary",
+      "status": "ENV-ERROR",
+      "exit": 1,
+      "detail": "Git Bash GNU sed does not accept the fixture's BSD sed -i '' syntax."
+    },
+    {
+      "fixture": "p27_fasteners",
+      "attempt": "temporary GNU sed syntax adapter",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "fixture": "layout_instances",
+      "attempt": "primary",
+      "status": "ENV-ERROR",
+      "exit": 1,
+      "detail": "Git Bash GNU sed does not accept the fixture's BSD sed -i '' syntax."
+    },
+    {
+      "fixture": "layout_instances",
+      "attempt": "temporary GNU sed syntax adapter",
+      "status": "PASS",
+      "exit": 0
+    }
+  ]
+}
