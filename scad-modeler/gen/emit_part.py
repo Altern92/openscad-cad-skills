@@ -22,6 +22,7 @@ Hole Ø values are NEVER written here: the generator passes only the designation
 """
 import argparse
 import json
+import math
 import re
 import os
 import sys
@@ -35,8 +36,7 @@ BBOX_TOL_MM = 0.01
 
 # --- Registry: what the generator supports (P1: 8 modules) ------------------
 # "order" — parameter order in the output (schema properties order).
-# "defaults" — the schema `default` values (jsonschema does NOT apply them, so
-# we must do it ourselves; otherwise the bbox formula would lack lip/t/corner_r).
+# Defaults come from the JSON Schema.
 # bbox/through get (params, holes) — `holes` is the hole table, read
 # FROM kit/lib.scad (the only source; the generator writes no Ø, AC-31).
 
@@ -110,57 +110,46 @@ def through_snap_hook(p, holes):
 KINDS = {
     "plate": {
         "order": ["w", "d", "t", "corner_r", "chamfer"],
-        "defaults": {"corner_r": 0, "chamfer": 0},
         "bbox": bbox_plate,
         "through": through_plate,
     },
     "plate_with_holes": {
         "order": ["w", "d", "t", "hole", "inset", "corner_r", "pattern"],
-        "defaults": {"corner_r": 0, "pattern": "corners"},
         "bbox": bbox_plate_with_holes,
         "through": through_plate_with_holes,
     },
     "bracket_l": {
         "order": ["w", "d", "h", "t", "hole"],
-        "defaults": {},
         "bbox": bbox_bracket_l,
         "through": through_bracket_l,
     },
     "box": {
         "order": ["w", "d", "h", "wall", "floor", "corner_r", "hole", "inset"],
-        "defaults": {"wall": 2.4, "floor": 2.4, "corner_r": 0, "hole": "", "inset": 0},
         "bbox": bbox_box,
         "through": through_box,
     },
     "lid": {
         "order": ["w", "d", "t", "lip", "clearance", "wall", "corner_r", "hole", "inset"],
-        "defaults": {"t": 3, "lip": 1.8, "clearance": 0.2, "wall": 2.4, "corner_r": 0,
-                     "hole": "", "inset": 0},
         "bbox": bbox_lid,
         "through": through_lid,
     },
     "box_with_lid": {
         "order": ["w", "d", "h", "wall", "floor", "corner_r", "lid_t", "lip",
                   "clearance", "hole", "inset"],
-        "defaults": {"wall": 2.4, "floor": 2.4, "corner_r": 0, "lid_t": 3,
-                     "lip": 1.8, "clearance": 0.2, "hole": "", "inset": 0},
         "composite": True,
     },
     "boss": {
         "order": ["d_out", "d_bore", "h"],
-        "defaults": {},
         "bbox": bbox_boss,
         "through": through_boss,
     },
     "hole_pattern": {
         "order": ["nx", "ny", "dx", "dy", "hole", "t"],
-        "defaults": {},
         "bbox": bbox_hole_pattern,
         "through": through_hole_pattern,
     },
     "snap_hook": {
         "order": ["beam_l", "beam_w", "beam_t", "hook_h", "undercut"],
-        "defaults": {},
         "bbox": bbox_snap_hook,
         "through": through_snap_hook,
     },
@@ -258,11 +247,12 @@ def missing_required(schema, kind, params):
 def resolve_params(kind, params):
     spec = KINDS[kind]
     out = {}
+    props = load_schema()["$defs"][kind]["properties"]
     for key in spec["order"]:
         if key in params:
             out[key] = params[key]
-        elif key in spec["defaults"]:
-            out[key] = spec["defaults"][key]
+        elif "default" in props.get(key, {}):
+            out[key] = props[key]["default"]
     return out
 
 
@@ -455,6 +445,13 @@ def emit_box_with_lid(doc, json_path, kit_root, out_path=None):
     return asm_scad
 
 
+def finite_json_float(literal):
+    value = float(literal)
+    if not math.isfinite(value):
+        raise ValueError(f"expected a finite number, got {literal}")
+    return value
+
+
 def main(argv):
     ap = argparse.ArgumentParser(
         description="requirements.json -> OpenSCAD part with declarations")
@@ -473,13 +470,19 @@ def main(argv):
     schema = load_schema()
 
     try:
-        with open(args.json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        with open(args.json, encoding="utf-8-sig") as fh:
+            doc = json.load(fh, parse_float=finite_json_float, parse_constant=finite_json_float)
     except (OSError, ValueError) as exc:
         print(f"FAIL {args.json}: cannot read ({exc})", file=sys.stderr)
         return 4
 
+    if not isinstance(doc, dict):
+        print(f"FAIL {args.json}: expected a JSON object", file=sys.stderr)
+        return 4
     kind = doc.get("kind")
+    if not isinstance(kind, str):
+        print(f"FAIL {args.json}: kind must be a string", file=sys.stderr)
+        return 4
     if kind == "custom":
         print(
             "unsupported_kind: custom — GenKit generates 8 parametric modules and box_with_lid\n"
@@ -502,7 +505,8 @@ def main(argv):
 
     errors = validate(jsonschema, schema, doc, args.json)
     if errors:
-        miss = missing_required(schema, kind, doc.get("params") or {})
+        params = doc.get("params")
+        miss = missing_required(schema, kind, params if isinstance(params, dict) else {})
         if miss:
             print(f"missing: {', '.join('params.' + m for m in miss)}", file=sys.stderr)
         for err in errors:
@@ -511,6 +515,12 @@ def main(argv):
         return 4
 
     if KINDS[kind].get("composite"):
+        params = resolve_params(kind, doc["params"])
+        depth = params["h"] - params["floor"]
+        if params["lip"] > depth:
+            print(f"FAIL {args.json}: lid lip {params['lip']:g} mm exceeds usable cavity depth {depth:g} mm "
+                  "(box height minus floor thickness)", file=sys.stderr)
+            return 4
         emit_box_with_lid(doc, args.json, args.kit_root,
                           None if args.check else args.output)
         if args.check:
