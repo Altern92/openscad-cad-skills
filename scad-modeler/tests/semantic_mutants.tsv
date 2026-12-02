@@ -321,3 +321,5 @@ feature_depth_ignores_gauge	check_features	if overlap > 1e-6:	if False:	features
 drawing_detail_hole_label	check_drawing	keys[f"{L}_H{i}_D"] = f"H{i}_D"	pass	drawing_detail_hole
 drawing_section_foreground	check_drawing	retained = mesh.slice_plane(origin, -ds * normal)	retained = mesh.slice_plane(origin, ds * normal)	drawing_section_edges
 drawing_section_cut_transparent	check_drawing	LineString(off(edge)).difference(cover)	LineString(off(edge))	drawing_section_edges
+nut_volume_unchecked	check_fasteners	if overlap > 1e-6:	if False:	fasteners_nut_seat
+nut_seat_unchecked	check_fasteners	if not any(mesh.contains(sample_points).any() for mesh in others.values()):	if False:	fasteners_nut_seat
