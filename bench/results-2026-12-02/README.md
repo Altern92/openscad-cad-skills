@@ -15,4 +15,4 @@ Additional native probe: after editing an external library used by `echo_values`
 
 T2 Windows regression completed all 191 groups. [Fixture results and comparison](regression.json) contain the raw exit codes, classifications, and available diagnostics. [DXF dependency rechecks](t2-dxf-rechecks.json) and [GNU sed compatibility rechecks](t2-sed-rechecks.json) are separate measurements.
 
-The T2 semantic mutation campaign is tracked separately. No T3 or T4 runs are included in this checkpoint.
+The [primary mutation run](semantic-mutants-primary.json) completed all 100 fixture groups and lists 313 catalogued rows. The [Windows launcher](run-t2-semantic-windows.py) calls the upstream mutation runner and uses the same Git Bash and Python setup as the Windows regression. An initial direct Bash attempt was stopped after seven baseline-red rows, including Python exit 127. The primary run uses the corrected launcher. Additional dependency rechecks are tracked separately. No T3 or T4 runs are included in this checkpoint.

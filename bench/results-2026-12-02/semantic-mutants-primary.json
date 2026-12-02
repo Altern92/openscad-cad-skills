@@ -1,0 +1,2531 @@
+{
+  "baseline": "e32f86051cdff4378f73fd6845d5be6c7264bab2",
+  "platform": "Windows Git Bash",
+  "run_complete": true,
+  "exit_code": 1,
+  "fixture_groups_completed": 100,
+  "fixture_groups_total": 100,
+  "catalogue_rows": 313,
+  "worker_errors": [],
+  "statuses": {
+    "KILLED": 170,
+    "BASELINE_RED": 135,
+    "SURVIVED": 4,
+    "BASELINE_TIMEOUT": 3,
+    "TIMEOUT": 1
+  },
+  "rows": [
+    {
+      "id": "strength_no_wall",
+      "checker": "check_strength",
+      "fixture": "strength_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_depth_L",
+      "checker": "check_strength",
+      "fixture": "strength_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_no_z",
+      "checker": "check_strength",
+      "fixture": "strength_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_angle_slack",
+      "checker": "check_behavior",
+      "fixture": "kinematics_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_dof_slack",
+      "checker": "check_behavior",
+      "fixture": "kinematics_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_no_head",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_head_cross_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "limits_no_min",
+      "checker": "check_limits",
+      "fixture": "limits_lock",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "geometry_no_cap",
+      "checker": "check_joint_graph",
+      "fixture": "contact_geometry",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fasteners_no_seat",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_empty_space",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_union",
+      "checker": "check_strength",
+      "fixture": "strength_single_piece",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_no_purchased",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_purchased",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "motion_desc_range",
+      "checker": "motion_sweep",
+      "fixture": "p27_motion",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_instances_replace",
+      "checker": "check_fasteners",
+      "fixture": "p27_fasteners",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "behavior_first_echo",
+      "checker": "check_behavior",
+      "fixture": "p27_behavior",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "features_pin_as_hole",
+      "checker": "check_features",
+      "fixture": "p27_features_dims",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "dims_two_sided",
+      "checker": "check_dimensions",
+      "fixture": "p27_features_dims",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "limits_no_step",
+      "checker": "check_limits",
+      "fixture": "p27_limits",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_mx_only",
+      "checker": "check_strength",
+      "fixture": "p27_strength",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_my_only",
+      "checker": "check_strength",
+      "fixture": "p27_strength",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "motion_sym_samples_only",
+      "checker": "motion_sweep",
+      "fixture": "p27_motion",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "motion_contact_exempt",
+      "checker": "motion_sweep",
+      "fixture": "p27_motion",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_bite_half_d",
+      "checker": "check_fasteners",
+      "fixture": "p27_fasteners",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fasteners_bite_044",
+      "checker": "check_fasteners",
+      "fixture": "p27_fasteners",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fasteners_watertight_strict",
+      "checker": "check_fasteners",
+      "fixture": "p27_fasteners",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fasteners_no_leak_check",
+      "checker": "check_fasteners",
+      "fixture": "p27_fasteners",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "limits_no_default_for",
+      "checker": "check_limits",
+      "fixture": "p27_limits",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "limits_force_dir_negzero",
+      "checker": "check_limits",
+      "fixture": "p27_limits",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "limits_no_drivers",
+      "checker": "check_limits",
+      "fixture": "p27_limits",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_grid_depth",
+      "checker": "check_strength",
+      "fixture": "p27_strength",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "dims_no_offset_allowance",
+      "checker": "check_dimensions",
+      "fixture": "p27_features_dims",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_no_data_files",
+      "checker": "render_key",
+      "fixture": "p27_behavior",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_bed_volume",
+      "checker": "check_printability",
+      "fixture": "printability_bed_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_bridge_any_span",
+      "checker": "check_printability",
+      "fixture": "printability_bridge",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_bridge_no_carrier",
+      "checker": "check_printability",
+      "fixture": "printability_bridge",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_no_area_floor",
+      "checker": "check_printability",
+      "fixture": "printability_overhang_region",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_no_facet_tol",
+      "checker": "check_printability",
+      "fixture": "printability_overhang_region",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_no_bed_warn",
+      "checker": "check_printability",
+      "fixture": "printability_bed_warp",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_pullout_half",
+      "checker": "check_strength",
+      "fixture": "strength_formulas",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_pullout_warn_fails",
+      "checker": "check_strength",
+      "fixture": "strength_formulas",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_press_no_k",
+      "checker": "check_strength",
+      "fixture": "strength_formulas",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_press_no_layers",
+      "checker": "check_strength",
+      "fixture": "strength_formulas",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_shear_factor",
+      "checker": "check_strength",
+      "fixture": "strength_formulas",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_shear_all_warn",
+      "checker": "check_strength",
+      "fixture": "strength_formulas",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fits_clearance_unchecked",
+      "checker": "check_fits",
+      "fixture": "fits",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fits_iso_hole_unchecked",
+      "checker": "check_fits",
+      "fixture": "fits",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fits_iso_peg_unchecked",
+      "checker": "check_fits",
+      "fixture": "fits",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fits_strict_ignored",
+      "checker": "check_fits",
+      "fixture": "fits",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fits_declared_pair_warns",
+      "checker": "check_fits",
+      "fixture": "fits",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fits_near_never",
+      "checker": "check_fits",
+      "fixture": "fits",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "gear_bevel_no_intersect",
+      "checker": "motion_sweep",
+      "fixture": "p32_gear_kinds",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "gear_bevel_no_angle",
+      "checker": "motion_sweep",
+      "fixture": "p32_gear_kinds",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "gear_worm_no_dist",
+      "checker": "motion_sweep",
+      "fixture": "p32_gear_kinds",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "gear_worm_no_perp",
+      "checker": "motion_sweep",
+      "fixture": "p32_gear_kinds",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_no_bottom_out",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_bottom_out_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_no_insert_engage",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_insert_short_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_alu_no_floor",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_engage_short_alu_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_plastic_no_warn",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_engage_short_warn",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_one_plane_only",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_mount_two_plane_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_knife_any_angle",
+      "checker": "check_printability",
+      "fixture": "printability_knife_edge",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_knife_concave",
+      "checker": "check_printability",
+      "fixture": "printability_knife_edge",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_stair_flat",
+      "checker": "check_printability",
+      "fixture": "printability_stair_step",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_stair_steep",
+      "checker": "check_printability",
+      "fixture": "printability_stair_step",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_stair_width",
+      "checker": "check_printability",
+      "fixture": "printability_stair_step",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_support_scale",
+      "checker": "check_printability",
+      "fixture": "printability_support_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_support_part_below",
+      "checker": "check_printability",
+      "fixture": "printability_support_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "collisions_no_contained",
+      "checker": "check_collisions",
+      "fixture": "collisions_sunk_plate",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fits_iso_interference_unchecked",
+      "checker": "check_fits",
+      "fixture": "fits",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "gear_worm_mesh_off_axis",
+      "checker": "motion_sweep",
+      "fixture": "p32_gear_kinds",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "gear_worm_degraded_silent",
+      "checker": "motion_sweep",
+      "fixture": "p32_gear_kinds",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "limits_engagement_unlocked",
+      "checker": "check_limits",
+      "fixture": "limits_lock",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "limits_analytic_eq_unlocked",
+      "checker": "check_limits",
+      "fixture": "limits_lock",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "limits_press_axis_unlocked",
+      "checker": "check_limits",
+      "fixture": "limits_lock",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fasteners_unknown_insert_skipped",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_unknown_insert_usage",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_unknown_material_skipped",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_unknown_material_usage",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_aluminum_alias_dropped",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_aluminum_alias_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_no_2p",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_2p",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_2p_one_pitch",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_2p",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_tol_ignored",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_position_tol",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_tol_fixed_half",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_position_tol",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_tol_negative_ok",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_position_tol",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "hint_fits_peg",
+      "checker": "check_fits",
+      "fixture": "fail_hints",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fasteners_tol_floating_full",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_position_tol",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_tol_fixed_no_tf_ok",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_position_tol",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "collisions_obb_depth_only",
+      "checker": "check_collisions",
+      "fixture": "collisions_tilted_contact",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "limits_fn_direction",
+      "checker": "check_limits",
+      "fixture": "limits_lock",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "limits_res_no_default",
+      "checker": "check_limits",
+      "fixture": "limits_lock",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fits_seat_unchecked",
+      "checker": "check_fits",
+      "fixture": "fits_seat_depth",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "assumptions_ordinary_flagged",
+      "checker": "check_assumptions",
+      "fixture": "assumptions_critical_open_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "attachment_no_material_ok",
+      "checker": "check_attachment",
+      "fixture": "attachment_missing_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "connectivity_extra_bodies_ok",
+      "checker": "check_connectivity",
+      "fixture": "connectivity_disconnected_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "dependencies_part_not_c2",
+      "checker": "check_dependencies",
+      "fixture": "dependencies_reaches_part",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "intake_unknown_is_estimated",
+      "checker": "check_intake",
+      "fixture": "intake_manifest_runs",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "margin_cvar_in_deps_flagged",
+      "checker": "check_margin_provenance",
+      "fixture": "margin_provenance_pass",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "margin_family_needs_3_segments",
+      "checker": "check_margin_provenance",
+      "fixture": "margin_wrong_variable_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "param_context_three_contexts",
+      "checker": "check_param_context",
+      "fixture": "param_context_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "plan_unconfirmed_decision_ok",
+      "checker": "check_plan",
+      "fixture": "plan_no_decision_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "proportions_slice_from_top",
+      "checker": "check_proportions",
+      "fixture": "organic_checks",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "rules_verdict_anywhere_in_line",
+      "checker": "check_rules",
+      "fixture": "rules_ignore_echoed_verdict",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "scad_lint_tolerance_tight",
+      "checker": "check_scad_lint",
+      "fixture": "scad_lint_rounded_standard_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "scad_lint_exact_flagged",
+      "checker": "check_scad_lint",
+      "fixture": "scad_lint_clean_pass",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "sensitivity_any_unchanged",
+      "checker": "check_sensitivity",
+      "fixture": "sensitivity",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "service_envelope_blank_ok",
+      "checker": "check_service_envelope",
+      "fixture": "service_envelope_blank_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "silhouette_iou_numerator_or",
+      "checker": "check_silhouette",
+      "fixture": "organic_checks",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "subfeature_overlap_loose_threshold",
+      "checker": "check_subfeature_overlap",
+      "fixture": "subfeature_overlap_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "topology_only_extra_holes",
+      "checker": "check_topology",
+      "fixture": "topology_sealed_hole_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "assembly_shrink_dilates",
+      "checker": "check_assembly_sequence",
+      "fixture": "assembly_sequence",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_echo_trusted",
+      "checker": "check_behavior",
+      "fixture": "kinematics_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_angle_axis_ignored",
+      "checker": "check_behavior",
+      "fixture": "kinematics_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_geo_shape_ok",
+      "checker": "check_behavior",
+      "fixture": "kinematics_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_geo_limit_slack",
+      "checker": "check_behavior",
+      "fixture": "kinematics_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "doctor_profile_never_stale",
+      "checker": "doctor",
+      "fixture": "doctor_calibration_fresh",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "motion_stops_never_fail",
+      "checker": "motion_sweep",
+      "fixture": "motion_stops",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "motion_stops_any_pose",
+      "checker": "motion_sweep",
+      "fixture": "motion_stops",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "gear_face_overlap_ignored",
+      "checker": "motion_sweep",
+      "fixture": "example_gear_reduction",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "behavior_sunk_body_ok",
+      "checker": "check_behavior",
+      "fixture": "behavior_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_idle_count_only",
+      "checker": "check_behavior",
+      "fixture": "kinematics_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_idle_static_ok",
+      "checker": "check_behavior",
+      "fixture": "kinematics_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "features_slot_as_hole",
+      "checker": "check_features",
+      "fixture": "features_slot_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "bore_sampling_only",
+      "checker": "check_bore_reachability",
+      "fixture": "bore_reachability_skin_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "bore_diameter_ignored",
+      "checker": "check_bore_reachability",
+      "fixture": "bore_reachability_skin_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_insert_median",
+      "checker": "check_strength",
+      "fixture": "strength_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "strength_slit_unseen",
+      "checker": "check_strength",
+      "fixture": "strength_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "attachment_bare_ok",
+      "checker": "check_attachment",
+      "fixture": "attachment_bare_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "subfeature_exempt_substring",
+      "checker": "check_subfeature_overlap",
+      "fixture": "subfeature_names_exact",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_layer_support_off",
+      "checker": "check_printability",
+      "fixture": "printability_layer_support",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_cantilever_as_bridge",
+      "checker": "check_printability",
+      "fixture": "printability_layer_support",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_stop_any_distance",
+      "checker": "check_behavior",
+      "fixture": "behavior_gates",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "receipt_verify_always_true",
+      "checker": "receipt_sign",
+      "fixture": "stop_gate",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "volume_tol_loose",
+      "checker": "volume_formula",
+      "fixture": "dimensions_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "volume_pi_without_tol",
+      "checker": "volume_formula",
+      "fixture": "dimensions_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "volume_ideal_circle",
+      "checker": "volume_formula",
+      "fixture": "dimensions_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "volume_sphere_rings",
+      "checker": "volume_formula",
+      "fixture": "dimensions_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "mass_decimals_ignored",
+      "checker": "volume_formula",
+      "fixture": "dimensions_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "dimensions_volume_unwired",
+      "checker": "check_dimensions",
+      "fixture": "dimensions_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "shaft_solid_formula",
+      "checker": "check_strength",
+      "fixture": "strength_shaft_spring",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "shaft_no_bending",
+      "checker": "check_strength",
+      "fixture": "strength_shaft_spring",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "shaft_layers_ignored",
+      "checker": "check_strength",
+      "fixture": "strength_shaft_spring",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "spring_no_wahl",
+      "checker": "check_strength",
+      "fixture": "strength_shaft_spring",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "spring_coil_bind_off",
+      "checker": "check_strength",
+      "fixture": "strength_shaft_spring",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "snap_no_strain_check",
+      "checker": "check_strength",
+      "fixture": "strength_snap_column",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "snap_mate_friction_ignored",
+      "checker": "check_strength",
+      "fixture": "strength_snap_column",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "snap_layers_ignored",
+      "checker": "check_strength",
+      "fixture": "strength_snap_column",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "column_euler_always",
+      "checker": "check_strength",
+      "fixture": "strength_snap_column",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "column_k_ignored",
+      "checker": "check_strength",
+      "fixture": "strength_snap_column",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "column_max_I",
+      "checker": "check_strength",
+      "fixture": "strength_snap_column",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "stackup_tol_max_not_sum",
+      "checker": "check_stackup",
+      "fixture": "stackup_chain",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "stackup_sign_ignored",
+      "checker": "check_stackup",
+      "fixture": "stackup_chain",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "stackup_iso_no_shift",
+      "checker": "check_stackup",
+      "fixture": "stackup_chain",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "stackup_rss_always",
+      "checker": "check_stackup",
+      "fixture": "stackup_chain",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "stackup_max_unchecked",
+      "checker": "check_stackup",
+      "fixture": "stackup_chain",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "thermal_margin_ignored",
+      "checker": "check_strength",
+      "fixture": "strength_thermal",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "thermal_no_hdt_silent",
+      "checker": "check_strength",
+      "fixture": "strength_thermal",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_arc_hint_off",
+      "checker": "check_printability",
+      "fixture": "printability_horizontal_hole",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_flat_as_arc",
+      "checker": "check_printability",
+      "fixture": "printability_horizontal_hole",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "oracle_missed_exit0",
+      "checker": "slicer_oracle",
+      "fixture": "slicer_oracle_stub",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "oracle_support_not_enabled",
+      "checker": "slicer_oracle",
+      "fixture": "slicer_oracle_stub",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "oracle_stricter_as_agree",
+      "checker": "slicer_oracle",
+      "fixture": "slicer_oracle_stub",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "metal_marin_ka_dropped",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_goodman_sy_not_sut",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_kt_not_kf",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_al_assumes_endurance",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_separation_no_joint_constant",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_bolt_fatigue_no_joint_constant",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_preload_factor_wrong",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_throat_0707_dropped",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_secondary_shear_ignored",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "metal_weld_bending_ignored",
+      "checker": "check_metal_strength",
+      "fixture": "metal_fatigue_bolt_weld",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "relations_coplanar_offset_ignored",
+      "checker": "check_relations",
+      "fixture": "relations_declared",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "relations_face_innermost",
+      "checker": "check_relations",
+      "fixture": "relations_declared",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "relations_largest_tie_unchecked",
+      "checker": "check_relations",
+      "fixture": "relations_declared",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "relations_coaxial_angle_ignored",
+      "checker": "check_relations",
+      "fixture": "relations_declared",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "relations_coaxial_offset_ignored",
+      "checker": "check_relations",
+      "fixture": "relations_declared",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "relations_axis_assumed_not_fitted",
+      "checker": "check_relations",
+      "fixture": "relations_declared",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "relations_perpendicular_as_parallel",
+      "checker": "check_relations",
+      "fixture": "relations_declared",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "relations_symmetric_not_mirrored",
+      "checker": "check_relations",
+      "fixture": "relations_declared",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "collisions_no_broadphase",
+      "checker": "check_collisions",
+      "fixture": "scale_broadphase",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "collisions_broadphase_no_margin",
+      "checker": "check_collisions",
+      "fixture": "scale_broadphase",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "dfm_corner_ignored",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_corner_not_swept",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_pocket_reach_doubled",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_hole_ratio_doubled",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_hole_depth_first_level_only",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_hole_ratio_default_10",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_pocket_as_hole",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_tool_defaulted",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_bend_radius_slack",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_min_bend_defaulted",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_flat_no_k_term",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_k_unbounded",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_hole_bend_ignored",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_hole_bend_from_centre",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_hole_d_halved",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_dxf_bend_at_tangent",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fea_one_pair",
+      "checker": "check_fea",
+      "fixture": "fea_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fea_no_convergence",
+      "checker": "check_fea",
+      "fixture": "fea_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fea_dof_cap_ignored",
+      "checker": "check_fea",
+      "fixture": "fea_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fea_default_cap_10x",
+      "checker": "check_fea",
+      "fixture": "fea_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fea_safety_vs_1",
+      "checker": "check_fea",
+      "fixture": "fea_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fea_coarse_level",
+      "checker": "check_fea",
+      "fixture": "fea_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "fea_traction_pa",
+      "checker": "fea_solve",
+      "fixture": "fea_accuracy",
+      "verdict": "SURVIVED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "BASELINE_SKIP"
+    },
+    {
+      "id": "fea_singular_zone_ignored",
+      "checker": "fea_solve",
+      "fixture": "fea_accuracy",
+      "verdict": "SURVIVED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "BASELINE_SKIP"
+    },
+    {
+      "id": "dfm_flange_ignored",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_flange_2t",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_edge_thin_ignored",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_edge_from_centre",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_edge_y_ignored",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_relief_ignored",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_relief_width_ignored",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_relief_depth_no_r",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_undercut_no_ray",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_setups_count_all",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_weld_no_standoff",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_weld_axis_only",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dfm_weld_length_ignored",
+      "checker": "check_metal_dfm",
+      "fixture": "metal_dfm",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "cache_key_ignores_includes",
+      "checker": "render_key",
+      "fixture": "render_cache",
+      "verdict": "BASELINE_TIMEOUT",
+      "fixture_baseline_exit": 124,
+      "evidence_verdict": "BASELINE_TIMEOUT"
+    },
+    {
+      "id": "cache_key_ignores_args",
+      "checker": "render_key",
+      "fixture": "render_cache",
+      "verdict": "BASELINE_TIMEOUT",
+      "fixture_baseline_exit": 124,
+      "evidence_verdict": "BASELINE_TIMEOUT"
+    },
+    {
+      "id": "cache_unresolved_include_cached",
+      "checker": "render_key",
+      "fixture": "render_cache",
+      "verdict": "BASELINE_TIMEOUT",
+      "fixture_baseline_exit": 124,
+      "evidence_verdict": "BASELINE_TIMEOUT"
+    },
+    {
+      "id": "step_no_solid_check",
+      "checker": "check_step",
+      "fixture": "step_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "step_faces_only",
+      "checker": "check_step",
+      "fixture": "step_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "step_no_volume_compare",
+      "checker": "check_step",
+      "fixture": "step_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "step_bound_10x",
+      "checker": "check_step",
+      "fixture": "step_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "joints_py_parts_ignored",
+      "checker": "check_joint_graph",
+      "fixture": "step_parts",
+      "verdict": "SURVIVED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "BASELINE_SKIP"
+    },
+    {
+      "id": "drawing_no_compare",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_svg_unread",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_missing_ok",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_hole_pos_declared",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "bom_qty_one",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "bom_mass_units",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "gdt_form_datum_ok",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "mass_tol_ignored",
+      "checker": "volume_formula",
+      "fixture": "dimensions_volume",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "mass_tol_unlocked",
+      "checker": "check_limits",
+      "fixture": "limits_lock",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_parallel_axis_dropped",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_half_centroid_inertia",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_alpha_ignored",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_rotor_inertia_ignored",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_gear_ratio_not_squared",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_density_units",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_safety_vs_1",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_linear_inertia_ignored",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_modal_one_pair",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_modal_no_convergence",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_modal_default_cap_10x",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_modal_skip_is_pass",
+      "checker": "check_dynamics",
+      "fixture": "dynamics_gates",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "dyn_modal_mass_units",
+      "checker": "fea_solve",
+      "fixture": "dynamics_modal_accuracy",
+      "verdict": "SURVIVED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "BASELINE_SKIP"
+    },
+    {
+      "id": "hidden_never",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "hidden_no_contour",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "hidden_visible_not_winning",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "hidden_strict_cover",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "section_union_not_evenodd",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "section_scan_off_midline",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "leader_face_side_swapped",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "layout_label_no_avoid",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "layout_fixed_gap",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "symbol_cone_reversed",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_all_remakes",
+      "checker": "check_drawing",
+      "fixture": "drawing_views",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "bore_seat_not_inferred",
+      "checker": "check_bore_reachability",
+      "fixture": "bore_reachability_wall_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "bore_undeclared_passes",
+      "checker": "check_bore_reachability",
+      "fixture": "bore_reachability_wall_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "attachment_feature_elsewhere_ok",
+      "checker": "check_attachment",
+      "fixture": "attachment_elsewhere_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "p32_apex_unchecked",
+      "checker": "motion_sweep",
+      "fixture": "p32_bevel_apex_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_trapped_fdm_fails",
+      "checker": "check_printability",
+      "fixture": "printability_trapped_volume_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_no_cavities",
+      "checker": "check_printability",
+      "fixture": "printability_trapped_volume_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_inplace_any_gap",
+      "checker": "check_printability",
+      "fixture": "printability_inplace_gap_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_inplace_flag_ignored",
+      "checker": "check_printability",
+      "fixture": "printability_inplace_gap_fail",
+      "verdict": "TIMEOUT",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "TIMEOUT"
+    },
+    {
+      "id": "printability_thick_off",
+      "checker": "check_printability",
+      "fixture": "printability_thick_section_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "printability_thick_scale",
+      "checker": "check_printability",
+      "fixture": "printability_thick_section_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_no_nut_protrusion",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_nut_protrusion_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fasteners_nut_1p",
+      "checker": "check_fasteners",
+      "fixture": "fasteners_nut_protrusion_fail",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "verdict_stl_unkeyed",
+      "checker": "verdict_cache",
+      "fixture": "verdict_cache",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "verdict_scad_unkeyed",
+      "checker": "verdict_cache",
+      "fixture": "verdict_cache",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "verdict_code_unkeyed",
+      "checker": "verdict_cache",
+      "fixture": "verdict_cache",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "verdict_args_unkeyed",
+      "checker": "verdict_cache",
+      "fixture": "verdict_cache",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "verdict_env_unkeyed",
+      "checker": "verdict_cache",
+      "fixture": "verdict_cache",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "verdict_no_cache_ignored",
+      "checker": "verdict_cache",
+      "fixture": "verdict_cache",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_tol_not_compared",
+      "checker": "check_drawing",
+      "fixture": "drawing_tol_sections",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_tol_missing_ok",
+      "checker": "check_drawing",
+      "fixture": "drawing_tol_sections",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_tol_iso_absolute",
+      "checker": "check_drawing",
+      "fixture": "drawing_tol_sections",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_stack_tol_ignored",
+      "checker": "check_drawing",
+      "fixture": "drawing_tol_sections",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_sections_first_only",
+      "checker": "check_drawing",
+      "fixture": "drawing_tol_sections",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_section_dup_letter",
+      "checker": "check_drawing",
+      "fixture": "drawing_tol_sections",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_arrow_reversed",
+      "checker": "check_drawing",
+      "fixture": "drawing_tol_sections",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "drawing_ordinate_first_key",
+      "checker": "check_drawing",
+      "fixture": "drawing_tol_sections",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "bom_purchased_ignored",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "bom_purchased_fasteners_json_ignored",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "bom_purchased_qty_one",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "bom_purchased_unvalidated",
+      "checker": "check_drawing",
+      "fixture": "drawing_bom",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "feature_hit_not_nearest",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "feature_stated_from_mesh",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "feature_name_unchecked",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "detail_all_view_dims",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "detail_scale_not_compared",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "detail_not_enlarged",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "detail_dims_not_remeasured",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "detail_letter_dup_ok",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "datum_triangle_inward",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "asme_not_third_angle",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "asme_iso_tolerance",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "standard_unknown_ok",
+      "checker": "check_drawing",
+      "fixture": "drawing_details",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "exitcode_dims_fail1",
+      "checker": "check_dimensions",
+      "fixture": "exit_code_contract",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "exitcode_features_fail1",
+      "checker": "check_features",
+      "fixture": "exit_code_contract",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "exitcode_plan_fail1",
+      "checker": "check_plan",
+      "fixture": "exit_code_contract",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "exitcode_lint_fail1",
+      "checker": "check_scad_lint",
+      "fixture": "exit_code_contract",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "exitcode_fasteners_fail1",
+      "checker": "check_fasteners",
+      "fixture": "exit_code_contract",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "exitcode_deps_usage2",
+      "checker": "check_dependencies",
+      "fixture": "exit_code_contract",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "a11_single_hashes_all_parts",
+      "checker": "validate_scad.sh",
+      "fixture": "validation_record_scope",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    },
+    {
+      "id": "a12_missing_part_dropped",
+      "checker": "validate_scad.sh",
+      "fixture": "positioned_missing_part",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "a12_collisions_ignore_missing",
+      "checker": "validate_scad.sh",
+      "fixture": "positioned_missing_part",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_key_top_file_only",
+      "checker": "check_behavior",
+      "fixture": "behavior_cache_overlap",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_no_cache_ignored",
+      "checker": "check_behavior",
+      "fixture": "behavior_cache_overlap",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_joint_overlap_skipped",
+      "checker": "check_behavior",
+      "fixture": "behavior_cache_overlap",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_overlap_limit_ignored",
+      "checker": "check_behavior",
+      "fixture": "behavior_cache_overlap",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "behavior_overlap_no_derivation",
+      "checker": "check_behavior",
+      "fixture": "behavior_cache_overlap",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "limits_overlap_no_default",
+      "checker": "check_limits",
+      "fixture": "p27_limits",
+      "verdict": "KILLED",
+      "fixture_baseline_exit": 0,
+      "evidence_verdict": "KILLED"
+    },
+    {
+      "id": "fits_solid_hole_unchecked",
+      "checker": "check_fits",
+      "fixture": "fits",
+      "verdict": "BASELINE_RED",
+      "fixture_baseline_exit": 1,
+      "evidence_verdict": "BASELINE_RED"
+    }
+  ],
+  "rows_not_exercised": 142,
+  "evidence_statuses": {
+    "KILLED": 170,
+    "BASELINE_RED": 135,
+    "BASELINE_SKIP": 4,
+    "BASELINE_TIMEOUT": 3,
+    "TIMEOUT": 1
+  }
+}

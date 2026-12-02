@@ -8,7 +8,7 @@
     "jobs": 3
   },
   "fixture_timeout_seconds": 1800,
-  "measurement_note": "The historical Windows launcher records fixture exit codes and logs but does not measure per-group wall time. PASS means exit 0 without an explicit skip-only log. ENV-ERROR reflects observed environment evidence. FAIL means nonzero exit without an isolated environmental cause. Excerpts may show an expected negative control before the terminal assertion.",
+  "measurement_note": "The historical Windows launcher records fixture exit codes and logs but does not measure per-group wall time. PASS means exit 0 without an explicit skip-only log. ENV-ERROR reflects observed environment evidence. FAIL means nonzero exit without an isolated environmental cause. Excerpts may show an expected negative control before the terminal assertion. SKIP is based on the visible log and may include a partial skip, as in step_parts.",
   "regression_exit": 1,
   "group_count": 191,
   "counts": {
@@ -1713,7 +1713,7 @@
       "seconds": null,
       "first_failing_line": null,
       "status": "SKIP",
-      "note": null
+      "note": "The no-STEP-environment assertions ran; the STEP-dependent subcases were explicitly skipped."
     },
     {
       "group": "stl_extent_both_formats",
