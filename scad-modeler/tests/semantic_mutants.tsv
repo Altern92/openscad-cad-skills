@@ -313,3 +313,5 @@ behavior_overlap_no_derivation	check_behavior	if mo > VOL_EPS and not str(j.get(
 limits_overlap_no_default	check_limits	    if re.match(r"behavior\.json joints\[.*\]\.max_overlap_mm3$", k):	    if False:	p27_limits
 fits_solid_hole_unchecked	check_fits	            if why:	            if False:	fits
 declared_bore_gauge	check_bore_reachability	if volume > 1e-6:	if False:	bore_declared_gauge
+fits_seat_ignores_gauge	check_fits	if overlap > 1e-6:	if False:	fits_seat_gauge
+feature_depth_ignores_gauge	check_features	if overlap > 1e-6:	if False:	features_hole_depth

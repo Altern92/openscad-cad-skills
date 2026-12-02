@@ -269,7 +269,7 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
 5dd4642 (probes in `/private/tmp/claude-501/audit_probe/`) and are being fixed in branches `fix-a10-a14`,
 `fix-a11-a12`, `fix-a13`, `fix-a21`.
 
-- [ ] **P60 Bore along its whole depth.** check_fits / check_features measure one section, so a blind or plugged hole
+- [x] **P60 Bore along its whole depth.** (PR #7) check_fits / check_features measure one section, so a blind or plugged hole
   passes (A23: 5 mm blind hole under 3 mm of material scored as a 5 mm bore). Sections at several depths plus a 3D
   gauge cylinder (minimum clear Ø, required depth) intersected with the part: blocked volume > tolerance = FAIL. Also
   eccentric bore and a thin web between two sections. Oversize still needs the section maximum.
@@ -336,4 +336,3 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 - [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
 - [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.
-

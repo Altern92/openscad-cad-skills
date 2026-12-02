@@ -155,9 +155,9 @@ def seat_diameter(m, axis_pts, d, n=72):
     return None
 
 
-def gauge_overlap(mesh, start, end, diameter):
+def gauge_overlap(mesh, start, end, diameter, radial_allowance=0.01):
     """Volume of material within the nominal gauge, with the same radial allowance as the ray check."""
-    gauge = trimesh.creation.cylinder(radius=diameter / 2 - 0.01,
+    gauge = trimesh.creation.cylinder(radius=diameter / 2 - radial_allowance,
                                       segment=np.array([start, end]), sections=96)
     overlap = trimesh.boolean.intersection([mesh, gauge], engine="manifold")
     return abs(float(overlap.volume))
