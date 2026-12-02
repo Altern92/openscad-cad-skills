@@ -332,7 +332,7 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
   a rotated plain slab reads as a feature.
 - [ ] **P79 Bevel undercut warning (P32 rest).** z/cosγ < 2/sin²α.
 - [ ] **P80 Vents under 3.5 mm (P38 rest).** A cavity vented only by a small hole passes today.
-- [ ] **P81 Nut against the parts (P41 rest).** Nut inside material or without a seat.
+- [x] **P81 Nut against the parts (P41 rest).** (PR #14) Nut inside material or without a seat.
 - [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
 - [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.
