@@ -34,6 +34,8 @@ fasteners.json (project root, assembly coordinates, checked against build/positi
    "nut_at": 20, "nut_h": 8}       # optional (P41): shank distance of the nut's bearing face and the nut height (both
                                    # needed); FAIL when the bolt sticks out less than 2 pitches past the nut, i.e.
                                    # length - nut_at - nut_h < 2P (Bethune sec 6-11; Engineers Edge, NAVEDTRA 14014)
+   # nut_d: optional envelope diameter (defaults to head_d); nut_part: optional name of the positioned nut STL.
+   # The nut envelope must have clearance, and the bearing face must sit on at least one other part.
 ]
 Instanced parts (one part file placed several times, e.g. 4 identical corner posts): validate_scad.sh
 renders one positioned STL per part FILE, so wrap the list as
@@ -68,7 +70,7 @@ Checks per fastener (rings of 12 points, every 0.5 mm):
   pilot   : thread_from..length, ring r = 0.35 d empty in all parts (pilot)     -> "no pilot"
   bite    : bite_from..length, ring r = d/2 solid in `into`                   -> "no thread material"
 Pairwise: head and shank cylinders of two fasteners closer than r1 + r2 + 0.5 mm -> "fasteners cross".
-Exit 0 all OK, 3 any failure, 2 nothing checked (no positioned STLs, a render failed), 4 bad input (bad JSON, unknown "insert" / "into_material" value, missing venv).
+Exit 0 all OK, 3 any failure, 2 nothing checked (no positioned STLs, a render failed), 4 bad input (bad JSON, unknown "insert" / "into_material" value, missing venv), 5 inconclusive nut volume.
 shortcut: rings sample 12 points; a feature narrower than ~30 deg of arc can slip between them.
 """
 import argparse, glob, itertools, json, math, os, re, subprocess, sys
@@ -145,6 +147,53 @@ def seg_dist(p1, q1, p2, q2):
     elif t > 1:
         t, s = 1.0, np.clip((b - c) / a, 0, 1)
     return float(np.linalg.norm((p1 + s * d1) - (p2 + t * d2)))
+
+
+class NutCheckUnavailable(Exception):
+    """The nut clearance measurement could not be completed."""
+
+
+def check_nut(f, meshes, start, axis, d, head_d):
+    """Check the nut volume and a shallow annular sample under its bearing face."""
+    at = float(f["nut_at"])
+    height = float(f["nut_h"])
+    radius = float(f.get("nut_d", head_d)) / 2
+    bore = d / 2
+    nut_name = f.get("nut_part")
+    matches = [name for name in meshes if nut_name and name.lower() == nut_name.lower()]
+    if nut_name and len(matches) != 1:
+        return [f"nut_part {nut_name!r} matches no positioned STL or is ambiguous -- Hint: give the exact nut part name"]
+    nut_start = start + at * axis
+    if matches:
+        envelope = meshes[matches[0]]
+    else:
+        envelope = trimesh.creation.annulus(r_min=bore, r_max=radius, sections=64,
+                                            segment=[nut_start, nut_start + height * axis])
+    others = {name: mesh for name, mesh in meshes.items() if name not in matches}
+    errs = []
+    lo, hi = envelope.bounds
+    for name, mesh in others.items():
+        ml, mh = mesh.bounds
+        if np.any(hi <= ml) or np.any(mh <= lo):
+            continue
+        try:
+            overlap = abs(float(envelope.intersection(mesh, engine="manifold").volume))
+            if not math.isfinite(overlap):
+                raise ValueError("non-finite intersection volume")
+        except Exception as exc:
+            raise NutCheckUnavailable(f"nut clearance against {name}: {exc}") from exc
+        if overlap > 1e-6:
+            errs.append(f"nut blocked by {name}: {overlap:.3f} mm^3 overlap at nut_at {at:g} mm "
+                        "-- Hint: move the nut onto the bearing face or provide a nut pocket")
+
+    # An external edge contact can land near either edge of a wide or narrow seat.
+    sample_centre = nut_start - 0.05 * axis
+    sample_points = np.concatenate([ring(sample_centre, axis, bore + k * (radius - bore))
+                                    for k in (0.25, 0.5, 0.75, 0.9)])
+    if not any(mesh.contains(sample_points).any() for mesh in others.values()):
+        errs.append(f"nut seats on nothing at nut_at {at:g} mm: no part within 0.05 mm under the bearing face "
+                    "-- Hint: move the nut onto the clamped part or add a positioned washer")
+    return errs
 
 
 def check_one(f, meshes):
@@ -242,6 +291,7 @@ def check_one(f, meshes):
     # engineersedge.com/hardware/minimum_threads_protruding_beyond_nut_13155.htm, read 2026-11-30); NAVEDTRA 14014 ch. 5
     # "at least two full threads" (navyaviation.tpub.com/14014/css/Correct-And-Incorrect-Grip-Lengths-102.htm); Bethune 6-11.
     if f.get("nut_at") is not None:
+        errs.extend(check_nut(f, meshes, s, ax, d, hd))
         prot = L - float(f["nut_at"]) - float(f["nut_h"])
         if prot < 2 * pitch_of(f) - 0.01:
             errs.append(f"bolt sticks out {prot:.1f} mm past the nut < 2P = {2 * pitch_of(f):.1f} mm (nut_at {float(f['nut_at']):g} + "
@@ -440,8 +490,16 @@ def main():
             for k in ("name", "axis", "d", "length"):
                 f[k]
             T = float(f.get("position_tol") or 0)
-            if f.get("nut_at") is not None and not (float(f["nut_at"]) >= 0 and float(f.get("nut_h") or 0) > 0):
-                raise ValueError(f"fastener {f['name']!r}: nut_at needs nut_h > 0 (nut height, mm) and nut_at >= 0")
+            if f.get("nut_at") is not None:
+                at, height = float(f["nut_at"]), float(f.get("nut_h") or 0)
+                if not (math.isfinite(at) and math.isfinite(height) and at >= 0 and height > 0):
+                    raise ValueError(f"fastener {f['name']!r}: nut_at needs finite nut_h > 0 (nut height, mm) and nut_at >= 0")
+                d = float(f["d"])
+                diameter = float(f.get("nut_d", f.get("head_d", 1.8 * d)))
+                if not (math.isfinite(diameter) and diameter > d > 0):
+                    raise ValueError(f"fastener {f['name']!r}: nut_d (or head_d) must be finite and larger than d")
+                if f.get("nut_part") is not None and (not isinstance(f["nut_part"], str) or not f["nut_part"].strip()):
+                    raise ValueError(f"fastener {f['name']!r}: nut_part must be a non-empty positioned STL name")
             if not math.isfinite(T) or T < 0:
                 raise ValueError(f"fastener {f['name']!r}: position_tol must be a number >= 0 mm")
             if T and (f.get("into") or f.get("insert")) and float(f.get("thread_from", 0)) <= 0:
@@ -486,7 +544,11 @@ def main():
               file=sys.stderr); return 2
     nbad = 0
     for f in fs:
-        errs, warns = check_one(f, meshes)
+        try:
+            errs, warns = check_one(f, meshes)
+        except NutCheckUnavailable as exc:
+            print(f"INCONCLUSIVE: {f['name']}: {exc}", file=sys.stderr)
+            return 5
         nbad += bool(errs)
         print(("OK   " if not errs else "FAIL ") + f["name"] + "".join(f"\n       {e}" for e in errs + warns))
     cross = crossings(fs)
