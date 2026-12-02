@@ -20,7 +20,7 @@ S
 a() { echo '[{"name": "panel_to_post", "part": "panel", "at": '"$1"', "feature": "m3_boss", "min_material_mm": 2.0}]' > a.json
       o=$(python3 "$SCAD_MODELER_SCRIPTS/check_attachment.py" --attachments a.json panel.stl 2>&1); rc=$?; }
 fail=0
-a '[0, -20, -12]'; [ $rc -eq 3 ] && grep -q "only plain block material within 5 mm" <<< "$o" && grep -q "Hint:" <<< "$o" \
+a '[0, -20, -12]'; [ $rc -eq 3 ] && grep -Eq '^FAIL.*panel_to_post.*panel.*only plain block material within 5 mm.*Hint: move the declared point' <<< "$o" \
     || { echo "point on the plain panel, boss elsewhere, passed (rc $rc): $o"; fail=1; }
 a '[4.5, 20, 15]'; [ $rc -eq 0 ] || { echo "point on the boss failed (rc $rc): $o"; fail=1; }
 a '[0, -20, 13]'; [ $rc -eq 0 ] || { echo "point 3 mm from a through hole failed (rc $rc): $o"; fail=1; }

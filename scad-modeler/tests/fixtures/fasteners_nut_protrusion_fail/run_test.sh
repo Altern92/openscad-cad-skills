@@ -9,7 +9,11 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 run() { rm -f "$t"/*.stl; python3 "$here/make.py" "$t" "$@" || exit 1
         o=$(python3 "$SCAD_MODELER_SCRIPTS/check_fasteners.py" --fasteners "$t/f.json" "$t"/*.stl 2>&1); r=$?; }
 run 30; [ "$r" -eq 3 ] || { echo "30 long: expected exit 3, got $r"; echo "$o"; exit 1; }
-echo "$o" | grep -Eq "bolt sticks out 2\.0 mm past the nut < 2P = 3\.0 mm.*Hint:" || { echo "30 long: missing protrusion FAIL"; echo "$o"; exit 1; }
+awk '
+    /^FAIL / { bolt = $0 == "FAIL M10x30 bolt" }
+    bolt && /bolt sticks out 2[.]0 mm past the nut < 2P = 3[.]0 mm.*Hint: use a bolt at least 31 mm long/ { found = 1 }
+    END { exit !found }
+' <<< "$o" || { echo "30 long: missing protrusion FAIL"; echo "$o"; exit 1; }
 run 35; [ "$r" -eq 0 ] || { echo "35 long: expected exit 0, got $r"; echo "$o"; exit 1; }
 echo "$o" | grep -q "past the nut" && { echo "35 long: unexpected protrusion message"; echo "$o"; exit 1; }
 run 30 none; [ "$r" -eq 4 ] || { echo "nut_at without nut_h: expected exit 4, got $r"; echo "$o"; exit 1; }
