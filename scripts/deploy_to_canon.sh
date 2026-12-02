@@ -23,9 +23,28 @@ bash "$SRC/scripts/test_plugin.sh"    # the repo still installs as a plugin (SKI
 FORK="$DST/../skills-forks/dsh/openscad-organic"
 bash "$SRC/install.sh" $DEV --manual-only --no-test "$DST"
 if [ -d "$FORK" ]; then
-    rsync -a --delete --exclude __pycache__ --exclude SKILL.md "$SRC/openscad-organic/" "$FORK/"
-    awk 'NR==1{print; print "disable-model-invocation: true"; next} /^disable-model-invocation:/{next} 1' \
-        "$SRC/openscad-organic/SKILL.md" > "$FORK/SKILL.md"
+    # Mirror the payload that install.sh just selected. A normal deployment uses the tracked commit.
+    (
+        parent="$(cd -- "$(dirname -- "$FORK")" && pwd -P)"
+        stage=$(mktemp -d "$parent/.organic-deploy.XXXXXXXX")
+        cleanup() {
+            if { [ -e "$stage/previous" ] || [ -L "$stage/previous" ]; } &&
+               [ ! -e "$FORK" ] && [ ! -L "$FORK" ]; then
+                if ! mv -- "$stage/previous" "$FORK"; then
+                    echo "ERROR: restore the previous fork from $stage/previous" >&2
+                    return
+                fi
+            fi
+            rm -rf -- "$stage"
+        }
+        trap cleanup EXIT
+        mkdir "$stage/next"
+        cp -R "$DST/openscad-organic/." "$stage/next/"
+        awk 'NR==1{print; print "disable-model-invocation: true"; next} /^disable-model-invocation:/{next} 1' \
+            "$DST/openscad-organic/SKILL.md" > "$stage/next/SKILL.md"
+        mv -- "$FORK" "$stage/previous"
+        mv -- "$stage/next" "$FORK"
+    )
 fi
 echo "Running full canonical regression suite ($DST/scad-modeler/tests/run_all.sh, includes GenKit)..."
 out="$(cd "$DST/scad-modeler" && bash tests/run_all.sh 2>&1)" && rc=0 || rc=$?
