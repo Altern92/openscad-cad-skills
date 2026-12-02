@@ -511,22 +511,69 @@ def _bodies(mesh):
     return [trimesh.util.concatenate(o) if len(o) > 1 else o[0] for o in own], cav
 
 
-def check_thick_section(mesh, max_thick, cap=2e6):
-    """Thickest section as the largest inscribed-ball diameter (mm), its centre and the voxel pitch: slices rasterised
-    on a voxel grid (section polygons keep sealed voids as holes), then a Euclidean distance transform.
-    Error about one pitch (max_thick/20); a ball diameter, not a ray length, so a large thin plate stays thin."""
+def rasterized_sections(mesh, axes):
+    """Voxel centres in real material. The section polygons preserve holes and hollow regions."""
     import numpy as np
     import shapely
-    from scipy import ndimage
     from shapely.ops import unary_union
-    lo, hi = mesh.bounds
-    pitch = max(max_thick / 20.0, float(np.prod(hi - lo) / cap) ** (1 / 3))
-    xs, ys, zs = (np.arange(a + pitch / 2, b, pitch) for a, b in zip(lo, hi))
-    X, Y = np.meshgrid(xs, ys, indexing="ij")
+
+    xs, ys, zs = axes
+    x, y = np.meshgrid(xs, ys, indexing="ij")
     vox = np.zeros((len(xs), len(ys), len(zs)), bool)
     for k, sec in enumerate(mesh.section_multiplane(plane_origin=[0, 0, 0], plane_normal=[0, 0, 1], heights=list(zs))):
         if sec is not None and len(sec.polygons_full):
-            vox[:, :, k] = shapely.contains_xy(unary_union(sec.polygons_full), X, Y)
+            vox[:, :, k] = shapely.contains_xy(unary_union(sec.polygons_full), x, y)
+    return vox
+
+
+def restricted_drain(mesh, diameter, cap=2_000_000):
+    """Report cavity cores unreachable by a clearance ball, or a resolution limit."""
+    import numpy as np
+    from scipy import ndimage
+
+    if float(min(mesh.extents)) < diameter or mesh.is_convex:
+        return None, False
+    radius = diameter / 2
+    start_pitch = diameter / 14
+    span = mesh.extents + 2 * radius + 4 * start_pitch
+    pitch = max(start_pitch, float(np.prod(span) / cap) ** (1 / 3) * 1.01)
+    pad = radius + 2 * pitch
+    lo, hi = mesh.bounds
+    axes = [np.arange(a - pad + pitch / 2, b + pad, pitch) for a, b in zip(lo, hi)]
+    if pitch > diameter / 8 or math.prod(map(len, axes)) > cap:
+        return None, True
+
+    air = ~rasterized_sections(mesh, axes)
+    distance = ndimage.distance_transform_edt(air, sampling=pitch)
+    # A full voxel diagonal leaves an uncertainty band around the threshold.
+    # Give a route the smaller ball and require a larger ball at a reported cavity core.
+    margin = math.sqrt(3) * pitch
+    eligible = distance >= radius - margin
+    boundary = np.zeros_like(eligible)
+    boundary[[0, -1], :, :] = True
+    boundary[:, [0, -1], :] = True
+    boundary[:, :, [0, -1]] = True
+    connectivity = np.ones((3, 3, 3), bool)
+    reachable = ndimage.binary_propagation(boundary & eligible, mask=eligible, structure=connectivity)
+    trapped = (distance >= radius + margin) & ~reachable
+    if not trapped.any():
+        return None, False
+    labels, count = ndimage.label(trapped, structure=connectivity)
+    sizes = np.bincount(labels.ravel())[1:]
+    largest = int(sizes.argmax()) + 1
+    idx = ndimage.center_of_mass(trapped, labels, largest)
+    centre = tuple(values[0] + i * pitch for values, i in zip(axes, idx))
+    return (count, float(sizes.sum() * pitch ** 3), centre, pitch), False
+
+
+def check_thick_section(mesh, max_thick, cap=2e6):
+    """Thickest section as the largest inscribed-ball diameter (mm), its centre and voxel pitch."""
+    import numpy as np
+    from scipy import ndimage
+    lo, hi = mesh.bounds
+    pitch = max(max_thick / 20.0, float(np.prod(hi - lo) / cap) ** (1 / 3))
+    xs, ys, zs = (np.arange(a + pitch / 2, b, pitch) for a, b in zip(lo, hi))
+    vox = rasterized_sections(mesh, (xs, ys, zs))
     dist = ndimage.distance_transform_edt(np.pad(vox, 1))
     i = np.unravel_index(dist.argmax(), dist.shape)
     return float((2 * dist[i] - 1) * pitch), (xs[i[0] - 1], ys[i[1] - 1], zs[i[2] - 1]), pitch
@@ -772,6 +819,23 @@ def main():
                 failures.append(f"{msg} -- uncured resin/unsintered powder stays inside ({args.process}). Hint: add at "
                                 f"least one drain hole of >= {DRAIN_HOLE_MM:g} mm per cavity (two help it vent and "
                                 f"rinse; Hubs SLA/SLS guides), or make the part solid.")
+        if not cav:
+            for solid in solids:
+                restricted, unresolved = restricted_drain(solid, DRAIN_HOLE_MM)
+                if unresolved:
+                    print("Drain paths: SKIPPED (model exceeds the voxel budget at useful drain resolution).")
+                    if args.process in ("sla", "sls"):
+                        degraded = True
+                if restricted is not None:
+                    count, core_volume, (x, y, z), pitch = restricted
+                    msg = (f"TRAPPED VOLUME: {count} cavity core(s), {core_volume:.1f} mm^3 "
+                           f"(one near ({x:.1f}, {y:.1f}, {z:.1f})), without a path for a "
+                           f"{DRAIN_HOLE_MM:g} mm drain (voxel pitch {pitch:.2f} mm)")
+                    hint = f"Hint: widen a drain path to at least {DRAIN_HOLE_MM:g} mm or remove the cavity."
+                    if args.process == "fdm":
+                        print(f"WARN: {msg} -- internal support can be difficult to remove. {hint}")
+                    else:
+                        failures.append(f"{msg} -- trapped resin or powder ({args.process}). {hint}")
         gap_min = args.inplace_gap if args.inplace_gap is not None else INPLACE_GAP_MM[args.process]
         if len(solids) > 1:
             gaps = check_inplace_gap(solids, gap_min + 1.0)
