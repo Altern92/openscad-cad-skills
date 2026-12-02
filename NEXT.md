@@ -275,7 +275,7 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
   eccentric bore and a thin web between two sections. Oversize still needs the section maximum.
 - [ ] **P61 Uncacheable inputs (N01, N02).** `rands()` without a seed and `text()` (system fonts) make the render key
   lie. render_key.py already refuses `import()`/`surface()`; add these two (bypass the cache, say why).
-- [ ] **P62 Full containment (N07).** A body fully inside another has no intersecting faces; make sure collisions
+- [x] **P62 Full containment (N07).** (PR #13) A body fully inside another has no intersecting faces; make sure collisions
   and motion checks catch it (volume test, not only surface contact). Fixture: small cube inside a big one.
 - [ ] **P63 Period shortcut tolerance (N06).** motion_sweep `symmetric_under()` uses 0.1 mm; a 0.03 mm functional gap
   can be violated by a bump below that. Tie the tolerance to the smallest declared gap, or sweep the full range. Probe from the second plan PDF: R10 rotor with one 0.06 mm bump, wall at 0.04 mm, min clearance 0.03,
