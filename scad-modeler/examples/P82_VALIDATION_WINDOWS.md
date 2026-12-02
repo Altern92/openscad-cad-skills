@@ -16,4 +16,4 @@ The full validation encountered three independent Windows issues:
 - `limits=FAIL`: the existing approval keys use `parts/pinion.scad` and `parts/spur.scad`, while the runtime generated `parts\\pinion.scad` and `parts\\spur.scad`, leading to false reports of two new `NO_RETENTION` declarations.
 - `sensitivity=FAIL`: the Python subprocess raised `FileNotFoundError [WinError 2]`, recorded by the gate as a checker crash.
 
-Bore and bounding-box checks passed for the individual gears. No overlap allowance or lock values were changed. Re-run the same probe when P70 addresses the Windows toolchain.
+The direct run also returned 6. It reported 16 passed, 3 failed, 18 not applicable and 1 advisory. `mechanics=PASS`: center distance 38.845 mm, face overlap 8.000 mm, and 0.139 mm minimum clearance at 326.20 degrees across 202 positions. Bore and bounding-box checks passed for the individual gears. No overlap allowance or lock values were changed. Re-run the same probe when P70 addresses the Windows toolchain.
