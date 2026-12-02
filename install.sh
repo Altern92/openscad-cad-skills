@@ -64,21 +64,58 @@ for d in openscad-cad scad-modeler openscad-organic scad-modeler/kit scad-modele
     [ -d "$SRC/$d" ] || { echo "ERROR: $SRC/$d missing -- not a complete checkout" >&2; exit 1; }
 done
 
-# 3. Copy.
+# 3. Install published files from the commit, not from an untracked working tree.
 mkdir -p "$TARGET"
+target_abs="$(cd -- "$TARGET" && pwd -P)"
+stage=$(mktemp -d "$TARGET/.openscad-install.XXXXXXXX")
+stage_abs="$(cd -- "$stage" && pwd -P)"
+case "$stage_abs" in
+    "$target_abs"/.openscad-install.*) ;;
+    *) echo "ERROR: staging path '$stage' is outside the installation target" >&2; exit 1 ;;
+esac
+trap 'rm -rf -- "$stage"' EXIT
+mkdir "$stage/payload" "$stage/backup"
+src_tree=$SRC
+if [ "$DEV" -eq 0 ]; then
+    git -C "$SRC" archive HEAD -- openscad-cad scad-modeler openscad-organic INCIDENTS.json references/retrieval.md |
+        tar -xf - -C "$stage/payload"
+    src_tree="$stage/payload"
+fi
 for s in openscad-cad scad-modeler openscad-organic; do
-    rsync -a --delete --exclude __pycache__ --exclude build --exclude SKILL.md "$SRC/$s/" "$TARGET/$s/"
+    if command -v rsync >/dev/null 2>&1; then
+        rsync -a --delete --exclude __pycache__ --exclude build --exclude SKILL.md "$src_tree/$s/" "$TARGET/$s/"
+        installed="$TARGET/$s"
+    else
+        installed="$stage/$s"
+        mkdir "$installed"
+        tar --exclude=__pycache__ --exclude=build --exclude=SKILL.md -cf - -C "$src_tree/$s" . |
+            tar -xf - -C "$installed"
+    fi
     if [ "$MANUAL" -eq 1 ] && [ "$s" != openscad-organic ]; then
         awk 'NR==1{print; print "disable-model-invocation: true"; next} /^disable-model-invocation:/{next} 1' \
-            "$SRC/$s/SKILL.md" > "$TARGET/$s/SKILL.md"
+            "$src_tree/$s/SKILL.md" > "$installed/SKILL.md"
     else
-        cp "$SRC/$s/SKILL.md" "$TARGET/$s/SKILL.md"
+        cp "$src_tree/$s/SKILL.md" "$installed/SKILL.md"
+    fi
+    if [ "$installed" != "$TARGET/$s" ]; then
+        if [ -e "$TARGET/$s" ] || [ -L "$TARGET/$s" ]; then
+            mv -- "$TARGET/$s" "$stage/backup/$s"
+        fi
+        if ! mv -- "$installed" "$TARGET/$s"; then
+            if [ -e "$stage/backup/$s" ] || [ -L "$stage/backup/$s" ]; then
+                if ! mv -- "$stage/backup/$s" "$TARGET/$s"; then
+                    trap - EXIT
+                    echo "ERROR: restore the previous installation from $stage/backup/$s" >&2
+                fi
+            fi
+            exit 1
+        fi
     fi
 done
-cp "$SRC/INCIDENTS.json" "$TARGET/INCIDENTS.json"
+cp "$src_tree/INCIDENTS.json" "$TARGET/INCIDENTS.json"
 rm -f "$TARGET/INCIDENTS.md"
-git -C "$SRC" rev-parse --short HEAD > "$TARGET/scad-modeler/INSTALLED_COMMIT"   # P25: validate receipts name the skill version
-mkdir -p "$TARGET/references" && cp "$SRC/references/retrieval.md" "$TARGET/references/retrieval.md"   # skills read ../references/retrieval.md
+git -C "$SRC" rev-parse --short HEAD > "$TARGET/scad-modeler/INSTALLED_COMMIT"
+mkdir -p "$TARGET/references" && cp "$src_tree/references/retrieval.md" "$TARGET/references/retrieval.md"
 echo "installed $(git -C "$SRC" rev-parse --short HEAD) from $REPO into $TARGET"
 
 if [ "$HOOK" -eq 1 ]; then

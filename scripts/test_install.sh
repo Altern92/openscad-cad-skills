@@ -7,14 +7,21 @@
 set -uo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-rsync -a --exclude .git --exclude __pycache__ --exclude build "$SRC/" "$t/work/"
-git init -q --bare "$t/bare.git"
+mkdir "$t/work" || exit 1
+tar --exclude=.git --exclude=__pycache__ --exclude=build -cf - -C "$SRC" . |
+    tar -xf - -C "$t/work" || exit 1
+git init -q --bare -b main "$t/bare.git"
 ( cd "$t/work" && git init -q -b main && git add -A && git -c user.name=t -c user.email=t@t commit -qm init \
   && git remote add origin "$t/bare.git" && git push -q origin main ) || { echo "test_install: setup failed" >&2; exit 1; }
-export SCAD_SKILLS_REPO="$t/bare.git"
+SCAD_SKILLS_REPO=$(git -C "$t/work" remote get-url origin)
+export SCAD_SKILLS_REPO
 fail() { echo "test_install: $*" >&2; exit 1; }
 
-bash "$t/work/install.sh" --no-test "$t/a" >/dev/null 2>&1 || fail "clean clone: install failed"
+printf 'untracked local skill file\\n' > "$t/work/scad-modeler/local-draft.scad"
+bash "$t/work/install.sh" --no-test "$t/a" || fail "clean clone: install failed"
+[ ! -e "$t/a/scad-modeler/local-draft.scad" ] || fail "clean clone: untracked file was installed"
+bash "$t/work/install.sh" --no-test "$t/a2" >/dev/null 2>&1 || fail "second clean install failed"
+diff -r "$t/a" "$t/a2" >/dev/null || fail "second install differs from the first"
 [ -f "$t/a/scad-modeler/kit/lib.scad" ] && [ -f "$t/a/scad-modeler/tests/genkit/run_all.sh" ] \
     && [ -f "$t/a/scad-modeler/gen/emit_part.py" ] || fail "clean clone: GenKit not installed"
 grep -q "^disable-model-invocation" "$t/a/openscad-cad/SKILL.md" "$t/a/scad-modeler/SKILL.md" && fail "plain install must not add disable-model-invocation"
@@ -51,4 +58,4 @@ bash "$t/work/install.sh" --no-test "$t/c" >/dev/null 2>&1 && fail "unpushed com
 SCAD_SKILLS_SRC="$t/managed" bash -s -- --no-test "$t/p" < "$t/work/install.sh" >/dev/null 2>&1 || fail "piped install failed"
 [ -f "$t/p/scad-modeler/kit/lib.scad" ] && [ -d "$t/managed/.git" ] || fail "piped install did not clone from the repo URL"
 grep -q '# dirty' "$t/p/scad-modeler/SKILL.md" && fail "piped install took the local tree, not origin/main"
-echo "test_install: 7/7 OK"
+echo "test_install: tracked, repeatable installs and installer guards OK"
