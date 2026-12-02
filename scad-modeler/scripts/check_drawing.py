@@ -66,7 +66,7 @@ drawing.json (project root, optional):
 --all (validate_scad.sh --all, only when drawing.json exists): every part in drawing.json "parts"; a drawing
 already on disk is re-checked (--check-only), a missing one is made.
 
-NOT DONE: visible edges behind the cutting plane in the section view, auto-dimensioning beyond the bounding box,
+NOT DONE: auto-dimensioning beyond the bounding box,
 declared holes / features and section mid-line runs, ASME-specific symbols and inch,
 jogged ordinate extension lines (coordinates under ~3 mm apart overlap), text-over-line clashes, a stack-up link
 checking the nominal as well as the tolerance. Wall runs are read on the mid-lines only: a wall
@@ -487,6 +487,19 @@ def view_edges(mesh, rings, hi_, hs, vi, di, ds):
     return polylines(vis.difference(outline).simplify(1e-4)), polylines(hidden.simplify(1e-4))
 
 
+def retained_section_edges(mesh, at, hi_, hs, vi, di, ds):
+    """Visible edges from the half of the part retained behind the cut, in view coordinates."""
+    normal = np.eye(3)[di]
+    origin = at * normal
+    retained = mesh.slice_plane(origin, -ds * normal)
+    if retained is None or not len(retained.faces):
+        return []
+    retained.merge_vertices()
+    rings = silhouette(retained, hi_, hs, vi)
+    visible, _ = view_edges(retained, rings, hi_, hs, vi, di, ds)
+    return rings + visible
+
+
 def get_sections(spec, mesh):
     """drawing.json parts.<name>.section {"name": "A", "axis": "X"|"Y"|"Z", "at": mm}, or "sections": [...] ->
     [(name, axis, at), ...]; letters unique."""
@@ -697,6 +710,11 @@ def make(name, mesh, holes, spec, cfg, third, out_dir, tols):
             for c in np.arange(x0 - (y1 - y0), x1, HATCH):          # 45 degree hatch lines, clipped to the cut face
                 for seg in polylines(reg.intersection(LineString([(c, y0), (c + y1 - y0, y1)])), 1e-6):
                     sh.line(seg[0], seg[-1], "HATCH_" + nm)
+            # Material in the cut face hides any projected edges behind it.
+            cover = reg.buffer(1e-4)
+            for edge in retained_section_edges(mesh, sec[2], hi_, hs, vi, di, ds):
+                for seg in polylines(LineString(off(edge)).difference(cover)):
+                    sh.poly(seg, "EDGES_" + v)
             sh.text((ox, oy + size[vi] + 3), f"SECTION {nm}-{nm}", h=TXT)
             continue
         rings = silhouette(mesh, hi_, hs, vi)

@@ -324,7 +324,7 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 
 - [ ] **P74 Install from the git tree (A18).** install.sh copies the working dir: an untracked file ships with a commit
   label; needs rsync (missing in Git Bash). Package from tracked files only, reproducible file list and hashes.
-- [ ] **P75 Drawing open ends (P57 rest).** `hole_centre` parity negative case, hole Ø in detail views, edges behind cut.
+- [x] **P75 Drawing open ends (P57 rest).** (PR #10) `hole_centre` parity negative case, hole Ø in detail views, edges behind cut.
 - [ ] **P76 Approval status (A16).** Checksum state and human-approval state shown apart; no human action = waiting.
 - [ ] **P77 Bench status accounting (A25).** Declared expected gate/status/exit per case; env exit 5 never "killed";
   unmutated control first; first try and recheck kept as separate rows.
@@ -336,4 +336,3 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 - [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
 - [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.
-
