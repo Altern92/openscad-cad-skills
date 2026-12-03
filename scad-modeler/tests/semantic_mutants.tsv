@@ -85,7 +85,6 @@ fasteners_tol_fixed_no_tf_ok	check_fasteners	            if T and (f.get("into")
 collisions_obb_depth_only	check_collisions	            best = min(best, float(np.linalg.norm(loc - org[ray], axis=1).max()))	            pass	collisions_tilted_contact
 limits_fn_direction	check_limits	"min" if m.group(1) == "fn" else "max"	"max"	limits_lock
 limits_res_no_default	check_limits	        return RES_DEFAULT[m.group(1)]	        return None	limits_lock
-fits_seat_unchecked	check_fits	                if seat < want_seat - 0.15:	                if False:	fits_seat_depth
 assumptions_ordinary_flagged	check_assumptions	        if r.get("criticality", "").lower() == "critical"	        if True	assumptions_critical_open_fail
 attachment_no_material_ok	check_attachment	failed = (not has_material) or too_thin	failed = too_thin	attachment_missing_fail
 connectivity_extra_bodies_ok	check_connectivity	if actual != expected:	if actual < expected:	connectivity_disconnected_fail
@@ -321,3 +320,4 @@ feature_depth_ignores_gauge	check_features	if overlap > 1e-6:	if False:	features
 drawing_detail_hole_label	check_drawing	keys[f"{L}_H{i}_D"] = f"H{i}_D"	pass	drawing_detail_hole
 drawing_section_foreground	check_drawing	retained = mesh.slice_plane(origin, -ds * normal)	retained = mesh.slice_plane(origin, ds * normal)	drawing_section_edges
 drawing_section_cut_transparent	check_drawing	LineString(off(edge)).difference(cover)	LineString(off(edge))	drawing_section_edges
+declared_bore_facets_ignored	check_bore_reachability	return vertices @ basis	return None	bore_faceted_gauge

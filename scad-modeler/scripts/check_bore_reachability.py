@@ -155,12 +155,53 @@ def seat_diameter(m, axis_pts, d, n=72):
     return None
 
 
-def gauge_overlap(mesh, start, end, diameter, radial_allowance=0.01):
-    """Volume of material within the nominal gauge, with the same radial allowance as the ray check."""
-    gauge = trimesh.creation.cylinder(radius=diameter / 2 - radial_allowance,
-                                      segment=np.array([start, end]), sections=96)
+def faceted_bore_profile(mesh, start, end, diameter):
+    """Recognize a centered, nominal regular facet loop for the full-depth gauge."""
+    try:
+        from shapely.geometry import Point, Polygon
+    except ImportError:
+        return None
+
+    direction = end - start
+    direction /= np.linalg.norm(direction)
+    basis = ring(np.zeros(3), direction, 1.0, n=4)[:2]
+    radius = diameter / 2
+    # STL coordinates can round at an edge; the 0.01 mm gauge allowance
+    # remains separate from this regular-polygon recognition tolerance.
+    tolerance = max(1e-5, radius * 1e-5)
+    origin = Point(0, 0)
+    for fraction in (0.5, 0.25, 0.75):
+        centre = start + fraction * (end - start)
+        section = mesh.section(plane_origin=centre, plane_normal=direction)
+        if section is None:
+            continue
+        loops = [Polygon((loop - centre) @ basis.T) for loop in section.discrete if len(loop) >= 4]
+        enclosing = sorted((loop for loop in loops if loop.is_valid and loop.contains(origin)),
+                           key=lambda loop: loop.area)
+        if len(enclosing) % 2:
+            continue  # the axis is in material or outside a closed cavity
+        if not enclosing:
+            continue
+        vertices = np.asarray(enclosing[0].simplify(tolerance, preserve_topology=True).exterior.coords)[:-1]
+        if len(vertices) < 16 or not np.allclose(np.linalg.norm(vertices, axis=1), radius, rtol=0, atol=tolerance):
+            continue
+        angles = np.sort(np.arctan2(vertices[:, 1], vertices[:, 0]))
+        gaps = np.diff(np.r_[angles, angles[0] + 2 * math.pi])
+        if np.allclose(gaps, 2 * math.pi / len(vertices), rtol=0, atol=tolerance / radius):
+            return vertices @ basis
+    return None
+
+
+def gauge_overlap(mesh, start, end, diameter, radial_allowance=0.01, profile=None):
+    """Volume of material within the nominal gauge or a verified matching facet profile."""
+    if profile is None:
+        gauge = trimesh.creation.cylinder(radius=diameter / 2 - radial_allowance,
+                                          segment=np.array([start, end]), sections=96)
+    else:
+        inset = profile * (1 - 2 * radial_allowance / diameter)
+        gauge = trimesh.convex.convex_hull(np.vstack([inset + start, inset + end]))
     overlap = trimesh.boolean.intersection([mesh, gauge], engine="manifold")
-    return abs(float(overlap.volume))
+    return 0.0 if overlap.is_empty else abs(float(overlap.volume))
 
 
 def main():
@@ -230,14 +271,22 @@ def main():
                     continue
                 print(f"NOTE: '{entry['name']}' has no \"diameter\" -- inferred {dia:.2f} mm from the hole wall at the seat "
                       f"and checked that width along the path; declare \"diameter\" for the size the part really needs")
+            profile = None
             if dia is not None and not len(blocked) and length and ray_hits(m, ring(s0, dvec, float(dia) / 2 - 0.01), dvec, length):
-                kind = "declared" if "diameter" in entry else "seat (inferred)"
-                failures.append(f"BLOCKED: '{entry['name']}' in {os.path.basename(stl_path)} -- narrower than the {kind} "
-                                f"diameter {dia:g}: a ray at radius {float(dia) / 2:g} mm from the axis hits material before the seat")
-                continue
+                if declared_diameter:
+                    profile = faceted_bore_profile(m, s0, e0, float(dia))
+                if profile is None:
+                    kind = "declared" if declared_diameter else "seat (inferred)"
+                    failures.append(f"BLOCKED: '{entry['name']}' in {os.path.basename(stl_path)} -- narrower than the {kind} "
+                                    f"diameter {dia:g}: a ray at radius {float(dia) / 2:g} mm from the axis hits material before the seat")
+                    continue
             if declared_diameter and not len(blocked):
                 try:
-                    volume = gauge_overlap(m, s0, e0, float(dia))
+                    volume = gauge_overlap(m, s0, e0, float(dia), profile=profile)
+                    if volume > 1e-6 and profile is None:
+                        profile = faceted_bore_profile(m, s0, e0, float(dia))
+                        if profile is not None:
+                            volume = gauge_overlap(m, s0, e0, float(dia), profile=profile)
                 except (ImportError, ValueError, RuntimeError) as exc:
                     print(f"INCONCLUSIVE: could not measure the 3D gauge for '{entry['name']}': {exc}", file=sys.stderr)
                     return EXIT_INCONCLUSIVE
