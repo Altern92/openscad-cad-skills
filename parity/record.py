@@ -14,13 +14,11 @@ import tempfile
 import time
 import uuid
 
-from common import LOCAL_ENV, Paths, file_entry, files_under, observed, write_json
+from common import ENV_KEYS, LOCAL_ENV, Paths, file_entry, files_under, observed, write_json
 
 SESSION = "SCAD_PARITY_SESSION"
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-ENV_KEYS = {"OPENSCAD", "OPENSCAD_VERSION", "OPENSCADPATH", "BACKEND", "BUILD_DIR", "PAUSE_AT",
-            "PYTHONUTF8", "PYTHONIOENCODING", "PYTHONHASHSEED", "HOME"}
 
 
 def executable(value):

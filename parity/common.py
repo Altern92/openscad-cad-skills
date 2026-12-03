@@ -17,6 +17,8 @@ QUANTITY = re.compile(
 )
 TEXT_SUFFIXES = {".scad", ".json", ".lock", ".py", ".sh", ".yaml", ".yml", ".md"}
 IGNORED = {".git", "__pycache__", ".pytest_cache", ".venv", "venv"}
+ENV_KEYS = {"OPENSCAD", "OPENSCAD_VERSION", "OPENSCADPATH", "BACKEND", "BUILD_DIR", "PAUSE_AT",
+            "PYTHONUTF8", "PYTHONIOENCODING", "PYTHONHASHSEED", "HOME"}
 LOCAL_ENV = {"SCAD_PYTHON", "SCAD_PY", "SCAD_VENV", "SCAD_BASH", "SCAD_STEP_VENV", "SCAD_FEA_VENV",
              "SCAD_RECEIPT_KEY", "SCAD_VALIDATION_LOG", "SCAD_STOP_LOG"}
 

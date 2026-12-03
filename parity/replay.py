@@ -12,7 +12,7 @@ import sys
 import tempfile
 import venv
 
-from common import LOCAL_ENV, Paths, differences, observed, restore, write_json
+from common import ENV_KEYS, LOCAL_ENV, Paths, differences, observed, restore, write_json
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -42,7 +42,8 @@ def runtime_env(row, paths, source_paths):
     env = os.environ.copy()
     for key in list(env):
         if key.startswith("SCAD_PARITY_") or (
-            key.startswith("SCAD_") and key not in LOCAL_ENV and key not in row["env"]
+            (key.startswith("SCAD_") or key in ENV_KEYS)
+            and key not in LOCAL_ENV and key not in row["env"]
         ):
             env.pop(key)
     env.pop("BASH_ENV", None)

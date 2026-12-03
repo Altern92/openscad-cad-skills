@@ -10,9 +10,11 @@ make_case="$repo/scad-modeler/scripts"
 mkdir -p "$make_case"
 cat > "$make_case/check_fixture.py" <<'PY'
 from pathlib import Path
+import os
 import sys
+assert "BACKEND" not in os.environ
 assert Path(sys.argv[1]).read_text() == "test mesh\n"
-assert Path(__import__("os").environ["SCAD_SELFTEST_PATH"]).read_text() == "test mesh\n"
+assert Path(os.environ["SCAD_SELFTEST_PATH"]).read_text() == "test mesh\n"
 print("FAIL: clearance 0.125 mm, overlap 2.45 mm3, mass 3.40 g, inertia 4.5e-6 kg*m2")
 print("CHECK_RESULT geometry=FAIL")
 sys.exit(3)
@@ -29,8 +31,9 @@ test "$?" -eq 3 || exit 1
 bash scad-modeler/scripts/validate_scad.sh 'input mesh.stl'
 test "$?" -eq 3 || exit 1
 SH
+unset BACKEND
 OPENSCADPATH="" python3 "$parity/record.py" --repo "$repo" --suite suite.sh --output "$tmp/recording" || { cat "$tmp/recording/suite.log"; exit 1; }
-python3 "$parity/replay.py" --impl python --repo "$repo" --corpus "$tmp/recording" --report "$tmp/match.json" || { cat "$tmp/match.json"; exit 1; }
+BACKEND=unexpected-replay-backend python3 "$parity/replay.py" --impl python --repo "$repo" --corpus "$tmp/recording" --report "$tmp/match.json" || { cat "$tmp/match.json"; exit 1; }
 python3 - "$tmp/recording/records.jsonl" "$tmp/mutated.jsonl" "$tmp/match.json" <<'PY'
 from pathlib import Path
 import json
