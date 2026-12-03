@@ -9,6 +9,9 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: read
+concurrency:
+  group: parity-corpus-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   corpus:
     strategy:
@@ -78,7 +81,7 @@ jobs:
         run: |
           set -e
           if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); else prefix=(); fi
-          "${prefix[@]}" python parity/replay.py --impl python --corpus "parity/corpus-$PLATFORM" --report "parity/corpus-$PLATFORM/report.json"
+          "${prefix[@]}" python parity/replay.py --impl python --jobs 4 --corpus "parity/corpus-$PLATFORM" --report "parity/corpus-$PLATFORM/report.json"
       - name: Write counts and artifact checksums
         if: always()
         shell: bash

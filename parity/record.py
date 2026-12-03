@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,7 @@ SESSION = "SCAD_PARITY_SESSION"
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 ENV_KEYS = {"OPENSCAD", "OPENSCAD_VERSION", "OPENSCADPATH", "BACKEND", "BUILD_DIR", "PAUSE_AT",
-            "PYTHONUTF8", "PYTHONIOENCODING", "PYTHONHASHSEED"}
+            "PYTHONUTF8", "PYTHONIOENCODING", "PYTHONHASHSEED", "HOME"}
 
 
 def executable(value):
@@ -45,14 +46,31 @@ def command_path(token, paths, cwd):
     return candidate if candidate.is_absolute() else cwd / candidate
 
 
-def inputs(cwd, argv, script, paths, store):
+SCAD_REFERENCE = re.compile(
+    rb'(?:\b(?:include|use)\s*<([^>]+)>|\b(?:import|surface)\s*\(\s*(?:file\s*=\s*)?"([^"]+)")'
+)
+
+
+def inputs(cwd, argv, script, paths, store, environment):
     candidates = []
     if paths.relative(cwd) not in (None, "repo", "work"):
         candidates.append(cwd)
     candidates += [p for item in argv if (p := command_path(item, paths, cwd)) is not None]
     candidates += [script, script.parent.parent if (paths.relative(script) or "").startswith("work/") else script]
+    for key, value in environment.items():
+        values = value if key == "PATH" else [value]
+        for item in values:
+            if isinstance(item, str) and item.startswith("@/work/"):
+                # The activated interpreter is captured as a recipe for a fixture venv.
+                if key != "SCAD_PYTHON":
+                    candidates.append(Path(paths.decode(item)))
     snapshot = {}
+    seen = set()
     for location in candidates:
+        location = location.resolve()
+        if location in seen:
+            continue
+        seen.add(location)
         relative = paths.relative(location)
         if relative is None or relative in ("repo", "work"):
             continue
@@ -62,6 +80,12 @@ def inputs(cwd, argv, script, paths, store):
                 continue
             try:
                 snapshot[name] = file_entry(path, store)
+                if path.suffix.lower() == ".scad":
+                    for groups in SCAD_REFERENCE.findall(path.read_bytes()):
+                        child = next(value for value in groups if value).decode("utf-8", errors="replace")
+                        dependency = command_path(child, paths, path.parent)
+                        if dependency is not None and (paths.relative(dependency) or "").startswith(("repo/", "work/")):
+                            candidates.append(dependency)
             except FileNotFoundError:
                 # A nested concurrent render can replace its file between discovery and read.
                 if path.exists():
@@ -74,11 +98,15 @@ def current_env(paths):
     for key, value in os.environ.items():
         if key.startswith("SCAD_PARITY_") or not (key.startswith("SCAD_") or key in ENV_KEYS):
             continue
-        if key in LOCAL_ENV or any(word in key for word in ("SECRET", "TOKEN", "PASSWORD")):
+        if any(word in key for word in ("SECRET", "TOKEN", "PASSWORD")):
             snapshot[key] = {"local": True}
             continue
         relative = paths.encode(value)
-        if key == "OPENSCAD" and relative == value and Path(value).is_absolute():
+        if key in LOCAL_ENV and relative == value:
+            snapshot[key] = {"local": True}
+        elif key == "OPENSCAD" and relative == value and Path(value).is_absolute():
+            snapshot[key] = {"local": True} if Path(value).is_file() else {"missing_executable": True}
+        elif key == "HOME" and relative == value:
             snapshot[key] = {"local": True}
         else:
             snapshot[key] = relative
@@ -99,7 +127,20 @@ def capture(kind, argv):
         raise ValueError(f"Invocation escaped isolated parity roots: {script.name}")
     output = Path(config["output"])
     started = time.time_ns()
-    snapshot = inputs(cwd, argv[1:], script, paths, output / "corpus")
+    environment = current_env(paths)
+    fixture_venvs = set()
+    for interpreter in (sys.executable, os.environ.get("SCAD_PYTHON")):
+        if not interpreter:
+            continue
+        candidate = command_path(interpreter, paths, cwd)
+        if candidate is None:
+            continue
+        root = candidate.parent.parent
+        name = paths.relative(root)
+        if name and name.startswith("work/") and (root / "pyvenv.cfg").is_file():
+            fixture_venvs.add(name)
+    snapshot = inputs(cwd, argv[1:], script, paths, output / "corpus", environment)
+    py_path = paths.encode(sys.executable) if kind == "python" else None
     env = os.environ.copy()
     env["SCAD_PARITY_SKIP_" + kind.upper()] = "1"
     interpreter = sys.executable if kind == "python" else config["bash"]
@@ -111,7 +152,9 @@ def capture(kind, argv):
         "interpreter": kind,
         "argv": [paths.encode(arg) for arg in argv[1:]],
         "cwd": project,
-        "env": current_env(paths),
+        "env": environment,
+        "fixture_venvs": sorted(fixture_venvs),
+        "python": py_path if py_path and py_path.startswith("@/") else None,
         "inputs": snapshot,
         "exit_code": proc.returncode,
         **observed(proc.stdout, proc.stderr, paths),
@@ -175,6 +218,7 @@ def run_suite(args):
             "OPENSCAD": openscad,
             "PYTHONUTF8": "1",
             "PYTHONIOENCODING": "utf-8",
+            "HOME": str(work / "home"),
             "XDG_DATA_HOME": str(work / "xdg-data"),
             "XDG_CONFIG_HOME": str(work / "xdg-config"),
             "TMP": str(work),

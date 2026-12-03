@@ -2,6 +2,7 @@
 """Replay recorded checker inputs against the Python reference or scad-check."""
 import argparse
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import venv
 
 from common import LOCAL_ENV, Paths, differences, observed, restore, write_json
 
@@ -50,15 +52,18 @@ def runtime_env(row, paths, bash):
     work = paths.roots["work"]
     work.mkdir(parents=True, exist_ok=True)
     env.update(TMP=str(work), TEMP=str(work), TMPDIR=str(work), SCAD_PYTHON=sys.executable,
-               XDG_CONFIG_HOME=str(work / "xdg-config"), XDG_DATA_HOME=str(work / "xdg-data"))
+               HOME=str(work / "home"), XDG_CONFIG_HOME=str(work / "xdg-config"), XDG_DATA_HOME=str(work / "xdg-data"))
     receipt = work / "receipt.key"
     receipt.write_text("parity-fixture-key", encoding="ascii")
     env["SCAD_RECEIPT_KEY"] = str(receipt)
     for key, value in row["env"].items():
         if isinstance(value, str):
             env[key] = paths.decode(value)
+        elif key == "OPENSCAD" and value.get("missing_executable"):
+            env[key] = str(work / "missing-openscad")
         elif key == "PATH":
             env["PATH"] = os.pathsep.join([*(paths.decode(part) for part in value), env.get("PATH", "")])
+    Path(env["HOME"]).mkdir(parents=True, exist_ok=True)
     if os.name == "nt":
         env["TMPDIR"] = subprocess.check_output(
             [bash, "-c", 'cygpath -ua "$1"', "parity", str(work)],
@@ -76,19 +81,22 @@ def run_case(row, options, info, source_paths, rust_map):
         sandbox = Path(directory)
         repo = sandbox / "repo"
         shutil.copytree(options.repo, repo, ignore=shutil.ignore_patterns(
-            ".git", "parity", "__pycache__", ".venv", "build", "node_modules"
+            ".git", "parity", "__pycache__", ".venv", "build", "node_modules", "bench", "tests"
         ))
         paths = Paths({"repo": repo, "work": sandbox / "work", **options.library_roots})
         env = runtime_env(row, paths, options.bash)
         for name, entry in row["inputs"].items():
             restore(options.corpus / "corpus", entry, paths.target(name), source_paths, paths)
+        for name in row.get("fixture_venvs", []):
+            venv.EnvBuilder(with_pip=False).create(paths.target(name))
         cwd = paths.target(row["cwd"])
         cwd.mkdir(parents=True, exist_ok=True)
         args = [paths.decode(arg) for arg in row["argv"]]
         if options.impl == "rust":
             cmd = [options.rust_bin, *rust_argv(mapping, args, paths)]
         else:
-            interpreter = options.bash if row["interpreter"] == "bash" else sys.executable
+            interpreter = options.bash if row["interpreter"] == "bash" else (
+                paths.decode(row["python"]) if row.get("python") else sys.executable)
             cmd = [interpreter, str(paths.target(row["script"])), *args]
         proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, timeout=options.timeout)
         observations = {"exit_code": proc.returncode, **observed(proc.stdout, proc.stderr, paths)}
@@ -107,6 +115,7 @@ def main():
     parser.add_argument("--bash", default=os.environ.get("SCAD_BASH", "bash"))
     parser.add_argument("--rust-bin", default="scad-check")
     parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     args.corpus = args.corpus.resolve()
     info = json.loads((args.corpus / "env.json").read_text(encoding="utf-8"))
@@ -121,15 +130,16 @@ def main():
         if args.impl == "python" or any(value != "missing" for value in rust_map["checkers"].values()):
             for name, entry in info.get("libraries", {}).items():
                 restore(args.corpus / "corpus", entry, library_paths.target(name), source_paths, library_paths)
-        with records.open(encoding="utf-8") as source:
-            for line in source:
-                if not line.strip():
-                    continue
-                row = json.loads(line)
-                try:
-                    status, messages = run_case(row, args, info, source_paths, rust_map)
-                except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
-                    status, messages = "error", [f"{type(exc).__name__}: {exc}"]
+        def evaluate(row):
+            try:
+                status, messages = run_case(row, args, info, source_paths, rust_map)
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+                status, messages = "error", [f"{type(exc).__name__}: {exc}"]
+            return row, status, messages
+
+        with records.open(encoding="utf-8") as source, ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            rows = (json.loads(line) for line in source if line.strip())
+            for row, status, messages in pool.map(evaluate, rows):
                 counts[row["checker"]][status] += 1
                 if status in ("mismatch", "error"):
                     details.append({"id": row["id"], "checker": row["checker"], "status": status, "details": messages})
