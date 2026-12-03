@@ -6,8 +6,33 @@ Updated 2026-12-03. **Promotion criteria are outstanding.** The 39 mappings poin
 - Rust diagnostic fixes and regression assertions are in [cbae77b](https://github.com/Altern92/scad-rust/commit/cbae77ba33d40710917182c2ef77916bd2661352).
 - The Rust printability build-volume port is in [542bd2f](https://github.com/Altern92/scad-rust/commit/542bd2fe8128bcb5dfa57d109d1a4d8ee0956c01).
 - The remaining P38 printability geometry and layer-outline optimization are in [698cf6f](https://github.com/Altern92/scad-rust/commit/698cf6f665d44e1c38493774731ba6293f4862b8).
+- The review candidate [a76da94](https://github.com/Altern92/scad-rust/commit/a76da949110d22e70f58eab987ad08cd00fbcc2c) checks that attachment features are local to the declared point, reads declared Windows-1252 DXF labels, distinguishes unverified fastener geometry, and aligns the subfeature help and aggregate validator with the reference CLI.
 - Reference and replay source for the pilots is [e785e0f](https://github.com/Altern92/openscad-cad-skills/tree/e785e0fc09299ceb1e5153957c2aa8081587b8ca/parity). The files under `scad-modeler/scripts` match the freeze PR revision `1d430d4`. The pilots recorded a selection of ten fixture directories against the local toolchains. The WSL checkout came from a Git archive, so the recorder's source revision field is empty.
-- The [GitHub Actions corpus run](https://github.com/Altern92/openscad-cad-skills/actions/runs/47062743114) was still in progress with zero published artifacts at the last check. [Freeze PR #21](https://github.com/Altern92/openscad-cad-skills/pull/21) was open. Full-corpus validation remains pending on both platforms.
+- The [GitHub Actions corpus run](https://github.com/Altern92/openscad-cad-skills/actions/runs/47062743114) published both platform artifacts. The CI Python reference replay failed on both platforms. [Freeze PR #21](https://github.com/Altern92/openscad-cad-skills/pull/21) was open at the last check.
+
+## Official Linux corpus
+
+The Linux archive from run `47062743114`, artifact `15706411811`, was downloaded and verified against GitHub's SHA-256 digest `e27cefa2908945dbcc09c4064ecaea11c14b8f99afe31cedfdf78d4aa6945c11`. It contains 7,039 invocations recorded from `e785e0f`, with zero capture errors. Its own Python replay reported **6,926 matches and 113 mismatches**. The mismatch counts were 70 for FEA, 24 for STEP, 10 for behavior, four for fasteners, four for validation, and one for rules. Those records require reference triage before they can qualify as acceptance evidence.
+
+Rust replay of the unmodified Linux archive is running with commit `698cf6f`. A separate diagnostic replay samples the records that matched the CI Python replay. An option inventory confirmed that every long option used by those records is exposed by its mapped Rust command. This inventory does not verify equivalent option behavior.
+
+The 246-record diagnostic replay of `698cf6f` returned **179 matches, 65 mismatches, and two execution errors**. Comparing every captured primary script SHA-256 with the pinned file found **4,989 byte-identical records and 2,050 records with changed scripts**. Inspected examples included test shims and deliberately replaced checker bodies. Of the 67 diagnostic differences and errors, 52 used changed scripts and 15 used a byte-identical primary script. Of the 4,989 byte-identical records, 4,932 reproduced in the CI Python replay. These distinctions govern reference eligibility. The original archive and comparator are preserved.
+
+A first-record diagnostic across 36 checkers returned 33 matches and three differences against the archive. For `check_sensitivity.py`, the archived pinion result is exit `4`, while a local Python rerun printed `PASS: sensitivity, parts/pinion.scad follows gear_thickness` and returned `0`, matching Rust. The FEA trace explicitly points `SCAD_FEA_VENV` at a missing executable. Python skips with exit `2`, while native Rust attempts to inspect the empty STL and reports unverified geometry with exit `5`. The third difference concerns a nested gate marker in the rules report.
+
+Rust commit [39463fa](https://github.com/Altern92/scad-rust/commit/39463faa2905c99580176abbc61a9a8c11aabbf4) keeps nested gate diagnostics quoted in the rules report. Its four rules unit tests passed and the two archived rules records for the reproduced mismatch now match. One record uses a byte-identical primary script, and the other uses a test shim.
+
+A local replay of 132 additional mechanical records reproduced all 132 in Python. Rust `698cf6f` matched 123. A misplaced attachment accounted for one difference and aggregate validation accounted for seven. The last difference concerned diagnostic quantities for an input containing the non-JSON token `NaN`. Both implementations rejected the input. Raw output from two aggregate runs confirmed that Rust emitted per-part printability measurements where the frozen validator emits an advisory status. The other aggregate difference was a Rust FEA gate for an absent `fea.json`.
+
+Other pinned-script diagnostic differences include the bore unit, an absent Python STEP/FEA environment, a fastener traceback for a missing STL, and a coarse tessellation whose Rust uncertainty interval contains the requested diameter. The worm gear motion record exceeded a 360-second diagnostic limit on `698cf6f`. These differences remain visible in the diagnostic results.
+
+## Official Windows corpus
+
+The Windows archive, artifact `15708424485`, was verified against GitHub SHA-256 `f001cd6c08bc9e4aa6f2171f6a78fbb1f6bbca7f1f77c58af4faebfc2c260b05`. It contains 4,287 invocations from `e785e0f` with zero capture errors. Its own Python replay reported **3,627 matches and 660 mismatches**. Script comparison allowing LF/CRLF checkout differences found 3,061 pinned-script records, including 2,581 self-matches and 480 self-mismatches. Of the 1,226 records with changed primary scripts, 1,046 reproduced and 180 differed. The raw Windows Rust replay is running with `698cf6f`.
+
+A local diagnostic selected 18 Windows records that had matched in CI, spanning attachment, drawing, fasteners, rules and subfeature overlap. With the pinned Windows OpenSCAD binary and an installed Python validation environment, Python reproduced 10 and Rust reproduced 11 using the candidate before the aggregate validator change. The seven Rust mismatches were three fastener cases and four rules cases. This sample includes archived environment and script variations.
+
+Separately, native Windows replay of seven Linux records matched the attachment, both DXF and both subfeature-help records. The fasteners and rules records still differed in that cross-platform replay. Linux verification runs the original same-platform inputs.
 
 | Python checker | Rust subcommand | Full Linux | Full Windows | Local Linux pilot | Local Windows pilot |
 | --- | --- | --- | --- | --- | --- |
@@ -87,7 +112,7 @@ Cargo-mutants 27.1.0 enumerated 12,860 candidates in `scad-checks`. The initial 
 | STEP export header metadata | 0 | 2 | 0 |
 | Total | 2 | 2 | 1 |
 
-The STEP export test now requires the output filename and producer in the generated header. The new assertions passed on the unmutated implementation and killed both surviving STEP mutants in the library rerun. The timed-out printability mutant was also killed in the targeted library rerun. These five candidates are resolved. Added tests also killed the new bed-fit and maximum bridge-span comparison mutants. Across these runs, the pilot totals are **7 killed, 0 survived, 0 unresolved**. The other 12,855 candidates from the original inventory are untested.
+The STEP export test now requires the output filename and producer in the generated header. The new assertions passed on the unmutated implementation and killed both surviving STEP mutants in the library rerun. The timed-out printability mutant was also killed in the targeted library rerun. These five candidates are resolved. Added tests also killed the bed-fit and maximum bridge-span comparison mutants. The rules regression killed a mutant that suppresses identification of nested gate verdicts. Across these runs, the pilot totals are **8 killed, 0 survived, 0 unresolved**. The other 12,855 candidates from the original inventory are untested.
 
 ## Same-machine timing
 
