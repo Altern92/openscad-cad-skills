@@ -336,3 +336,6 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 - [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
 - [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.
+- [ ] **P84 Safe render caching with BOSL2.** A transitive library can use random numbers, system fonts or
+  externally supplied files. Reproduce the bypass and test that any proposed optimization invalidates the key
+  when a reachable external input changes. Keep the current bypass when reachability or inputs cannot be proven.
