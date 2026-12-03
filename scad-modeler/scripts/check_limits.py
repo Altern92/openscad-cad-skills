@@ -150,7 +150,7 @@ def inventory(d):
         put(f"attachments.json [{c.get('name')}].min_material_mm", c.get("min_material_mm"), "min")
 
     for f in sorted(glob.glob(os.path.join(d, "parts", "*.scad")) + glob.glob(os.path.join(d, "*.scad"))):
-        rel = os.path.relpath(f, d)
+        rel = os.path.relpath(f, d).replace(os.sep, "/")
         text = open(f, encoding="utf-8", errors="replace").read()
         for m in BBOX_TOL.finditer(text):
             vals = json.loads(m.group(1)) if m.group(1).startswith("[") else [float(m.group(1))] * 3
@@ -216,7 +216,14 @@ def check(d, brief=False):
         return EXIT_NONE
     try:
         lock = json.load(open(lock_path, encoding="utf-8"))
-        locked = lock["limits"]
+        locked = {}
+        for key, value in lock["limits"].items():
+            # Windows-generated approvals before P70 may use a native separator.
+            canonical = re.sub(r"^parts\\([^/]+?\.scad)(?= )",
+                               lambda m: "parts/" + m[1].replace("\\", "/"), key)
+            if canonical in locked and locked[canonical] != value:
+                raise ValueError(f"conflicting approvals for {canonical}")
+            locked[canonical] = value
     except (ValueError, KeyError) as e:
         return usage(f"{LOCK}: unreadable ({e})")
     quote = lock.get("quote", "")

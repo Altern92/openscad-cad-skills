@@ -30,6 +30,8 @@ import subprocess
 import sys
 import tempfile
 
+from toolchain import venv_python
+
 EXIT_OK, EXIT_NONE, EXIT_FAIL, EXIT_USAGE, EXIT_INCONCLUSIVE = 0, 2, 3, 4, 5
 CONV = 0.05            # relative change allowed on each of the last two level pairs
 DEFAULT_MAX_DOFS = 400000   # spike: 759k DOFs used 8.6 GB, 413k (thin plate) 4.7 GB
@@ -164,8 +166,8 @@ def main():
         print("SKIP fea: fea.json declares no cases")
         return EXIT_NONE
     venv = os.environ.get("SCAD_FEA_VENV") or os.path.expanduser("~/.local/share/scad-modeler/venv-fea")
-    py = os.path.join(venv, "bin", "python")
-    if not os.access(py, os.X_OK):
+    py = venv_python(venv)
+    if not py:
         print(f"SKIP fea: no FEA venv at {venv} -- run setup_env.sh --fea (gmsh + scikit-fem, ~200 MB); "
               "nothing was checked")
         return EXIT_NONE

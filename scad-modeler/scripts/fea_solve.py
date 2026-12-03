@@ -47,8 +47,8 @@ def mesh_level(job):
                             job["stl"], str(job["h"]), ref, out], capture_output=True, text=True)
         if r.returncode:
             sys.exit(f"meshing failed: {r.stderr.strip()[-400:]}")
-        z = np.load(out)
-        return MeshTet(z["p"].T.copy(), z["t"].T.copy())
+        with np.load(out) as z:
+            return MeshTet(z["p"].T.copy(), z["t"].T.copy())
 
 
 def main(path):

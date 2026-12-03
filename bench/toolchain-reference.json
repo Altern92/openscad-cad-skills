@@ -1,0 +1,13 @@
+{
+  "python": "3.12.14",
+  "openscad": {
+    "windows": {
+      "url": "https://files.openscad.org/snapshots/OpenSCAD-2026.06.04-x86-64.zip",
+      "sha256": "8597cd2ea47cabf080de8eba0a6a8f25669b4936235236dcedd76bd8d47c522a"
+    },
+    "linux": {
+      "url": "https://files.openscad.org/snapshots/OpenSCAD-2026.06.04-x86_64.AppImage",
+      "sha256": "898fb86e7dd39d7743a91ac24fc562aaf9c3a72ba1cc1cb7dc0db763658c8c12"
+    }
+  }
+}

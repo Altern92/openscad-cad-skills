@@ -23,13 +23,13 @@ Exit codes:
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from markers import unparsed
-import tempfile
+from toolchain import find_openscad
 
 EXIT_OK, EXIT_FAIL, EXIT_USAGE = 0, 3, 4
 DECL_RE = re.compile(r"^[ \t]*//[ \t]*SENSITIVE_TO[ \t]*:[ \t]*([A-Za-z_]\w*)", re.M)
@@ -82,7 +82,10 @@ def main():
     if not names:
         print(f"SKIP: sensitivity, {a.scad} declares no // SENSITIVE_TO: <param>")
         return EXIT_OK
-    exe = shutil.which("openscad") or "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
+    exe = find_openscad()
+    if not exe:
+        print("ERROR: OpenSCAD was not found. Set OPENSCAD to its executable.", file=sys.stderr)
+        return EXIT_USAGE
     base = signature(a.stl)
     fails = []
     with tempfile.TemporaryDirectory() as td:
