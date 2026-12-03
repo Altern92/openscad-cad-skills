@@ -321,3 +321,6 @@ feature_depth_ignores_gauge	check_features	if overlap > 1e-6:	if False:	features
 drawing_detail_hole_label	check_drawing	keys[f"{L}_H{i}_D"] = f"H{i}_D"	pass	drawing_detail_hole
 drawing_section_foreground	check_drawing	retained = mesh.slice_plane(origin, -ds * normal)	retained = mesh.slice_plane(origin, ds * normal)	drawing_section_edges
 drawing_section_cut_transparent	check_drawing	LineString(off(edge)).difference(cover)	LineString(off(edge))	drawing_section_edges
+render_key_seeded_rands_bypassed	render_key	if dynamic[1] == b"rands" and seeded_rands(data, dynamic.end()):	if False:	render_key_dynamic_inputs
+render_key_unseeded_rands_cached	render_key	if dynamic[1] == b"rands" and seeded_rands(data, dynamic.end()):	if dynamic[1] == b"rands":	render_key_dynamic_inputs
+render_key_comments_scanned	render_key	return b" "  # do not fuse neighboring tokens	return match[0]	render_key_dynamic_inputs
