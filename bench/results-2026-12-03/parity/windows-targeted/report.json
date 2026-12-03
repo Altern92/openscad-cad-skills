@@ -1,0 +1,43 @@
+{
+  "implementation": "python",
+  "totals": {
+    "match": 28,
+    "mismatch": 1,
+    "not_ported": 0,
+    "env_skip": 0,
+    "error": 0
+  },
+  "checkers": {
+    "check_behavior.py": {
+      "match": 13,
+      "mismatch": 0,
+      "not_ported": 0,
+      "env_skip": 0,
+      "error": 0
+    },
+    "check_fasteners.py": {
+      "match": 13,
+      "mismatch": 1,
+      "not_ported": 0,
+      "env_skip": 0,
+      "error": 0
+    },
+    "check_rules.py": {
+      "match": 2,
+      "mismatch": 0,
+      "not_ported": 0,
+      "env_skip": 0,
+      "error": 0
+    }
+  },
+  "differences": [
+    {
+      "id": "1796303206131655400-21cb7e29",
+      "checker": "check_fasteners.py",
+      "status": "mismatch",
+      "details": [
+        "exit code 1 != 3"
+      ]
+    }
+  ]
+}

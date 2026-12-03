@@ -1,0 +1,97 @@
+{
+  "implementation": "python",
+  "totals": {
+    "match": 17,
+    "mismatch": 2,
+    "not_ported": 0,
+    "error": 0
+  },
+  "checkers": {
+    "acceptance.py": {
+      "match": 2,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "check_collisions.py": {
+      "match": 1,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "check_connectivity.py": {
+      "match": 2,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "check_dimensions.py": {
+      "match": 3,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "check_limits.py": {
+      "match": 2,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "check_param_context.py": {
+      "match": 2,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "check_scad_lint.py": {
+      "match": 2,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "check_topology.py": {
+      "match": 2,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "motion_sweep.py": {
+      "match": 1,
+      "mismatch": 0,
+      "not_ported": 0,
+      "error": 0
+    },
+    "validate_scad.sh": {
+      "match": 0,
+      "mismatch": 2,
+      "not_ported": 0,
+      "error": 0
+    }
+  },
+  "differences": [
+    {
+      "id": "1796288580254932800-e4792167",
+      "checker": "validate_scad.sh",
+      "status": "mismatch",
+      "details": [
+        "exit code 0 != 5",
+        "gates ['acceptance=SKIP', 'analytic_bounds=SKIP', 'assumptions=SKIP', 'connectivity=PASS', 'declarations=PASS', 'dimensions=PASS', 'env=PASS', 'features=SKIP', 'limits=SKIP', 'margin_provenance=SKIP', 'param_context=PASS', 'plan=SKIP', 'proportions=SKIP', 'scad_lint=PASS', 'sensitivity=SKIP', 'service_envelope=SKIP', 'silhouette=SKIP', 'step=SKIP', 'topology=PASS'] != []",
+        "quantity count 4 != 0"
+      ]
+    },
+    {
+      "id": "1796288624056996200-c0c65bb4",
+      "checker": "validate_scad.sh",
+      "status": "mismatch",
+      "details": [
+        "exit code 1 != 5",
+        "gates ['acceptance=SKIP', 'analytic_bounds=SKIP', 'assumptions=SKIP', 'connectivity=PASS', 'declarations=PASS', 'dimensions=FAIL', 'env=PASS', 'features=SKIP', 'limits=SKIP', 'margin_provenance=SKIP', 'param_context=PASS', 'plan=SKIP', 'proportions=SKIP', 'scad_lint=PASS', 'sensitivity=SKIP', 'service_envelope=SKIP', 'silhouette=SKIP', 'step=SKIP', 'topology=PASS'] != []",
+        "quantity 1: 0.005 mm != 3.0 g",
+        "quantity 2: 30.0 mm != 3.0 g",
+        "quantity 3: 20.0 mm != 3.0 g",
+        "quantity 4: 10.0 mm != 3.0 g",
+        "quantity 5: 0.1693 mm != 3.0 g"
+      ]
+    }
+  ]
+}

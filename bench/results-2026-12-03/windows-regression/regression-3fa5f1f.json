@@ -1,0 +1,1518 @@
+{
+  "baseline": "3fa5f1f6f010a9949786707249f591432f7f4062",
+  "platform": {
+    "os": "Windows",
+    "shell": "Git Bash",
+    "python": "3.12.14",
+    "openscad": "2026.06.04",
+    "jobs": 5
+  },
+  "fixture_timeout_seconds": 1800,
+  "group_count": 200,
+  "counts": {
+    "ENV-ERROR": 27,
+    "FAIL": 19,
+    "PASS": 148,
+    "SKIP": 6
+  },
+  "measurement_note": "Per-fixture monotonic wall time. Git Bash launcher and timeout unchanged. This run used five workers; the e32f860 run used three. Cross-platform fixture results are not inferred from error strings. First failing line means the first failure-like diagnostic outside a line explicitly marked PASS or OK.",
+  "comparison": {
+    "prior_baseline": "e32f86051cdff4378f73fd6845d5be6c7264bab2",
+    "prior_group_count": 191,
+    "prior_counts": {
+      "ENV-ERROR": 22,
+      "FAIL": 20,
+      "PASS": 141,
+      "SKIP": 6,
+      "TIMEOUT": 2
+    },
+    "changed_groups": [
+      {
+        "group": "bore_candidates",
+        "prior_status": "PASS",
+        "status": "ENV-ERROR",
+        "current_diagnostic": "generator failed"
+      },
+      {
+        "group": "bore_declared_gauge",
+        "prior_status": null,
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "canon_fork_install",
+        "prior_status": null,
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "contact_geometry",
+        "prior_status": "FAIL",
+        "status": "ENV-ERROR",
+        "current_diagnostic": "sed: can't read s/? 110 :/? 10 :/: No such file or directory"
+      },
+      {
+        "group": "dimensions_minkowski_sphere_pass",
+        "prior_status": "FAIL",
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "drawing_detail_hole",
+        "prior_status": null,
+        "status": "ENV-ERROR",
+        "current_diagnostic": "Traceback (most recent call last):"
+      },
+      {
+        "group": "drawing_section_edges",
+        "prior_status": null,
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "drawing_views",
+        "prior_status": "TIMEOUT",
+        "status": "ENV-ERROR",
+        "current_diagnostic": "drawing_views: blind drawing exit 1: Traceback (most recent call last):"
+      },
+      {
+        "group": "env_python_resolution",
+        "prior_status": "ENV-ERROR",
+        "status": "FAIL",
+        "current_diagnostic": "<temp>/scad-modeler-shim-197610-2423001193/python3: line 2: <temp>/tmp.V317EHsapR/realvenv/bin/python: No such file or directory"
+      },
+      {
+        "group": "env_setup",
+        "prior_status": "ENV-ERROR",
+        "status": "FAIL",
+        "current_diagnostic": "first run exit 2"
+      },
+      {
+        "group": "features_hole_depth",
+        "prior_status": null,
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "fits_seat_gauge",
+        "prior_status": null,
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "genkit_input_contract",
+        "prior_status": null,
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "joint_graph",
+        "prior_status": "FAIL",
+        "status": "ENV-ERROR",
+        "current_diagnostic": "sed: can't read 1i\\"
+      },
+      {
+        "group": "limits_lock",
+        "prior_status": "FAIL",
+        "status": "ENV-ERROR",
+        "current_diagnostic": "sed: can't read s/BBOX_TOL: 0.01/BBOX_TOL: 0.5/: No such file or directory"
+      },
+      {
+        "group": "period_clearance",
+        "prior_status": null,
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "render_cache",
+        "prior_status": "TIMEOUT",
+        "status": "ENV-ERROR",
+        "current_diagnostic": "sed: can't read s/cube(\\[W, 10, 5\\])/cube([W, 10, 6])/: No such file or directory"
+      },
+      {
+        "group": "render_key_dynamic_inputs",
+        "prior_status": null,
+        "status": "PASS",
+        "current_diagnostic": null
+      },
+      {
+        "group": "retention",
+        "prior_status": "FAIL",
+        "status": "ENV-ERROR",
+        "current_diagnostic": "sed: can't read 1i\\"
+      },
+      {
+        "group": "semantic_mutants",
+        "prior_status": "ENV-ERROR",
+        "status": "FAIL",
+        "current_diagnostic": "baseline strength_gates exit 1:"
+      },
+      {
+        "group": "sensitivity",
+        "prior_status": "PASS",
+        "status": "ENV-ERROR",
+        "current_diagnostic": "Traceback (most recent call last):"
+      },
+      {
+        "group": "step_gates",
+        "prior_status": "ENV-ERROR",
+        "status": "FAIL",
+        "current_diagnostic": "Traceback (most recent call last):"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "group": "acceptance_lock",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 896.265
+    },
+    {
+      "group": "assembly_sequence",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 119.437
+    },
+    {
+      "group": "assumptions_critical_open_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 3.469
+    },
+    {
+      "group": "attachment_bare_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 15.094
+    },
+    {
+      "group": "attachment_elsewhere_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 20.844
+    },
+    {
+      "group": "attachment_missing_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.5
+    },
+    {
+      "group": "attachment_present_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.375
+    },
+    {
+      "group": "behavior_cache_overlap",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 89.046
+    },
+    {
+      "group": "behavior_gates",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 576.75
+    },
+    {
+      "group": "behavior_multishell",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 37.703
+    },
+    {
+      "group": "bore_candidates",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 3.156,
+      "first_failing_line": "generator failed",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "platform_evidence": "FileNotFoundError: [WinError 2] The system cannot find the file specified",
+      "classification": "Windows toolchain symptom observed; cross-platform fixture outcome pending"
+    },
+    {
+      "group": "bore_declared_gauge",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 27.922
+    },
+    {
+      "group": "bore_reachability_open_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 8.859
+    },
+    {
+      "group": "bore_reachability_sealed_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 11.219
+    },
+    {
+      "group": "bore_reachability_skin_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 34.172
+    },
+    {
+      "group": "bore_reachability_wall_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 37.047
+    },
+    {
+      "group": "canon_fork_install",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 14.047
+    },
+    {
+      "group": "collisions_candidate_touch",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 12.61
+    },
+    {
+      "group": "collisions_coplanar_contact",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 22.172
+    },
+    {
+      "group": "collisions_near_miss",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 11.094
+    },
+    {
+      "group": "collisions_sunk_plate",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 19.578
+    },
+    {
+      "group": "collisions_tilted_contact",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 14.422
+    },
+    {
+      "group": "collisions_two_face_tenon",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 20.125
+    },
+    {
+      "group": "connectivity_cavity_declared",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 18.375,
+      "first_failing_line": "sed: can't read 1i\\",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "connectivity_declared_bodies_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.578
+    },
+    {
+      "group": "connectivity_degenerate_edge_note",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 23.422
+    },
+    {
+      "group": "connectivity_disconnected_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 11.094
+    },
+    {
+      "group": "connectivity_shattered_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 14.75
+    },
+    {
+      "group": "contact_geometry",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 1737.5,
+      "first_failing_line": "sed: can't read s/? 110 :/? 10 :/: No such file or directory",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "declarations_unparsed",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 9.859,
+      "first_failing_line": "Can't open input file '/proc/2969/fd/63'!",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "dependencies_change_class",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 6.39
+    },
+    {
+      "group": "dependencies_reaches_part",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 5.469
+    },
+    {
+      "group": "dimensions_bbox_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 13.094
+    },
+    {
+      "group": "dimensions_bbox_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 12.328
+    },
+    {
+      "group": "dimensions_declared_tol_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 45.391
+    },
+    {
+      "group": "dimensions_minkowski_sphere_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.75
+    },
+    {
+      "group": "dimensions_volume",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 402.891
+    },
+    {
+      "group": "doctor_calibration_fresh",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 120.062
+    },
+    {
+      "group": "doctor_machine_report",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 36.922
+    },
+    {
+      "group": "doctor_reports_degraded",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 61.063
+    },
+    {
+      "group": "doctor_uses_mesh_python",
+      "status": "SKIP",
+      "exit_code": 0,
+      "seconds": 2.312,
+      "skip_reason": "SKIP: no /usr/bin/python3"
+    },
+    {
+      "group": "drawing_bom",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 244.781,
+      "first_failing_line": "drawing_bom: plate drawing exit 1: Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "drawing_detail_hole",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 3.938,
+      "first_failing_line": "Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "drawing_details",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 144.484,
+      "first_failing_line": "drawing_details: blk exit 1: Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "drawing_section_edges",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.953
+    },
+    {
+      "group": "drawing_tol_sections",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 174.61,
+      "first_failing_line": "drawing_tol_sections: plate exit 1: Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "drawing_views",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 366.688,
+      "first_failing_line": "drawing_views: blind drawing exit 1: Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "dynamics_gates",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 44.547,
+      "first_failing_line": "FAIL axis arm (rotary): J 0.000528567 kg m2 about (0.00, 10.00, 0.00) dir (0.00, 0.00, 1.00); required motor torque 0.5193 N m = (1e-05 + 0.0005286) x 500 rad/s2 + (0.2 + 0.05) / 1; motor 0.6 N m",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "platform_evidence": "OSError: [WinError 193] %1 is not a valid Win32 application",
+      "classification": "Windows toolchain symptom observed; cross-platform fixture outcome pending"
+    },
+    {
+      "group": "dynamics_modal_accuracy",
+      "status": "SKIP",
+      "exit_code": 0,
+      "seconds": 3.203,
+      "skip_reason": "SKIP dynamics_modal_accuracy: no FEA venv at <user>\\AppData\\Local\\OpenSCAD-Codex\\venv-fea (setup_env.sh --fea); nothing tested"
+    },
+    {
+      "group": "empty_part_and_lone_file",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 313.281
+    },
+    {
+      "group": "env_gate_documented",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 4.688
+    },
+    {
+      "group": "env_gate_run_all",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 9.828,
+      "first_failing_line": "no env=FAIL line",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "env_gate_validate",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 9.344,
+      "first_failing_line": "AC-3: no env=FAIL line",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "env_python_resolution",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 49.719,
+      "first_failing_line": "<temp>/scad-modeler-shim-197610-2423001193/python3: line 2: <temp>/tmp.V317EHsapR/realvenv/bin/python: No such file or directory",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "env_setup",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 4.015,
+      "first_failing_line": "first run exit 2",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "example_gear_reduction",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 287.578,
+      "first_failing_line": "examples/gear_reduction: validate_scad.sh --all rc 6",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "exit_code_contract",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 150.703,
+      "first_failing_line": "crash injection did not apply",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "fail_hints",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 4.797,
+      "first_failing_line": "Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "platform_evidence": "OSError: [WinError 1314] A required privilege is not held by the client: '<user>\\\\AppData\\\\Local\\\\Temp\\\\openscad-t2-3fa5f1f-2026-12-03\\\\.claude-plugin' -> '<user>/AppData/Local/Temp/tmp.BQjEXpPtIp/shim\\\\openscad-t2-3fa5f1f-2026-12-03\\\\.claude-plugin'",
+      "classification": "Windows toolchain symptom observed; cross-platform fixture outcome pending"
+    },
+    {
+      "group": "fasteners_2p",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 47.375
+    },
+    {
+      "group": "fasteners_aluminum_alias_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 12.172
+    },
+    {
+      "group": "fasteners_bottom_out_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 17.047
+    },
+    {
+      "group": "fasteners_empty_space",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 44.641
+    },
+    {
+      "group": "fasteners_engage_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 15.86
+    },
+    {
+      "group": "fasteners_engage_short_alu_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 12.329
+    },
+    {
+      "group": "fasteners_engage_short_warn",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 13.64
+    },
+    {
+      "group": "fasteners_head_cross_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 12.39
+    },
+    {
+      "group": "fasteners_insert_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 16.735
+    },
+    {
+      "group": "fasteners_insert_short_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 17.547
+    },
+    {
+      "group": "fasteners_mount",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 64.453
+    },
+    {
+      "group": "fasteners_mount_covers_host_hole_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 57.406
+    },
+    {
+      "group": "fasteners_mount_two_plane_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 92.438
+    },
+    {
+      "group": "fasteners_mount_unfastened_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 143.422
+    },
+    {
+      "group": "fasteners_nut_protrusion_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 34.953
+    },
+    {
+      "group": "fasteners_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 11.719
+    },
+    {
+      "group": "fasteners_position_tol",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 107.094
+    },
+    {
+      "group": "fasteners_purchased",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 32.141
+    },
+    {
+      "group": "fasteners_unknown_insert_usage",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 16.531
+    },
+    {
+      "group": "fasteners_unknown_material_usage",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 11.704
+    },
+    {
+      "group": "fea_accuracy",
+      "status": "SKIP",
+      "exit_code": 0,
+      "seconds": 2.437,
+      "skip_reason": "SKIP fea_accuracy: no FEA venv at <user>\\AppData\\Local\\OpenSCAD-Codex\\venv-fea (setup_env.sh --fea); nothing tested"
+    },
+    {
+      "group": "fea_gates",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 4.578,
+      "first_failing_line": "[ok] expected exit 0, got 1",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "platform_evidence": "OSError: [WinError 193] %1 is not a valid Win32 application",
+      "classification": "Windows toolchain symptom observed; cross-platform fixture outcome pending"
+    },
+    {
+      "group": "features_axis_offset_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.343
+    },
+    {
+      "group": "features_coarse_fn_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 9.297
+    },
+    {
+      "group": "features_fine_fn_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.516
+    },
+    {
+      "group": "features_hole_depth",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 38.718
+    },
+    {
+      "group": "features_slot_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 19.906
+    },
+    {
+      "group": "fits",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 128.969,
+      "first_failing_line": "(g) openscad failed on mate() peg",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "fits_seat_depth",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 39.172
+    },
+    {
+      "group": "fits_seat_gauge",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 24.25
+    },
+    {
+      "group": "genkit_input_contract",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.297
+    },
+    {
+      "group": "honest_verdict",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 667.844
+    },
+    {
+      "group": "incidents_index_accurate",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 9.75
+    },
+    {
+      "group": "intake_manifest_runs",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 298.234
+    },
+    {
+      "group": "intake_no_manifest",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 4.188
+    },
+    {
+      "group": "joint_graph",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 5.687,
+      "first_failing_line": "sed: can't read 1i\\",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "kinematics_gates",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 157.328
+    },
+    {
+      "group": "layout_instances",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 783.031,
+      "first_failing_line": "sed: can't read s/? 5 :/? 11 :/: No such file or directory",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "libs_lock",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 66.922,
+      "first_failing_line": "CHECK_RESULT env=FAIL",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "limits_lock",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 353.906,
+      "first_failing_line": "sed: can't read s/BBOX_TOL: 0.01/BBOX_TOL: 0.5/: No such file or directory",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "margin_provenance_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.907
+    },
+    {
+      "group": "margin_provenance_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.359
+    },
+    {
+      "group": "margin_wrong_variable_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 9.563
+    },
+    {
+      "group": "margin_wrong_variable_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 9.797
+    },
+    {
+      "group": "mechanics_empty_motion_is_skip",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 151.843
+    },
+    {
+      "group": "mesh_scripts_reexec_venv",
+      "status": "SKIP",
+      "exit_code": 0,
+      "seconds": 4.657,
+      "skip_reason": "SKIP: no /usr/bin/python3"
+    },
+    {
+      "group": "metal_dfm",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 25.468,
+      "first_failing_line": "pass case: expected exit 0, got 1",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "metal_fatigue_bolt_weld",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 124.0
+    },
+    {
+      "group": "metal_parts_lib",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 97.906
+    },
+    {
+      "group": "metamorphic_checks",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 540.25
+    },
+    {
+      "group": "minkowski_radius_forms",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 3.547
+    },
+    {
+      "group": "motion_declared_pair_still_swept",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 15.437
+    },
+    {
+      "group": "motion_entry_without_drivers",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.656
+    },
+    {
+      "group": "motion_groups",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 18.906
+    },
+    {
+      "group": "motion_groups_unassigned_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.625
+    },
+    {
+      "group": "motion_sign_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 5.703
+    },
+    {
+      "group": "motion_sign_internal_optout",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.875
+    },
+    {
+      "group": "motion_sign_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.969
+    },
+    {
+      "group": "motion_stops",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 31.641
+    },
+    {
+      "group": "mutant_coverage",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 1070.469
+    },
+    {
+      "group": "openscad_shim",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 206.047,
+      "first_failing_line": "old shim copy (no marker) first in PATH: rc 127 (142 = looped until the 20 s alarm): ps: unknown option -- A",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "organic_checks",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 177.406
+    },
+    {
+      "group": "p27_behavior",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 55.735
+    },
+    {
+      "group": "p27_fasteners",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 235.828,
+      "first_failing_line": "sed: can't read s/cylinder(d=4.4,h=10)/cylinder(d=10.5,h=10)/: No such file or directory",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "p27_features_dims",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 52.641
+    },
+    {
+      "group": "p27_limits",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 46.39
+    },
+    {
+      "group": "p27_motion",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 86.282
+    },
+    {
+      "group": "p27_strength",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 63.344
+    },
+    {
+      "group": "p29_gear_axes",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 199.171
+    },
+    {
+      "group": "p32_bevel_apex_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 330.141
+    },
+    {
+      "group": "p32_gear_kinds",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 353.625
+    },
+    {
+      "group": "param_context_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 5.313
+    },
+    {
+      "group": "param_context_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 4.765
+    },
+    {
+      "group": "period_clearance",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 11.781
+    },
+    {
+      "group": "pipeline_catches_three_defects",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 135.953
+    },
+    {
+      "group": "pipeline_empty_run_fails",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 51.375
+    },
+    {
+      "group": "plan_no_decision_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 4.391
+    },
+    {
+      "group": "positioned_missing_part",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 250.734
+    },
+    {
+      "group": "positioned_tripwire_single_part",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 192.891
+    },
+    {
+      "group": "printability_bed_volume",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 33.172
+    },
+    {
+      "group": "printability_bed_warp",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 20.218
+    },
+    {
+      "group": "printability_bridge",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 22.266
+    },
+    {
+      "group": "printability_horizontal_hole",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 25.781
+    },
+    {
+      "group": "printability_inplace_gap_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 16.453
+    },
+    {
+      "group": "printability_knife_edge",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.64
+    },
+    {
+      "group": "printability_layer_support",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 68.047
+    },
+    {
+      "group": "printability_overhang_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 5.781
+    },
+    {
+      "group": "printability_overhang_region",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 12.016
+    },
+    {
+      "group": "printability_stair_step",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.781
+    },
+    {
+      "group": "printability_support_volume",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 16.609
+    },
+    {
+      "group": "printability_thick_section_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 15.907
+    },
+    {
+      "group": "printability_trapped_volume_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 15.578
+    },
+    {
+      "group": "printability_wall_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 5.312
+    },
+    {
+      "group": "purchased_parts_lib",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 23.985
+    },
+    {
+      "group": "reference_toc_matches_headings",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 3.704
+    },
+    {
+      "group": "relations_declared",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 167.594
+    },
+    {
+      "group": "render_cache",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 977.484,
+      "first_failing_line": "sed: can't read s/cube(\\[W, 10, 5\\])/cube([W, 10, 6])/: No such file or directory",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "render_key_dynamic_inputs",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 6.296
+    },
+    {
+      "group": "retention",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 5.328,
+      "first_failing_line": "sed: can't read 1i\\",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "rules_cover_and_pervasive",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 4.313,
+      "first_failing_line": "Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "platform_evidence": "FileNotFoundError: [WinError 3] The system cannot find the path specified",
+      "classification": "Windows toolchain symptom observed; cross-platform fixture outcome pending"
+    },
+    {
+      "group": "rules_gate_fails_unchecked_project",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 4.297,
+      "first_failing_line": "Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "platform_evidence": "FileNotFoundError: [WinError 3] The system cannot find the path specified",
+      "classification": "Windows toolchain symptom observed; cross-platform fixture outcome pending"
+    },
+    {
+      "group": "rules_gate_interpreter",
+      "status": "SKIP",
+      "exit_code": 0,
+      "seconds": 2.437,
+      "skip_reason": "SKIP: no /usr/bin/python3"
+    },
+    {
+      "group": "rules_ignore_echoed_verdict",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 3.453,
+      "first_failing_line": "AC-18: echoed CHECK_RESULT satisfied the connectivity rule:",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "rules_no_vacuous_pass",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 74.704,
+      "first_failing_line": "expected R-09 to be FAIL or INCONC when the sweep could not run, got:",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "rules_unique_ids",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 4.453
+    },
+    {
+      "group": "run_leaves_trace",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 73.906,
+      "first_failing_line": "state file problems:",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "scad_lint_clean_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 4.0
+    },
+    {
+      "group": "scad_lint_computed_default_fail",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 6.094,
+      "first_failing_line": "FAIL: parts\\beam.scad:2: module beam(len = 211): assembly.scad:3 computes len (len = span - 2*node_r) but parts\\beam.scad:3 omits it and silently gets 211. Hint: make it `len = undef` with assert(!is_undef(len)) and pass it everywhere.",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "scad_lint_rounded_standard_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 4.766
+    },
+    {
+      "group": "scale_broadphase",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 13.922
+    },
+    {
+      "group": "semantic_mutants",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 43.593,
+      "first_failing_line": "baseline strength_gates exit 1:",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "sensitivity",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 10.828,
+      "first_failing_line": "Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "platform_evidence": "FileNotFoundError: [WinError 2] The system cannot find the file specified",
+      "classification": "Windows toolchain symptom observed; cross-platform fixture outcome pending"
+    },
+    {
+      "group": "service_envelope_blank_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 3.593
+    },
+    {
+      "group": "skill_docs_match_code",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 4.954,
+      "first_failing_line": "run_test.sh: line 11: shasum: command not found",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "slicer_oracle_stub",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 8.968,
+      "first_failing_line": "agree/stricter: expected exit 0, got 1: Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "platform_evidence": "OSError: [WinError 193] %1 is not a valid Win32 application",
+      "classification": "Windows toolchain symptom observed; cross-platform fixture outcome pending"
+    },
+    {
+      "group": "stackup_chain",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 82.188
+    },
+    {
+      "group": "step_gates",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 6.484,
+      "first_failing_line": "Traceback (most recent call last):",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "step_parts",
+      "status": "SKIP",
+      "exit_code": 0,
+      "seconds": 90.141,
+      "skip_reason": "SKIP step_parts (venv subcases): no STEP venv at <user>\\AppData\\Local\\OpenSCAD-Codex\\venv-step -- run setup_env.sh --step"
+    },
+    {
+      "group": "stl_extent_both_formats",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 9.703
+    },
+    {
+      "group": "stop_gate",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 108.485,
+      "first_failing_line": "run_test.sh: line 33: shasum: command not found",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "stop_gate_declarations",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 116.234,
+      "first_failing_line": "run_test.sh: line 17: shasum: command not found",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "strength_formulas",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 22.375
+    },
+    {
+      "group": "strength_gates",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 174.031
+    },
+    {
+      "group": "strength_shaft_spring",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 12.266
+    },
+    {
+      "group": "strength_single_piece",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 20.578
+    },
+    {
+      "group": "strength_snap_column",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 28.921
+    },
+    {
+      "group": "strength_thermal",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 13.531
+    },
+    {
+      "group": "subfeature_names_exact",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 81.516
+    },
+    {
+      "group": "subfeature_overlap_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 6.625
+    },
+    {
+      "group": "subfeature_overlap_pass",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 7.234
+    },
+    {
+      "group": "subfeature_overlap_wired",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 136.282
+    },
+    {
+      "group": "tessellation_minkowski_sphere",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 2.781
+    },
+    {
+      "group": "topology_cases",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 14.063
+    },
+    {
+      "group": "topology_sealed_hole_fail",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 5.703
+    },
+    {
+      "group": "validate_libs_state_and_warning",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 78.094,
+      "first_failing_line": "CHECK_RESULT analytic_bounds=FAIL",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "validate_lint_topology_wired",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 193.703
+    },
+    {
+      "group": "validate_quiet_render_log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 151.078
+    },
+    {
+      "group": "validate_single_file",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 50.0,
+      "first_failing_line": "run_test.sh: line 21: shasum: command not found",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "validation_record_scope",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 165.906,
+      "first_failing_line": "A11: single run recorded:",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    },
+    {
+      "group": "verdict_cache",
+      "status": "ENV-ERROR",
+      "exit_code": 1,
+      "seconds": 535.469,
+      "first_failing_line": "sed: can't read s/EXPECTED_BBOX: \\[10, 10, 5\\]/EXPECTED_BBOX: [10, 10, 6]/: No such file or directory",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "Environment issue observed on Windows; exclusivity unverified"
+    },
+    {
+      "group": "verdict_schema_closed",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 2.609
+    },
+    {
+      "group": "genkit",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 810.36,
+      "first_failing_line": "FAIL asm_box_lid         ERROR: render failed: assembly.scad",
+      "linux_mac": "unverified; maintainer's Mac baseline is pending",
+      "classification": "No platform attribution established"
+    }
+  ]
+}

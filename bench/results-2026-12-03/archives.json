@@ -1,0 +1,22 @@
+{
+  "benchmarks.zip": {
+    "files": 364,
+    "bytes": 359940,
+    "sha256": "fc2dc1e9440ca935a9620dff0ee389245b51979ffe2b55cb07770192e6287b4b"
+  },
+  "fixture-and-branch-evidence.zip": {
+    "files": 134,
+    "bytes": 66200,
+    "sha256": "82de0ad483a6fed19675070f982e9ccdb7be3760b7feb1aaf5e6bc601fbbf659"
+  },
+  "parity.zip": {
+    "files": 30,
+    "bytes": 249396,
+    "sha256": "db88cb3ce7f7e0ba6da9c5ee3152ca526d1ee09edebedd7ea7efb4ce14a0fbbd"
+  },
+  "windows-regression.zip": {
+    "files": 23,
+    "bytes": 68846,
+    "sha256": "fdf9aa200ff13032a3cf5d37c011b60a274b47bf9e35c091d6479db03b958b43"
+  }
+}

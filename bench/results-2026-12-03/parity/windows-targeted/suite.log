@@ -1,0 +1,52 @@
+sed: can't read s/cylinder(d=4.4,h=10)/cylinder(d=10.5,h=10)/: No such file or directory
+P27b: M10x1 into its 9.0 mm tap drill failed: FAIL m10f
+       shank blocked at +0.1 mm (r 5.00) by plate -- Hint: enlarge the clearance hole for the shank in that part
+       WARN thread engagement 11.0 mm < 1.5 d = 15.0 mm (plastic, ◇ unverified floor)
+fasteners: 0/1 OK, 0 crossing pair(s)
+AC-11: 300 mm lid hid the covered hole: OK   s0
+OK   mount lid -> host: 1 fastener(s)
+Traceback (most recent call last):
+  File "<temp>\scad-parity-record-k2_9ic06\repo\scad-modeler\scripts\check_fasteners.py", line 515, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "<temp>\scad-parity-record-k2_9ic06\repo\scad-modeler\scripts\check_fasteners.py", line 506, in main
+    for c in (covered_host_holes(m, meshes) if k is not None else []):
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<temp>\scad-parity-record-k2_9ic06\repo\scad-modeler\scripts\check_fasteners.py", line 322, in covered_host_holes
+    out += plane_holes(P, nv, off, pts0, nrm0, touch0, inside_host, n, seed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<temp>\scad-parity-record-k2_9ic06\repo\scad-modeler\scripts\check_fasteners.py", line 343, in plane_holes
+    touch = np.concatenate([touch, inside_host(sp + 0.3 * sub.face_normals[sfi])])
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<temp>\scad-parity-record-k2_9ic06\repo\scad-modeler\scripts\check_fasteners.py", line 304, in <lambda>
+    inside_host = lambda q: np.any([h.contains(q) for h in host], axis=0)
+                                    ^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\base.py", line 3205, in contains
+    return self.ray.contains_points(points)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\ray\ray_triangle.py", line 174, in contains_points
+    return contains_points(self, points)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\constants.py", line 151, in timed
+    result = method(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\ray\ray_util.py", line 56, in contains_points
+    _location, index_ray, _c = intersector.intersects_location(
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\ray\ray_triangle.py", line 93, in intersects_location
+    (index_tri, index_ray, locations) = self.intersects_id(
+                                        ^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\ray\ray_triangle.py", line 55, in intersects_id
+    (index_tri, index_ray, locations) = ray_triangle_id(
+                                        ^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\ray\ray_triangle.py", line 259, in ray_triangle_id
+    barycentric = triangles_mod.points_to_barycentric(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\triangles.py", line 580, in points_to_barycentric
+    return method_cramer()
+           ^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\OpenSCAD-Codex\venv\Lib\site-packages\trimesh\triangles.py", line 553, in method_cramer
+    barycentric[:, 2] = (dot00 * dot12 - dot01 * dot02) * inverse_denominator
+                         ~~~~~~^~~~~~~
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 108. MiB for an array with shape (14105722,) and data type float64
+FAIL: p27_fasteners

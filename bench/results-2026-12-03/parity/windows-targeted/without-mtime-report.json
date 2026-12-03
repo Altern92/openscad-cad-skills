@@ -1,0 +1,30 @@
+{
+  "implementation": "python",
+  "totals": {
+    "match": 1,
+    "mismatch": 1,
+    "not_ported": 0,
+    "env_skip": 0,
+    "error": 0
+  },
+  "checkers": {
+    "check_fasteners.py": {
+      "match": 1,
+      "mismatch": 1,
+      "not_ported": 0,
+      "env_skip": 0,
+      "error": 0
+    }
+  },
+  "differences": [
+    {
+      "id": "1796303248530551100-d95afa3f",
+      "checker": "check_fasteners.py",
+      "status": "mismatch",
+      "details": [
+        "exit code 3 != 0",
+        "quantity count 1 != 0"
+      ]
+    }
+  ]
+}
