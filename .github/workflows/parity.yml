@@ -1,5 +1,8 @@
 name: Python parity corpus
 on:
+  push:
+    branches: [agent/parity-corpus-run]
+    paths: [parity/reference-sha.txt]
   workflow_dispatch:
     inputs:
       reference_sha:
@@ -33,14 +36,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate the reference SHA
+        id: reference
         shell: bash
         env:
           REFERENCE_SHA: ${{ inputs.reference_sha }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            REFERENCE_SHA=$(<parity/reference-sha.txt)
+          fi
           [[ "$REFERENCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$REFERENCE_SHA" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.reference_sha }}
+          ref: ${{ steps.reference.outputs.sha }}
           path: reference
       - name: Install reference Python and dependencies
         shell: bash
@@ -60,13 +68,51 @@ jobs:
               bin="$RUNNER_TEMP/parity-venv/bin"
               executable="$bin/python"
           fi
-          python -m uv pip install --python "$executable" -r requirements.txt ezdxf==1.4.5
+          python -m uv pip install --python "$executable" -r reference/requirements.txt ezdxf==1.4.5 "uv==$uv_version"
           echo "$bin" >> "$GITHUB_PATH"
       - name: Install Linux rendering libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y xvfb libegl1 libgl1 libglvnd0 libopengl0 libxkbcommon-x11-0 libxcb-cursor0
+          sudo apt-get install -y xvfb libegl1 libgl1 libglvnd0 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libglu1-mesa
+      - name: Install and verify FEA and STEP environments
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SCAD_FEA_VENV="$RUNNER_TEMP/parity-fea"
+          export SCAD_STEP_VENV="$RUNNER_TEMP/parity-step"
+          for solver in "$SCAD_FEA_VENV" "$SCAD_STEP_VENV"; do
+            python -m venv --without-pip "$solver"
+            if [ "$RUNNER_OS" = Windows ]; then
+              # The reference checkers resolve <venv>/bin/python on both platforms.
+              mkdir -p "$solver/bin"
+              cp "$solver/Scripts/python.exe" "$solver/bin/python.exe"
+              cp "$solver/bin/python.exe" "$solver/bin/python"
+            fi
+          done
+          bash reference/scad-modeler/scripts/setup_env.sh --fea
+          bash reference/scad-modeler/scripts/setup_env.sh --step
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          for key, imports in (("SCAD_FEA_VENV", "gmsh, skfem, pyamg"), ("SCAD_STEP_VENV", "build123d")):
+              root = Path(os.environ[key]).resolve()
+              interpreter = root / "bin" / "python"
+              if not os.access(interpreter, os.X_OK):
+                  raise SystemExit(f"{key} interpreter is not executable: {interpreter}")
+              subprocess.run(
+                  [str(interpreter), "-c",
+                   f"import sys; from pathlib import Path; import {imports}; "
+                   "assert Path(sys.prefix).samefile(sys.argv[1])", str(root)],
+                  check=True,
+              )
+          PY
+          {
+            echo "SCAD_FEA_VENV=$SCAD_FEA_VENV"
+            echo "SCAD_STEP_VENV=$SCAD_STEP_VENV"
+          } >> "$GITHUB_ENV"
       - name: Install OpenSCAD and reference libraries
         shell: bash
         run: python parity/bootstrap.py "$RUNNER_TEMP/parity-toolchain"
@@ -89,19 +135,41 @@ jobs:
         shell: bash
         run: |
           set -e
-          if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); else prefix=(); fi
-          "${prefix[@]}" python parity/replay.py --repo reference --impl python --jobs 4 --corpus "parity/corpus-$PLATFORM" --report "parity/corpus-$PLATFORM/report.json"
-      - name: Write counts and artifact checksums
+          if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); jobs=4; else prefix=(); jobs=2; fi
+          corpus="parity/corpus-$PLATFORM"
+          "${prefix[@]}" python parity/replay.py --repo reference --impl python --jobs "$jobs" \
+            --fea-venv "$SCAD_FEA_VENV" --step-venv "$SCAD_STEP_VENV" \
+            --corpus "$corpus" --report "$corpus/report.json"
+      - name: Publish platform totals
         if: always()
         shell: bash
         run: |
-          test -f "parity/corpus-$PLATFORM/env.json" || exit 0
-          {
-              echo '## Python parity'
-              echo '```json'
-              python -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); e=json.loads((p/"env.json").read_text(encoding="utf-8")); print(json.dumps({k:e.get(k) for k in ("suite_exit_code","invocations","checkers","corpus_bytes","capture_errors")},indent=2)); r=p/"report.json"; print(json.loads(r.read_text())["totals"] if r.exists() else "replay absent")' "parity/corpus-$PLATFORM"
-              echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          set -e
+          python - "parity/corpus-$PLATFORM" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          folder = Path(sys.argv[1])
+          reference, report = folder / "env.json", folder / "report.json"
+          evidence = {"platform": os.environ["PLATFORM"]}
+          if reference.is_file():
+              recorded = json.loads(reference.read_text(encoding="utf-8"))
+              for name in ("source_revision", "suite_exit_code", "invocations", "checkers",
+                           "corpus_bytes", "capture_errors"):
+                  evidence[name] = recorded[name]
+          counts = json.loads(report.read_text(encoding="utf-8"))["totals"] if report.is_file() else None
+          evidence["totals"] = counts
+          evidence["ENV-SKIP"] = counts["env_skip"] if counts else None
+          summary = json.dumps(evidence, indent=2)
+          print(summary)
+          fence = chr(96) * 3
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+              file.write(f"## Python parity ({evidence['platform']})\n\n{fence}json\n{summary}\n{fence}\n")
+          if counts is None or counts["env_skip"]:
+              raise SystemExit("Python replay must run with zero ENV-SKIP")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
