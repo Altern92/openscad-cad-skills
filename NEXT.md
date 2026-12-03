@@ -273,11 +273,11 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
   passes (A23: 5 mm blind hole under 3 mm of material scored as a 5 mm bore). Sections at several depths plus a 3D
   gauge cylinder (minimum clear Ø, required depth) intersected with the part: blocked volume > tolerance = FAIL. Also
   eccentric bore and a thin web between two sections. Oversize still needs the section maximum.
-- [ ] **P61 Uncacheable inputs (N01, N02).** `rands()` without a seed and `text()` (system fonts) make the render key
+- [x] **P61 Uncacheable inputs (N01, N02).** (PR #1) `rands()` without a seed and `text()` (system fonts) make the render key
   lie. render_key.py already refuses `import()`/`surface()`; add these two (bypass the cache, say why).
 - [ ] **P62 Full containment (N07).** A body fully inside another has no intersecting faces; make sure collisions
   and motion checks catch it (volume test, not only surface contact). Fixture: small cube inside a big one.
-- [ ] **P63 Period shortcut tolerance (N06).** motion_sweep `symmetric_under()` uses 0.1 mm; a 0.03 mm functional gap
+- [x] **P63 Period shortcut tolerance (N06).** (PR #3) motion_sweep `symmetric_under()` uses 0.1 mm; a 0.03 mm functional gap
   can be violated by a bump below that. Tie the tolerance to the smallest declared gap, or sweep the full range. Probe from the second plan PDF: R10 rotor with one 0.06 mm bump, wall at 0.04 mm, min clearance 0.03,
   `teeth: 4` (short sweep) vs none (full sweep); short must not PASS while full FAILs. Short-term: `--full-sweep` whenever
   a declared clearance is below the symmetry tolerance.
@@ -300,7 +300,7 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
   10 / 5.6 min without, same correctness. One validation command per run (validate --all and check_rules re-run the
   same gates); one part routes to openscad-cad's light path. Measure with the four-mode experiment (no skill,
   installed skill, full scad-modeler, short path) on the same model, fixed reasoning setting, rotated order.
-- [ ] **P69 Benchmark tasks (A22, A24, A26).** C3's R41 circle has two valid centres (628.18 g vs 783.78 g) and C4's
+- [x] **P69 Benchmark tasks (A22, A24, A26).** (PR #4) C3's R41 circle has two valid centres (628.18 g vs 783.78 g) and C4's
   pocket wall is our reading, not a drawing dimension: fix the prompts (state the branch) or score the branch
   choice separately; check the feature (slot centre, pocket depth, wall), not only mass. Bolt task t6: state the
   two-thread protrusion. `run-spec.json` per run (model, reasoning, CLI, skill commit, prompt hash).
@@ -308,11 +308,11 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
   paths passed as arguments; doctor does a real export and checks DXF (ezdxf), STEP, FEA by running them; pinned
   OpenSCAD and Python lock files for reference runs, a separate latest-versions CI lane; a small Windows + Linux
   PR smoke set. Note: doctor.py checks the default venv, not `SCAD_VENV` (seen 2026-12-01).
-- [ ] **P71 Organic examples (A03).** limb() ignores d1; snap base has no snap geometry; ship runnable hull and BOSL2
+- [x] **P71 Organic examples (A03).** (PR #9) limb() ignores d1; snap base has no snap geometry; ship runnable hull and BOSL2
   reference models (plan §9: O1/O2 with landmark, silhouette and thin-joint negatives).
-- [ ] **P72 Docs vs code (A04, A05).** templates/joints.json says a declared contact leaves the motion check,
+- [x] **P72 Docs vs code (A04, A05).** (PR #6) templates/joints.json says a declared contact leaves the motion check,
   motion_sweep does the opposite; assembly template header path; confidence table vs physical calibration state.
-- [ ] **P73 Benchmark integrity rest (second plan PDF, PR 1).** score.py: catch render timeout / OSError per task, accept a
+- [x] **P73 Benchmark integrity rest (second plan PDF, PR 1).** (PR #2) score.py: catch render timeout / OSError per task, accept a
   UTF-8 BOM in answer.json, reject duplicate keys. Same fresh-export rule for `bench/agent_eval.py` render() and
   `bench/cswa-codex-repeats-2026-12-01/gear_pair.py` section() (fixed output paths today). Record skill commit and
   scorer commit separately; mark resumed `result.json` / `finished.json` rows as historical when the scorer changed.
@@ -326,7 +326,7 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
   label; needs rsync (missing in Git Bash). Package from tracked files only, reproducible file list and hashes.
 - [x] **P75 Drawing open ends (P57 rest).** (PR #10) `hole_centre` parity negative case, hole Ø in detail views, edges behind cut.
 - [ ] **P76 Approval status (A16).** Checksum state and human-approval state shown apart; no human action = waiting.
-- [ ] **P77 Bench status accounting (A25).** Declared expected gate/status/exit per case; env exit 5 never "killed";
+- [x] **P77 Bench status accounting (A25).** (PR #5) Declared expected gate/status/exit per case; env exit 5 never "killed";
   unmutated control first; first try and recheck kept as separate rows.
 - [ ] **P78 Seat obstruction, rotated slab (A6/A8 rest).** Obstruction at the seat shrinks the inferred bore width;
   a rotated plain slab reads as a feature.
