@@ -22,6 +22,11 @@ ENV_KEYS = {"OPENSCAD", "OPENSCAD_VERSION", "OPENSCADPATH", "BACKEND", "BUILD_DI
 LOCAL_ENV = {"SCAD_PYTHON", "SCAD_PY", "SCAD_VENV", "SCAD_BASH", "SCAD_STEP_VENV", "SCAD_FEA_VENV",
              "SCAD_RECEIPT_KEY", "SCAD_VALIDATION_LOG", "SCAD_STOP_LOG"}
 
+OPTIONAL_VENVS = {
+    "SCAD_FEA_VENV": ("venv-fea", {"check_fea.py", "check_dynamics.py", "check_rules.py", "validate_scad.sh"}),
+    "SCAD_STEP_VENV": ("venv-step", {"check_step.py", "check_rules.py", "validate_scad.sh"}),
+}
+
 
 def write_json(path, obj):
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -39,25 +44,31 @@ class Paths:
             for path in (Path(original), self.roots[name])
             for spelling in (str(path), path.as_posix())
         ]
+        pairs += [(alias, name) for name, values in (aliases or {}).items() for alias in values]
         if os.name == "nt":
             pairs += [
                 ("/" + path[0].lower() + path[2:], name)
                 for path, name in pairs if re.match(r"^[A-Za-z]:/", path)
             ]
-        pairs += [(alias, name) for name, values in (aliases or {}).items() for alias in values]
-        pairs += [(path.replace("\\", "\\\\"), name) for path, name in pairs if "\\" in path]
-        self.aliases = {path.rstrip("/\\"): name for path, name in pairs if path}
+        self.aliases = {self.path_key(path): name for path, name in pairs if path}
         flags = re.IGNORECASE if os.name == "nt" else 0
+        alternatives = []
+        for alias in sorted(self.aliases, key=len, reverse=True):
+            # Also match escaped Windows paths inside JSON and mixed MSYS/Windows separators.
+            pattern = re.escape(alias)
+            if os.name == "nt":
+                pattern = pattern.replace("/", r"(?:/|\\{1,2})")
+            alternatives.append(pattern)
         self.pattern = re.compile(
-            r"(?<![\w./\\])(?:" + "|".join(re.escape(p) for p in sorted(self.aliases, key=len, reverse=True))
-            + r")(?=[/\\]|$|[\s\"'<>:;])", flags)
-        self.folded_aliases = {path.casefold(): name for path, name in self.aliases.items()}
+            r"(?<![\w./\\])(?:" + "|".join(alternatives) + r")(?=[/\\]|$|[\s\"'<>:;])", flags)
+
+    @staticmethod
+    def path_key(path):
+        path = path.rstrip("/\\")
+        return re.sub(r"[\\/]+", "/", path).casefold() if os.name == "nt" else path
 
     def encode(self, value):
-        def replace(m):
-            root = self.folded_aliases[m[0].casefold()] if os.name == "nt" else self.aliases[m[0]]
-            return "@/" + root
-        value = self.pattern.sub(replace, value)
+        value = self.pattern.sub(lambda m: "@/" + self.aliases[self.path_key(m[0])], value)
         return re.sub(r"@/(?:repo|work|lib\d+)[^\r\n\"'<>]*", lambda m: re.sub(r"[\\\\]+", "/", m[0]), value)
 
     def decode(self, value):
@@ -132,7 +143,9 @@ def blob(store, data):
 
 def file_entry(path, store):
     data = path.read_bytes()
-    return {"sha256": blob(store, data), "size": len(data), "mode": stat.S_IMODE(path.stat().st_mode)}
+    info = path.stat()
+    return {"sha256": blob(store, data), "size": len(data), "mode": stat.S_IMODE(info.st_mode),
+            "mtime_ns": info.st_mtime_ns}
 
 
 def files_under(path):
@@ -156,7 +169,7 @@ def restore(root, entry, path, source_paths, target_paths):
     if hashlib.sha256(data).hexdigest() != sha:
         raise ValueError(f"Corrupt corpus blob: {sha}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.suffix.lower() in TEXT_SUFFIXES:
+    if path.suffix.lower() in TEXT_SUFFIXES or data.startswith(b"#!"):
         try:
             old = data.decode("utf-8")
         except UnicodeDecodeError:
@@ -167,3 +180,5 @@ def restore(root, entry, path, source_paths, target_paths):
                 data = rebased.encode("utf-8")
     path.write_bytes(data)
     path.chmod(entry["mode"])
+    if "mtime_ns" in entry:
+        os.utime(path, ns=(entry["mtime_ns"], entry["mtime_ns"]))

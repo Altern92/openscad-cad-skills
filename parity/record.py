@@ -14,7 +14,7 @@ import tempfile
 import time
 import uuid
 
-from common import ENV_KEYS, LOCAL_ENV, Paths, file_entry, files_under, observed, write_json
+from common import ENV_KEYS, LOCAL_ENV, OPTIONAL_VENVS, Paths, file_entry, files_under, observed, write_json
 
 SESSION = "SCAD_PARITY_SESSION"
 HERE = Path(__file__).resolve().parent
@@ -36,6 +36,20 @@ def shell_path(bash, path):
     return str(path)
 
 
+def windows_aliases(bash, path):
+    native = Path(os.path.realpath(path))
+    short, msys = subprocess.check_output(
+        [bash, "-c", 'cygpath -ams "$1"; cygpath -ua "$1"', "parity", str(path)], text=True,
+    ).splitlines()
+    native_parts, short_parts = native.parts, Path(short).parts
+    aliases = [msys, short, native.as_posix()]
+    if len(native_parts) == len(short_parts):
+        for i in range(1, len(native_parts)):
+            aliases.append(Path(*short_parts[:i], *native_parts[i:]).as_posix())
+            aliases.append(Path(*native_parts[:i], *short_parts[i:]).as_posix())
+    return sorted(set(aliases))
+
+
 def command_path(token, paths, cwd):
     value = token.split("=", 1)[1] if token.startswith("-") and "=" in token else token
     if not value or value.startswith("-"):
@@ -49,7 +63,7 @@ SCAD_REFERENCE = re.compile(
 )
 
 
-def inputs(cwd, argv, script, paths, store, environment):
+def inputs(cwd, argv, script, paths, store, environment, solver_fixtures):
     candidates = []
     if paths.relative(cwd) not in (None, "repo", "work"):
         candidates.append(cwd)
@@ -60,8 +74,9 @@ def inputs(cwd, argv, script, paths, store, environment):
         for item in values:
             if isinstance(item, str) and item.startswith("@/work/"):
                 # The activated interpreter is captured as a recipe for a fixture venv.
-                if key != "SCAD_PYTHON":
+                if key not in {"SCAD_PYTHON", *OPTIONAL_VENVS}:
                     candidates.append(Path(paths.decode(item)))
+    candidates.extend(solver_fixtures)
     snapshot = {}
     seen = set()
     for location in candidates:
@@ -114,6 +129,27 @@ def current_env(paths):
     return snapshot
 
 
+def solver_environments(script, paths, cwd, environment):
+    external = []
+    fixtures = []
+    for key, (default, checkers) in OPTIONAL_VENVS.items():
+        if script.name not in checkers:
+            continue
+        value = os.environ.get(key) or str(Path.home() / ".local/share/scad-modeler" / default)
+        root = command_path(value, paths, cwd)
+        if not (root / "bin/python").is_file():
+            continue  # Preserve deliberately missing fixture venvs and their checker exit codes.
+        relative = paths.relative(root)
+        if relative and not (root / "pyvenv.cfg").is_file():
+            # Fixture shell launchers use inputs adjacent to the venv (table.json, stub.py, rc).
+            fixtures.extend([root, root.parent])
+            environment[key] = "@/" + relative
+        else:
+            external.append(key)
+            environment[key] = {"local": True}
+    return external, fixtures
+
+
 def capture(kind, argv):
     config = json.loads(Path(os.environ[SESSION]).read_text(encoding="utf-8"))
     paths = Paths(config["roots"], config["aliases"])
@@ -137,12 +173,23 @@ def capture(kind, argv):
         name = paths.relative(root)
         if name and name.startswith("work/") and (root / "pyvenv.cfg").is_file():
             fixture_venvs.add(name)
-    snapshot = inputs(cwd, argv[1:], script, paths, output / "corpus", environment)
+    optional_venvs, solver_fixtures = solver_environments(script, paths, cwd, environment)
+    snapshot = inputs(cwd, argv[1:], script, paths, output / "corpus", environment, solver_fixtures)
     py_path = paths.encode(sys.executable) if kind == "python" else None
     env = os.environ.copy()
     env["SCAD_PARITY_SKIP_" + kind.upper()] = "1"
     interpreter = sys.executable if kind == "python" else config["bash"]
-    proc = subprocess.run([interpreter, *argv], env=env, capture_output=True)
+    cache = [name for name in snapshot if "/build/behavior/" in name] if script.name == "check_behavior.py" else []
+    if cache:
+        with tempfile.TemporaryDirectory(dir=output) as temp:
+            metadata = Path(temp) / "cache.json"
+            write_json(metadata, {"roots": config["roots"], "aliases": config["aliases"], "files": cache})
+            proc = subprocess.run([interpreter, str(HERE / "behavior_cache.py"), "record", str(metadata),
+                                   str(script), *argv[1:]], env=env, capture_output=True)
+            behavior_cache = json.loads(metadata.read_text(encoding="utf-8"))
+    else:
+        proc = subprocess.run([interpreter, *argv], env=env, capture_output=True)
+        behavior_cache = {}
     row = {
         "id": f"{started}-{uuid.uuid4().hex[:8]}",
         "checker": script.name,
@@ -152,8 +199,10 @@ def capture(kind, argv):
         "cwd": project,
         "env": environment,
         "fixture_venvs": sorted(fixture_venvs),
+        "optional_venvs": optional_venvs,
         "python": py_path if py_path and py_path.startswith("@/") else None,
         "inputs": snapshot,
+        "behavior_cache": behavior_cache,
         "exit_code": proc.returncode,
         **observed(proc.stdout, proc.stderr, paths),
     }
@@ -191,7 +240,8 @@ def run_suite(args):
         ))
         libs = [Path(p).resolve() for p in os.environ.get("OPENSCADPATH", "").split(os.pathsep) if Path(p).is_dir() and p]
         roots = {"repo": str(repo), "work": str(work), **{f"lib{i}": str(p) for i, p in enumerate(libs)}}
-        aliases = {key: [shell_path(bash, value)] for key, value in roots.items()}
+        aliases = ({key: windows_aliases(bash, value) for key, value in roots.items()}
+                   if os.name == "nt" else {})
         paths = Paths(roots, aliases)
         global_inputs = {}
         for lib in libs:

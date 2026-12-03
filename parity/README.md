@@ -25,6 +25,13 @@ Replay creates a clean case workspace and restores captured inputs. Existing STL
 
 Absolute paths inside the recorder's repository, working tree and library roots are encoded as corpus-relative `@/repo`, `@/work`, and `@/libN` paths. Existing relative argv paths remain relative to the recorded cwd. Replay restores the path layout and rebases references in text files. Interpreter overrides and machine-local credential paths are represented without exporting their values.
 
+FEA and STEP fixtures with mock launchers include their adjacent test inputs in the archive.
+For a recording that used an installed solver, supply the matching local environment with
+`--fea-venv <dir>` or `--step-venv <dir>` (or their `SCAD_*_VENV` equivalents).
+If it is unavailable, the case is reported as `ENV-SKIP` and leaves parity incomplete.
+File modification times and the behavior renderer's pre-existing cache hits are preserved
+in newly recorded cases.
+
 ## Rust mappings
 
 Each key is a Python checker filename. Use `"missing"` until the corresponding Rust implementation is available. The map defaults unlisted checkers to `"missing"`.
@@ -39,4 +46,4 @@ Replay requires an exact exit code and an exact set of machine-readable `CHECK_R
 
 ## Artifacts
 
-Run the workflow manually to generate full corpora. The CI jobs stage each platform archive as one Actions artifact and report the invocation count, checker count, payload size and Python replay totals. For payloads larger than 50 MB, retain the archive as a release asset after the maintainer selects the release; only the checksummed manifest belongs in Git. Neither the workflow nor the recording tools create tags or releases.
+Run the workflow manually with the full reference SHA selected by the maintainer to generate full corpora. The CI jobs stage each platform archive as one Actions artifact and report the invocation count, checker count, payload size and Python replay totals. For payloads larger than 50 MB, retain the archive as a release asset after the maintainer selects the release; only the checksummed manifest belongs in Git. Neither the workflow nor the recording tools create tags or releases.

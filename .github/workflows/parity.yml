@@ -1,6 +1,11 @@
 name: Python parity corpus
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      reference_sha:
+        description: Maintainer-approved Python reference commit (full SHA)
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
@@ -27,6 +32,16 @@ jobs:
       MKL_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
+      - name: Validate the reference SHA
+        shell: bash
+        env:
+          REFERENCE_SHA: ${{ inputs.reference_sha }}
+        run: |
+          [[ "$REFERENCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.reference_sha }}
+          path: reference
       - name: Install reference Python and dependencies
         shell: bash
         run: |
@@ -69,13 +84,13 @@ jobs:
         run: |
           set -e
           if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); else prefix=(); fi
-          "${prefix[@]}" python parity/record.py --output "parity/corpus-$PLATFORM"
+          "${prefix[@]}" python parity/record.py --repo reference --output "parity/corpus-$PLATFORM"
       - name: Replay Python reference
         shell: bash
         run: |
           set -e
           if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); else prefix=(); fi
-          "${prefix[@]}" python parity/replay.py --impl python --jobs 4 --corpus "parity/corpus-$PLATFORM" --report "parity/corpus-$PLATFORM/report.json"
+          "${prefix[@]}" python parity/replay.py --repo reference --impl python --jobs 4 --corpus "parity/corpus-$PLATFORM" --report "parity/corpus-$PLATFORM/report.json"
       - name: Write counts and artifact checksums
         if: always()
         shell: bash

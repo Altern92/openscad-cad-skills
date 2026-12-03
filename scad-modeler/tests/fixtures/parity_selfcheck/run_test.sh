@@ -32,6 +32,20 @@ bash scad-modeler/scripts/validate_scad.sh 'input mesh.stl'
 test "$?" -eq 3 || exit 1
 SH
 unset BACKEND
+python3 - "$parity" <<'PY'
+import os
+import sys
+sys.path.insert(0, sys.argv[1])
+from common import Paths
+if os.name == "nt":
+    long = "C:/Users/runneradmin/AppData/Local/Temp/scad-parity-record-probe/work"
+    short = "C:/Users/RUNNER~1/AppData/Local/Temp/scad-parity-record-probe/work"
+    paths = Paths({"work": long}, {"work": [short]})
+    sample = short.replace("/AppData/", r"\AppData/") + r"/tmp.esXzXnktJ3\s0"
+    assert paths.encode(sample) == "@/work/tmp.esXzXnktJ3/s0"
+    assert paths.encode("--project-dir=" + sample) == "--project-dir=@/work/tmp.esXzXnktJ3/s0"
+    assert paths.encode(short + "-other/x") == short + "-other/x"
+PY
 OPENSCADPATH="" python3 "$parity/record.py" --repo "$repo" --suite suite.sh --output "$tmp/recording" || { cat "$tmp/recording/suite.log"; exit 1; }
 BACKEND=unexpected-replay-backend python3 "$parity/replay.py" --impl python --repo "$repo" --corpus "$tmp/recording" --report "$tmp/match.json" || { cat "$tmp/match.json"; exit 1; }
 python3 - "$tmp/recording/records.jsonl" "$tmp/mutated.jsonl" "$tmp/match.json" <<'PY'
@@ -41,7 +55,7 @@ import sys
 source, changed, report = map(Path, sys.argv[1:])
 rows = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines()]
 assert len(rows) == 3 and {row["checker"] for row in rows} == {"check_fixture.py", "validate_scad.sh"}
-assert json.loads(report.read_text())["totals"] == {"match": 3, "mismatch": 0, "not_ported": 0, "error": 0}
+assert json.loads(report.read_text())["totals"] == {"match": 3, "mismatch": 0, "not_ported": 0, "env_skip": 0, "error": 0}
 assert all(row["env"]["SCAD_SELFTEST_PATH"] == "@/repo/input mesh.stl" for row in rows)
 assert rows[0]["argv"] == ["@/repo/input mesh.stl"]
 assert rows[0]["numbers"] == [{"unit": unit, "value": value}
@@ -61,6 +75,6 @@ from pathlib import Path
 import json
 import sys
 negative, missing = [json.loads(Path(p).read_text())["totals"] for p in sys.argv[1:]]
-assert negative == {"match": 2, "mismatch": 1, "not_ported": 0, "error": 0}, negative
-assert missing == {"match": 0, "mismatch": 0, "not_ported": 3, "error": 0}, missing
+assert negative == {"match": 2, "mismatch": 1, "not_ported": 0, "env_skip": 0, "error": 0}, negative
+assert missing == {"match": 0, "mismatch": 0, "not_ported": 3, "env_skip": 0, "error": 0}, missing
 PY
