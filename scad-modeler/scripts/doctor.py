@@ -34,9 +34,13 @@ import datetime
 import json
 import os
 import platform
+from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
+
+from toolchain import configured_mesh_python, find_bash, find_openscad, venv_python
 
 EXIT_OK, EXIT_DEGRADED, EXIT_CRITICAL = 0, 2, 3
 
@@ -64,19 +68,6 @@ PY_DEPS = {
     "jsonschema": "design_manifest.json/requirements.json validation; "
                   "needed by check_intake.py",
 }
-
-
-def find_openscad():
-    for cand in filter(None, [os.environ.get("OPENSCAD"), "openscad",
-                              "openscad-nightly", "OpenSCAD"]):
-        path = shutil.which(cand)
-        if path:
-            return path
-    for app in ("/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD",
-                "/Applications/OpenSCAD-nightly.app/Contents/MacOS/OpenSCAD"):
-        if os.path.isfile(app):
-            return app
-    return None
 
 
 def probe_openscad(path):
@@ -222,18 +213,93 @@ def highest_tier(scad, deps, calib):
     return 5, "static assembly checking and motion sweep both available"
 
 
+def export_capabilities(openscad):
+    """Run small artifacts through the same executables used by validation."""
+    def run(*args):
+        return subprocess.run(args, capture_output=True, text=True, timeout=30, check=True).stdout
+
+    def result(action):
+        try:
+            action()
+            return {"status": "ok"}
+        except ModuleNotFoundError as exc:
+            return {"status": "missing", "detail": str(exc)}
+        except subprocess.CalledProcessError as exc:
+            return {"status": "error", "detail": (exc.stderr or exc.stdout or str(exc)).strip()[-400:]}
+        except Exception as exc:
+            return {"status": "error", "detail": str(exc)}
+
+    def need_file(path):
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"{path.name} was not generated")
+
+    scripts = Path(__file__).resolve().parent
+    with tempfile.TemporaryDirectory(prefix="scad-doctor-") as directory:
+        root = Path(directory)
+        cube = root / "cube.scad"
+        cube.write_text("cube(4);\n", encoding="utf-8")
+        stl, dxf = root / "cube.stl", root / "square.dxf"
+
+        def export_stl():
+            run(openscad, "-o", str(stl), str(cube))
+            need_file(stl)
+
+        def export_dxf():
+            import ezdxf
+            square = root / "square.scad"
+            square.write_text("square(4);\n", encoding="utf-8")
+            run(openscad, "-o", str(dxf), str(square))
+            if len(ezdxf.readfile(dxf).modelspace()) == 0:
+                raise ValueError("the exported DXF has no entities")
+
+        step_py = venv_python(os.environ.get("SCAD_STEP_VENV") or
+                              os.path.expanduser("~/.local/share/scad-modeler/venv-step"))
+        fea_py = venv_python(os.environ.get("SCAD_FEA_VENV") or
+                             os.path.expanduser("~/.local/share/scad-modeler/venv-fea"))
+
+        def export_step():
+            part, step = root / "cube.py", root / "cube.step"
+            part.write_text("from build123d import Box\nresult = Box(4, 4, 4)\n", encoding="utf-8")
+            run(step_py, str(scripts / "step_part.py"), "build", str(part), str(root / "step.stl"), str(step))
+            data = json.loads(run(step_py, str(scripts / "step_part.py"), "inspect", str(step)).splitlines()[-1])
+            if not data["solids"] or not data["faces"]:
+                raise ValueError("the exported STEP has no solid geometry")
+
+        def solve_fea():
+            need_file(stl)
+            job = root / "modal.json"
+            job.write_text(json.dumps({
+                "stl": str(stl), "h": 2, "E": 2000, "nu": 0.3, "modal": True, "rho_kg_m3": 1200,
+                "fixed": [{"plane": "x", "at": 0}], "max_dofs": 20000, "modes": 1,
+            }), encoding="utf-8")
+            data = json.loads(run(fea_py, str(scripts / "fea_solve.py"), str(job)).splitlines()[-1])
+            if not data.get("f_hz") or not 0 < float(data["f_hz"][0]) < float("inf"):
+                raise ValueError("the modal solver did not return a finite positive frequency")
+
+        missing_scad = {"status": "missing", "detail": "OpenSCAD executable not found"}
+        stl_result = result(export_stl) if openscad else missing_scad
+        return {
+            "stl": stl_result,
+            "dxf": result(export_dxf) if openscad else missing_scad,
+            "step": result(export_step) if step_py else {"status": "missing", "detail": "STEP venv not found"},
+            "fea": (result(solve_fea) if fea_py else {"status": "missing", "detail": "FEA venv not found"}),
+        }
+
+
 def reexec_with_mesh_python():
     """P17a: judge the interpreter the checkers run with, not whichever python3 started us
     (system python3 has no trimesh and reported tier 1 on a tier-2 machine)."""
     if os.environ.get("SCAD_DOCTOR_REEXEC"):
         return
-    resolver = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resolve_python.sh")
-    try:
-        py = subprocess.run(["bash", resolver, "--print"], capture_output=True, text=True,
-                            timeout=10).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        return
-    if py and os.path.isfile(py) and os.path.abspath(py) != os.path.abspath(sys.executable):
+    py = configured_mesh_python()
+    if not py and (bash := find_bash()):
+        resolver = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resolve_python.sh")
+        try:
+            py = subprocess.run([bash, resolver, "--print"], capture_output=True, text=True,
+                                timeout=10).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return
+    if py and os.path.isfile(py) and not os.path.samefile(py, sys.executable):
         os.environ["SCAD_DOCTOR_REEXEC"] = "1"
         os.execv(py, [py] + sys.argv)
 
@@ -254,7 +320,8 @@ def main():
     xvfb = shutil.which("xvfb-run")
     tier, tier_why = highest_tier(scad, deps, cstat)
 
-    report = {"openscad": scad, "library_roots": roots, "libraries": libs,
+    capabilities = export_capabilities(scad_path)
+    report = {"openscad": scad, "capabilities": capabilities, "library_roots": roots, "libraries": libs,
               "python": deps, "calibration_profile": calib, "calibration_status": cstat[0],
               "headless_linux": headless, "xvfb_run": xvfb,
               "max_tier": tier, "max_tier_reason": tier_why}
@@ -278,6 +345,11 @@ def main():
             print(f"\nHeadless Linux: PNG renders need xvfb-run "
                   f"({'found' if xvfb else 'MISSING -- apt-get install -y xvfb'})")
 
+        print("\nRuntime capabilities")
+        for name, result in capabilities.items():
+            detail = f" -- {result['detail']}" if "detail" in result else ""
+            print(f"  {name.upper():<5} {result['status']}{detail}")
+
         print("\nLibraries" + (f"  (searched: {', '.join(roots)})" if roots
                                else "  (no OpenSCAD library directory found)"))
         for name, e in libs.items():
@@ -297,7 +369,7 @@ def main():
 
     if not scad:
         return EXIT_CRITICAL
-    degraded = any(e["status"] != "ok" for e in deps.values()) or \
+    degraded = capabilities["stl"]["status"] != "ok" or any(e["status"] != "ok" for e in deps.values()) or \
         any(e["status"] == "incomplete" for e in libs.values()) or \
         (headless and not xvfb)
     return EXIT_DEGRADED if degraded else EXIT_OK

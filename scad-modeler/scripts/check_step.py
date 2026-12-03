@@ -16,6 +16,8 @@ import os
 import subprocess
 import sys
 
+from toolchain import venv_python
+
 import trimesh
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -34,8 +36,8 @@ def main():
             print(f"ERROR: no file {p}", file=sys.stderr)
             return EXIT_USAGE
     venv = os.environ.get("SCAD_STEP_VENV") or os.path.expanduser("~/.local/share/scad-modeler/venv-step")
-    py = os.path.join(venv, "bin", "python")
-    if not os.access(py, os.X_OK):
+    py = venv_python(venv)
+    if not py:
         print(f"SKIP step: no STEP venv at {venv} -- run setup_env.sh --step; nothing was checked")
         return EXIT_NONE
     r = subprocess.run([py, os.path.join(os.path.dirname(os.path.abspath(__file__)), "step_part.py"), "inspect", a.step],

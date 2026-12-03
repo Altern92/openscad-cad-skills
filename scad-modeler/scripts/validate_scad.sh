@@ -198,7 +198,7 @@ LIB_SKIPPED=""
 STEP_DECLARED=0   # P50: parts/<name>.py build123d parts (STL + STEP from the optional STEP venv)
 STEP_FAIL=0       # .py parts whose STEP is not proven (a failed build counts too)
 STEP_SKIPPED=""
-STEP_PY="${SCAD_STEP_VENV:-$HOME/.local/share/scad-modeler/venv-step}/bin/python"
+STEP_PY=$(scad_venv_python "${SCAD_STEP_VENV:-$HOME/.local/share/scad-modeler/venv-step}")
 
 # P50 gate `step`: every .py part's STEP re-imports as a solid of the STL's volume (check_step.py)
 report_step() {
@@ -467,7 +467,11 @@ if [ -f params.scad ]; then
     mkdir -p "$BUILD_DIR"
     tmp_wrapper=$(mktemp -t analytic_preflight_XXXXXX.scad)
     trap 'rm -f "$tmp_wrapper"' EXIT
-    printf 'include <%s/params.scad>\ncube(1);\n' "$PWD" > "$tmp_wrapper"
+    project_path="$PWD"
+    if command -v cygpath >/dev/null 2>&1; then
+        project_path=$(cygpath -am "$project_path")
+    fi
+    printf 'include <%s/params.scad>\ncube(1);\n' "$project_path" > "$tmp_wrapper"
     preflight_log=$(mktemp -t analytic_preflight_log_XXXXXX)
     if "$OPENSCAD" --backend="$BACKEND" --hardwarnings \
         -o "$BUILD_DIR/.analytic_preflight.stl" "$tmp_wrapper" > "$preflight_log" 2>&1; then

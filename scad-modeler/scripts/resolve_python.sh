@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pick the Python that has the mesh libraries (P1, 2026-11-01).
-# Order: $SCAD_PYTHON > ~/.local/share/scad-modeler/venv/bin/python > python3 on PATH.
+# Order: $SCAD_PYTHON > SCAD_VENV or the default mesh venv > python3 on PATH.
 #
 #   . resolve_python.sh          sets SCAD_PY and puts a `python3` shim for it first on PATH,
 #                                so every existing `python3 "$SCRIPT_DIR/check_*.py"` call uses it
@@ -9,7 +9,15 @@
 # The venv lives outside the repo so the deployed skill (~/.claude/skills -> ~/Skills-plugins-etc)
 # and other machines find it too. Create it with scripts/setup_env.sh.
 
-_scad_venv_py="$HOME/.local/share/scad-modeler/venv/bin/python"
+scad_venv_python() {
+    if [ -x "$1/Scripts/python.exe" ]; then
+        printf '%s\n' "$1/Scripts/python.exe"
+    else
+        printf '%s\n' "$1/bin/python"
+    fi
+}
+
+_scad_venv_py=$(scad_venv_python "${SCAD_VENV:-$HOME/.local/share/scad-modeler/venv}")
 if [ -n "${SCAD_PYTHON:-}" ]; then
     SCAD_PY="$SCAD_PYTHON"
 elif [ -x "$_scad_venv_py" ]; then

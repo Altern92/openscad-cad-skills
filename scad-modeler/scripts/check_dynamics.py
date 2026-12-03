@@ -40,6 +40,8 @@ import subprocess
 import sys
 import tempfile
 
+from toolchain import venv_python
+
 EXIT_OK, EXIT_NONE, EXIT_FAIL, EXIT_USAGE, EXIT_INCONCLUSIVE = 0, 2, 3, 4, 5
 CONV = 0.05
 DEFAULT_MODAL_DOFS = 150000
@@ -241,8 +243,8 @@ def main():
                 print(f"OK   {head}; motor / required = {n:.2f} >= safety {sf:g}")
         if modals:
             venv = os.environ.get("SCAD_FEA_VENV") or os.path.expanduser("~/.local/share/scad-modeler/venv-fea")
-            py = os.path.join(venv, "bin", "python")
-            if not os.access(py, os.X_OK):
+            py = venv_python(venv)
+            if not py:
                 print(f"SKIP modal: no FEA venv at {venv} -- run setup_env.sh --fea; {len(modals)} modal case(s) NOT checked")
                 if not checked:
                     return EXIT_NONE

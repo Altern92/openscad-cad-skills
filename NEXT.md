@@ -304,7 +304,7 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
   pocket wall is our reading, not a drawing dimension: fix the prompts (state the branch) or score the branch
   choice separately; check the feature (slot centre, pocket depth, wall), not only mass. Bolt task t6: state the
   two-thread protrusion. `run-spec.json` per run (model, reasoning, CLI, skill commit, prompt hash).
-- [ ] **P70 Windows / toolchain (A17–A20).** One tool resolver (native OpenSCAD, bash, Python `Scripts/python.exe`),
+- [x] **P70 Windows / toolchain (A17–A20).** (PR #17) One tool resolver (native OpenSCAD, bash, Python `Scripts/python.exe`),
   paths passed as arguments; doctor does a real export and checks DXF (ezdxf), STEP, FEA by running them; pinned
   OpenSCAD and Python lock files for reference runs, a separate latest-versions CI lane; a small Windows + Linux
   PR smoke set. Note: doctor.py checks the default venv, not `SCAD_VENV` (seen 2026-12-01).
@@ -333,6 +333,6 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 - [ ] **P79 Bevel undercut warning (P32 rest).** z/cosγ < 2/sin²α.
 - [ ] **P80 Vents under 3.5 mm (P38 rest).** A cavity vented only by a small hole passes today.
 - [ ] **P81 Nut against the parts (P41 rest).** Nut inside material or without a seat.
-- [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
+- [x] **P82 Examples vs the joint-overlap rule.** (PR #17, Windows example 19 passed and 0 failed) Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
 - [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.

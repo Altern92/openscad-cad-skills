@@ -50,8 +50,12 @@ import argparse
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
+from pathlib import Path
+
+from toolchain import find_bash
 
 EXIT_OK = 0
 EXIT_FAIL = 3
@@ -152,7 +156,19 @@ def run_gate(cmd_template, project_dir, skill_dir):
     of that shared output without re-running the render). Caching by the
     literal command string avoids paying for that render twice.
     """
-    cmd = cmd_template.format(project_dir=project_dir, skill_dir=skill_dir)
+    paths = {"project_dir": Path(project_dir).as_posix(), "skill_dir": Path(skill_dir).as_posix()}
+    # The built-in manifest uses bare placeholders. Also accept custom gates that
+    # already quote a path starting with a placeholder (including any suffix).
+    def render_path(match):
+        quote, name = match.groups()
+        path = paths[name]
+        if quote == "'":
+            return quote + path.replace("'", "'\"'\"'")
+        if quote == '"':
+            return quote + re.sub(r'([\\$"`])', r'\\\1', path)
+        return shlex.quote(path)
+
+    cmd = re.sub(r"""(['"]?)\{(project_dir|skill_dir)\}""", render_path, cmd_template)
     if cmd in run_gate._cache:
         return run_gate._cache[cmd]
     try:
@@ -164,12 +180,17 @@ def run_gate(cmd_template, project_dir, skill_dir):
         # directory's parts/*.scad).
         # P15: source resolve_python.sh so a `python3` gate gets the mesh interpreter even
         # when this script was started by the system python3 (audit: false FAIL R-06).
-        resolver = os.path.join(skill_dir, "scripts", "resolve_python.sh")
-        proc = subprocess.run(f'. "{resolver}"; {cmd}', shell=True, executable="/bin/bash",
-                               capture_output=True, text=True, timeout=600, cwd=project_dir)
+        resolver = (Path(skill_dir) / "scripts" / "resolve_python.sh").as_posix()
+        bash = find_bash()
+        if not bash:
+            raise OSError("Git Bash or Bash was not found. Set SCAD_BASH to its executable.")
+        proc = subprocess.run([bash, "-c", f'. "$1"; {cmd}', "scad-gate", resolver],
+                              capture_output=True, text=True, timeout=600, cwd=project_dir)
         code, output = proc.returncode, proc.stdout + proc.stderr
     except subprocess.TimeoutExpired:
         code, output = 124, "(gate timed out after 600s)"
+    except OSError as exc:
+        code, output = 4, f"ERROR: could not start gate: {exc}"
     tail = "\n".join(output.strip().splitlines()[-8:])
     result = (code, output, tail)
     run_gate._cache[cmd] = result
