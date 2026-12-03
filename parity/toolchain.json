@@ -1,0 +1,41 @@
+{
+  "python": "3.12.14",
+  "uv": "0.12.16",
+  "openscad": {
+    "windows": {
+      "url": "https://files.openscad.org/snapshots/OpenSCAD-2026.06.04-x86-64.zip",
+      "sha256": "8597cd2ea47cabf080de8eba0a6a8f25669b4936235236dcedd76bd8d47c522a"
+    },
+    "linux": {
+      "url": "https://files.openscad.org/snapshots/OpenSCAD-2026.06.04-x86_64.AppImage",
+      "sha256": "898fb86e7dd39d7743a91ac24fc562aaf9c3a72ba1cc1cb7dc0db763658c8c12"
+    }
+  },
+  "libraries": [
+    [
+      "BOSL2",
+      "https://github.com/BelfrySCAD/BOSL2.git",
+      "8bf2408c2a5f5e10abfac93f9fb00d01739618ca"
+    ],
+    [
+      "dotSCAD",
+      "https://github.com/JustinSDK/dotSCAD.git",
+      "bb33edfd75cba0edbb7971606a077b9c69d0b7d2"
+    ],
+    [
+      "MCAD",
+      "https://github.com/openscad/MCAD.git",
+      "bd0a7ba3f042bfbced5ca1894b236cea08904e26"
+    ],
+    [
+      "NopSCADlib",
+      "https://github.com/nophead/NopSCADlib.git",
+      "04338b060ab70b2623d76eb0a08f4abf5917687c"
+    ],
+    [
+      "Round-Anything",
+      "https://github.com/Irev-Dev/Round-Anything.git",
+      "061fef7c429628808e847696bb345a9b0ec6e279"
+    ]
+  ]
+}

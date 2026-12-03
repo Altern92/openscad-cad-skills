@@ -1,0 +1,98 @@
+name: Python parity corpus
+on:
+  push:
+    branches: [agent/parity-corpus]
+    paths:
+      - parity/**
+      - scad-modeler/tests/fixtures/parity_selfcheck/**
+      - .github/workflows/parity.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  corpus:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            platform: linux
+          - runner: windows-latest
+            platform: windows
+    name: Corpus (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      PYTHONUTF8: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install reference Python and dependencies
+        shell: bash
+        run: |
+          set -e
+          version=$(python -c 'import json; print(json.load(open("parity/toolchain.json"))["python"])')
+          uv_version=$(python -c 'import json; print(json.load(open("parity/toolchain.json"))["uv"])')
+          python -m pip install "uv==$uv_version"
+          python -m uv python install "$version"
+          base=$(python -m uv python find --managed-python "$version")
+          python -m uv venv --python "$base" "$RUNNER_TEMP/parity-venv"
+          if [ "$RUNNER_OS" = Windows ]; then
+              echo 'SCAD_BASH=C:/Program Files/Git/bin/bash.exe' >> "$GITHUB_ENV"
+              bin="$RUNNER_TEMP/parity-venv/Scripts"
+              executable="$bin/python.exe"
+          else
+              bin="$RUNNER_TEMP/parity-venv/bin"
+              executable="$bin/python"
+          fi
+          python -m uv pip install --python "$executable" -r requirements.txt ezdxf==1.4.5
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Install Linux rendering libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libegl1 libgl1 libglvnd0 libopengl0 libxkbcommon-x11-0 libxcb-cursor0
+      - name: Install OpenSCAD and reference libraries
+        shell: bash
+        run: python parity/bootstrap.py "$RUNNER_TEMP/parity-toolchain"
+      - name: Run parity_selfcheck
+        shell: bash
+        run: |
+          set -e
+          export SCAD_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export SCAD_MODELER_SCRIPTS="$PWD/scad-modeler/scripts"
+          . "$SCAD_MODELER_SCRIPTS/resolve_python.sh"
+          fx=scad-modeler/tests/fixtures/parity_selfcheck/run_test.sh
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a bash "$fx"; else bash "$fx"; fi
+      - name: Record reference suite
+        shell: bash
+        run: |
+          set -e
+          if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); else prefix=(); fi
+          "${prefix[@]}" python parity/record.py --output "parity/corpus-$PLATFORM"
+      - name: Replay Python reference
+        shell: bash
+        run: |
+          set -e
+          if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); else prefix=(); fi
+          "${prefix[@]}" python parity/replay.py --impl python --corpus "parity/corpus-$PLATFORM" --report "parity/corpus-$PLATFORM/report.json"
+      - name: Write counts and artifact checksums
+        if: always()
+        shell: bash
+        run: |
+          test -f "parity/corpus-$PLATFORM/env.json" || exit 0
+          {
+              echo '## Python parity'
+              echo '```json'
+              python -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); e=json.loads((p/"env.json").read_text(encoding="utf-8")); print(json.dumps({k:e.get(k) for k in ("suite_exit_code","invocations","checkers","corpus_bytes","capture_errors")},indent=2)); r=p/"report.json"; print(json.loads(r.read_text())["totals"] if r.exists() else "replay absent")' "parity/corpus-$PLATFORM"
+              echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corpus-${{ matrix.platform }}
+          if-no-files-found: warn
+          path: parity/corpus-${{ matrix.platform }}/

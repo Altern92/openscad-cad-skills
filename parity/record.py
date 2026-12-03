@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Run the Python suite with transparent Python and Bash invocation hooks."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+
+from common import LOCAL_ENV, Paths, file_entry, files_under, observed, write_json
+
+SESSION = "SCAD_PARITY_SESSION"
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+ENV_KEYS = {"OPENSCAD", "OPENSCAD_VERSION", "OPENSCADPATH", "BACKEND", "BUILD_DIR", "PAUSE_AT",
+            "PYTHONUTF8", "PYTHONIOENCODING", "PYTHONHASHSEED"}
+
+
+def executable(value):
+    resolved = shutil.which(value) or (value if Path(value).is_file() else None)
+    if not resolved:
+        raise ValueError(f"Executable not found: {value}")
+    return str(Path(resolved).resolve())
+
+
+def shell_path(bash, path):
+    if os.name == "nt":
+        return subprocess.check_output(
+            [bash, "-c", 'cygpath -ua "$1"', "parity", str(path)], text=True
+        ).strip()
+    return str(path)
+
+
+def command_path(token, paths, cwd):
+    value = token.split("=", 1)[1] if token.startswith("-") and "=" in token else token
+    if not value or value.startswith("-"):
+        return None
+    candidate = Path(paths.decode(paths.encode(value)))
+    return candidate if candidate.is_absolute() else cwd / candidate
+
+
+def inputs(cwd, argv, script, paths, store):
+    candidates = []
+    if paths.relative(cwd) not in (None, "repo", "work"):
+        candidates.append(cwd)
+    candidates += [p for item in argv if (p := command_path(item, paths, cwd)) is not None]
+    candidates += [script, script.parent.parent if (paths.relative(script) or "").startswith("work/") else script]
+    snapshot = {}
+    for location in candidates:
+        relative = paths.relative(location)
+        if relative is None or relative in ("repo", "work"):
+            continue
+        for path in files_under(location):
+            name = paths.relative(path)
+            if name is None or name in snapshot:
+                continue
+            try:
+                snapshot[name] = file_entry(path, store)
+            except FileNotFoundError:
+                # A nested concurrent render can replace its file between discovery and read.
+                if path.exists():
+                    raise
+    return snapshot
+
+
+def current_env(paths):
+    snapshot = {}
+    for key, value in os.environ.items():
+        if key.startswith("SCAD_PARITY_") or not (key.startswith("SCAD_") or key in ENV_KEYS):
+            continue
+        if key in LOCAL_ENV or any(word in key for word in ("SECRET", "TOKEN", "PASSWORD")):
+            snapshot[key] = {"local": True}
+            continue
+        relative = paths.encode(value)
+        if key == "OPENSCAD" and relative == value and Path(value).is_absolute():
+            snapshot[key] = {"local": True}
+        else:
+            snapshot[key] = relative
+    # Preserve fixture-specific executable shims but keep the host's runtime paths portable.
+    entries = os.environ.get("PATH", "").split(os.pathsep)
+    snapshot["PATH"] = [part for value in entries if (part := paths.encode(value)).startswith("@/")]
+    return snapshot
+
+
+def capture(kind, argv):
+    config = json.loads(Path(os.environ[SESSION]).read_text(encoding="utf-8"))
+    paths = Paths(config["roots"], config["aliases"])
+    cwd = Path.cwd().resolve()
+    script = Path(argv[0]).resolve()
+    project = paths.relative(cwd)
+    source = paths.relative(script)
+    if project is None or source is None:
+        raise ValueError(f"Invocation escaped isolated parity roots: {script.name}")
+    output = Path(config["output"])
+    started = time.time_ns()
+    snapshot = inputs(cwd, argv[1:], script, paths, output / "corpus")
+    env = os.environ.copy()
+    env["SCAD_PARITY_SKIP_" + kind.upper()] = "1"
+    interpreter = sys.executable if kind == "python" else config["bash"]
+    proc = subprocess.run([interpreter, *argv], env=env, capture_output=True)
+    row = {
+        "id": f"{started}-{uuid.uuid4().hex[:8]}",
+        "checker": script.name,
+        "script": source,
+        "interpreter": kind,
+        "argv": [paths.encode(arg) for arg in argv[1:]],
+        "cwd": project,
+        "env": current_env(paths),
+        "inputs": snapshot,
+        "exit_code": proc.returncode,
+        **observed(proc.stdout, proc.stderr, paths),
+    }
+    write_json(output / "events" / (row["id"] + ".json"), row)
+    sys.stdout.buffer.write(proc.stdout)
+    sys.stderr.buffer.write(proc.stderr)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    return proc.returncode
+
+
+def version(program):
+    run = subprocess.run([program, "--version"], capture_output=True, text=True, timeout=30)
+    return (run.stdout + run.stderr).strip().splitlines()[0] if run.stdout or run.stderr else "unknown"
+
+
+def run_suite(args):
+    import trimesh
+
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    if any(output.iterdir()):
+        raise ValueError(f"Recording output must start empty: {output}")
+    (output / "corpus").mkdir()
+    (output / "events").mkdir()
+    bash = executable(args.bash)
+    openscad = executable(os.environ.get("OPENSCAD", "openscad"))
+    with tempfile.TemporaryDirectory(prefix="scad-parity-record-") as directory:
+        sandbox = Path(directory)
+        repo = sandbox / "repo"
+        work = sandbox / "work"
+        work.mkdir()
+        shutil.copytree(args.repo, repo, ignore=shutil.ignore_patterns(
+            ".git", "parity", "__pycache__", ".venv", "build", "node_modules"
+        ))
+        libs = [Path(p).resolve() for p in os.environ.get("OPENSCADPATH", "").split(os.pathsep) if Path(p).is_dir() and p]
+        roots = {"repo": str(repo), "work": str(work), **{f"lib{i}": str(p) for i, p in enumerate(libs)}}
+        aliases = {key: [shell_path(bash, value)] for key, value in roots.items()}
+        paths = Paths(roots, aliases)
+        global_inputs = {}
+        for lib in libs:
+            for path in files_under(lib):
+                rel = paths.relative(path)
+                global_inputs[rel] = file_entry(path, output / "corpus")
+        source = args.repo.resolve()
+        f = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"], capture_output=True, text=True)
+        scripts = repo / "scad-modeler" / "scripts"
+        checkers = sorted({p.name for p in scripts.glob("check_*.py")} | {"acceptance.py", "motion_sweep.py"})
+        config = sandbox / "session.json"
+        write_json(config, {"roots": roots, "aliases": aliases, "bash": bash, "output": str(output), "checkers": checkers})
+        env = os.environ.copy()
+        env.update({
+            SESSION: str(config),
+            "SCAD_PARITY_PYTHON": sys.executable,
+            "SCAD_PARITY_RECORDER": str(Path(__file__).resolve()),
+            "SCAD_PARITY_SHELL_HOOK": shell_path(bash, HERE / "bash_hook.sh"),
+            "BASH_ENV": shell_path(bash, HERE / "bash_hook.sh"),
+            "PYTHONPATH": os.pathsep.join(filter(None, (str(HERE), env.get("PYTHONPATH")))),
+            "SCAD_PYTHON": sys.executable,
+            "OPENSCAD": openscad,
+            "PYTHONUTF8": "1",
+            "PYTHONIOENCODING": "utf-8",
+            "XDG_DATA_HOME": str(work / "xdg-data"),
+            "XDG_CONFIG_HOME": str(work / "xdg-config"),
+            "TMP": str(work),
+            "TEMP": str(work),
+            "TMPDIR": shell_path(bash, work),
+        })
+        # A synthetic key isolates fixtures that sign receipts from machine-local credentials.
+        receipt = work / "receipt.key"
+        receipt.write_text("parity-fixture-key", encoding="ascii")
+        env["SCAD_RECEIPT_KEY"] = str(receipt)
+        globals_path = output / "env.json"
+        info = {
+            "platform": platform.platform(),
+            "openscad": version(openscad),
+            "backend": env.get("BACKEND", "Manifold"),
+            "python": platform.python_version(),
+            "trimesh": trimesh.__version__,
+            "source_revision": f.stdout.strip() if f.returncode == 0 else None,
+            "path_origins": roots,
+            "path_aliases": aliases,
+            "libraries": global_inputs,
+        }
+        write_json(globals_path, info)
+        suite = repo / args.suite
+        with (output / "suite.log").open("wb") as log:
+            code = subprocess.run([bash, str(suite)], env=env, cwd=repo, stdout=log, stderr=subprocess.STDOUT).returncode
+        events = sorted((output / "events").glob("*.json"))
+        counts = {}
+        with (output / "records.jsonl").open("w", encoding="utf-8", newline="\n") as out:
+            for event in events:
+                row = json.loads(event.read_text(encoding="utf-8"))
+                counts[row["checker"]] = counts.get(row["checker"], 0) + 1
+                out.write(json.dumps(row, ensure_ascii=False) + "\n")
+        manifests = sorted((output / "corpus").iterdir())
+        info["suite_exit_code"] = code
+        info["invocations"] = len(events)
+        info["checkers"] = counts
+        info["corpus_bytes"] = sum(p.stat().st_size for p in manifests)
+        write_json(output / "manifest.json", {
+            "source_revision": info["source_revision"],
+            "records": hashlib.sha256((output / "records.jsonl").read_bytes()).hexdigest(),
+            "bytes": info["corpus_bytes"],
+            "blobs": {p.name: p.stat().st_size for p in manifests},
+        })
+        if (output / "errors.log").exists():
+            info["capture_errors"] = (output / "errors.log").read_text(encoding="utf-8", errors="replace").count("\n")
+        else:
+            info["capture_errors"] = 0
+        write_json(globals_path, info)
+        shutil.rmtree(output / "events")
+        print(json.dumps({key: info[key] for key in ("suite_exit_code", "invocations", "checkers", "corpus_bytes", "capture_errors")}))
+        return 0 if events and not info["capture_errors"] else 1
+
+
+def hook_error(exc):
+    config = json.loads(Path(os.environ[SESSION]).read_text(encoding="utf-8"))
+    with (Path(config["output"]) / "errors.log").open("a", encoding="utf-8") as log:
+        log.write(f"{type(exc).__name__}: {exc}\n")
+    print(f"Parity capture failed: {exc}", file=sys.stderr)
+
+
+def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "_shell":
+        try:
+            return capture("bash", sys.argv[2:])
+        except Exception as exc:
+            hook_error(exc)
+            return 125
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=REPO)
+    parser.add_argument("--output", type=Path, default=HERE / ("corpus-windows" if os.name == "nt" else "corpus-linux"))
+    parser.add_argument("--bash", default=os.environ.get("SCAD_BASH", "bash"))
+    parser.add_argument("--suite", default="scad-modeler/tests/run_all.sh")
+    return run_suite(parser.parse_args())
+
+
+if __name__ == "__main__":
+    sys.exit(main())
