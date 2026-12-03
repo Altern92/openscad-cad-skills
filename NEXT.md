@@ -273,46 +273,46 @@ current main first; only a reproduced defect gets a fix, a fixture and a mutant.
   passes (A23: 5 mm blind hole under 3 mm of material scored as a 5 mm bore). Sections at several depths plus a 3D
   gauge cylinder (minimum clear Ø, required depth) intersected with the part: blocked volume > tolerance = FAIL. Also
   eccentric bore and a thin web between two sections. Oversize still needs the section maximum.
-- [ ] **P61 Uncacheable inputs (N01, N02).** `rands()` without a seed and `text()` (system fonts) make the render key
+- [x] **P61 Uncacheable inputs (N01, N02).** (PR #1) `rands()` without a seed and `text()` (system fonts) make the render key
   lie. render_key.py already refuses `import()`/`surface()`; add these two (bypass the cache, say why).
 - [ ] **P62 Full containment (N07).** A body fully inside another has no intersecting faces; make sure collisions
   and motion checks catch it (volume test, not only surface contact). Fixture: small cube inside a big one.
-- [ ] **P63 Period shortcut tolerance (N06).** motion_sweep `symmetric_under()` uses 0.1 mm; a 0.03 mm functional gap
+- [x] **P63 Period shortcut tolerance (N06).** (PR #3) motion_sweep `symmetric_under()` uses 0.1 mm; a 0.03 mm functional gap
   can be violated by a bump below that. Tie the tolerance to the smallest declared gap, or sweep the full range. Probe from the second plan PDF: R10 rotor with one 0.06 mm bump, wall at 0.04 mm, min clearance 0.03,
   `teeth: 4` (short sweep) vs none (full sweep); short must not PASS while full FAILs. Short-term: `--full-sweep` whenever
   a declared clearance is below the symmetry tolerance.
-- [ ] **P64 Mesh-resolution interval (plan §3.4).** When the facet error ΔD = D(1 − cos(π/n)) straddles a tolerance
+- [ ] **P64 Mesh-resolution interval (plan §3.4).** -> Rust (scad-check). A reproduced false PASS at the tolerance boundary may qualify for a Python bug fix. When the facet error ΔD = D(1 − cos(π/n)) straddles a tolerance
   limit, report INCONCLUSIVE with the needed $fn instead of PASS/FAIL.
-- [ ] **P65 One body registry (plan §3.1, A12, A15).** Collisions, behavior, motion and the validation record take
+- [ ] **P65 One body registry (plan §3.1, A12, A15).** -> Rust (scad-check). A reproduced false PASS for a missing required body may qualify for a narrow Python fix. Collisions, behavior, motion and the validation record take
   one list of expected bodies with a role (fixed, moving, fastener, purchased, spare, reference); a missing required
   body blocks the assembly PASS; a `spare` part is checked as geometry but not as held. Fixes A15 (NO_JOINT spare
   passes joints, fails behavior). Same-bbox different-geometry identity via symmetric-difference volume (A12 rest). Spares as a structured `behavior.json`
   `"spares": [{"part", "reason"}]`, locked by check_limits like other exemptions; a spare inside the mechanism is still
   checked for contacts. Exports on cache miss go to a temp file first (validate_scad.sh scad_render).
-- [ ] **P66 Validation record v2 (plan §4.5, A11 rest, A17).** Part and assembly records separate; hashes via Python
+- [ ] **P66 Validation record v2 (plan §4.5, A11 rest, A17).** -> Rust (scad-check). A reproduced false PASS from an empty signed source inventory may qualify for a Python fix within the current format. Part and assembly records separate; hashes via Python
   hashlib (Git Bash had no `shasum` and signed an empty `sources`); checker version in the record so a changed
   checker invalidates only its own results, not the render.
-- [x] **P67 GenKit input contract (A01, A06, A07, A08).** (PR #8) Separate `genkit_input.json` from `design_manifest.json`
+- [x] **P67 GenKit input contract (A01, A06, A07, A08).** (follow-ups -> Rust (scad-check)) (PR #8) Separate `genkit_input.json` from `design_manifest.json`
   (today GenKit --check passes a file check_intake rejects); lid lip deeper than the box cavity rejected before
   writing (814 mm³ overlap passed --check); relative include paths (absolute paths break a moved project); bad JSON
   (array, NaN, wrong kind) exits 4, not a traceback.
-- [ ] **P68 Short path for one part (A02, plan §7).** The Codex runs: with the skill median 37 commands / 17 min vs
+- [ ] **P68 Short path for one part (A02, plan §7).** -> Rust (scad-check). The Codex runs: with the skill median 37 commands / 17 min vs
   10 / 5.6 min without, same correctness. One validation command per run (validate --all and check_rules re-run the
   same gates); one part routes to openscad-cad's light path. Measure with the four-mode experiment (no skill,
   installed skill, full scad-modeler, short path) on the same model, fixed reasoning setting, rotated order.
-- [ ] **P69 Benchmark tasks (A22, A24, A26).** C3's R41 circle has two valid centres (628.18 g vs 783.78 g) and C4's
+- [x] **P69 Benchmark tasks (A22, A24, A26).** (PR #4) C3's R41 circle has two valid centres (628.18 g vs 783.78 g) and C4's
   pocket wall is our reading, not a drawing dimension: fix the prompts (state the branch) or score the branch
   choice separately; check the feature (slot centre, pocket depth, wall), not only mass. Bolt task t6: state the
   two-thread protrusion. `run-spec.json` per run (model, reasoning, CLI, skill commit, prompt hash).
-- [ ] **P70 Windows / toolchain (A17–A20).** One tool resolver (native OpenSCAD, bash, Python `Scripts/python.exe`),
+- [ ] **P70 Windows / toolchain (A17–A20).** -> Rust (scad-check). One tool resolver (native OpenSCAD, bash, Python `Scripts/python.exe`),
   paths passed as arguments; doctor does a real export and checks DXF (ezdxf), STEP, FEA by running them; pinned
   OpenSCAD and Python lock files for reference runs, a separate latest-versions CI lane; a small Windows + Linux
   PR smoke set. Note: doctor.py checks the default venv, not `SCAD_VENV` (seen 2026-12-01).
-- [ ] **P71 Organic examples (A03).** limb() ignores d1; snap base has no snap geometry; ship runnable hull and BOSL2
+- [x] **P71 Organic examples (A03).** (PR #9) limb() ignores d1; snap base has no snap geometry; ship runnable hull and BOSL2
   reference models (plan §9: O1/O2 with landmark, silhouette and thin-joint negatives).
-- [ ] **P72 Docs vs code (A04, A05).** templates/joints.json says a declared contact leaves the motion check,
+- [x] **P72 Docs vs code (A04, A05).** (PR #6) templates/joints.json says a declared contact leaves the motion check,
   motion_sweep does the opposite; assembly template header path; confidence table vs physical calibration state.
-- [ ] **P73 Benchmark integrity rest (second plan PDF, PR 1).** score.py: catch render timeout / OSError per task, accept a
+- [x] **P73 Benchmark integrity rest (second plan PDF, PR 1).** (PR #2) score.py: catch render timeout / OSError per task, accept a
   UTF-8 BOM in answer.json, reject duplicate keys. Same fresh-export rule for `bench/agent_eval.py` render() and
   `bench/cswa-codex-repeats-2026-12-01/gear_pair.py` section() (fixed output paths today). Record skill commit and
   scorer commit separately; mark resumed `result.json` / `finished.json` rows as historical when the scorer changed.
@@ -325,14 +325,15 @@ main (edf7bec, 191/0); the follow-ups those fixes left are folded into P65 and P
 - [x] **P74 Install from the git tree (A18).** (PR #11) install.sh copies the working dir: an untracked file ships with a commit
   label; needs rsync (missing in Git Bash). Package from tracked files only, reproducible file list and hashes.
 - [x] **P75 Drawing open ends (P57 rest).** (PR #10) `hole_centre` parity negative case, hole Ø in detail views, edges behind cut.
-- [ ] **P76 Approval status (A16).** Checksum state and human-approval state shown apart; no human action = waiting.
-- [ ] **P77 Bench status accounting (A25).** Declared expected gate/status/exit per case; env exit 5 never "killed";
+- [ ] **P76 Approval status (A16).** -> Rust (scad-check). Checksum state and human-approval state shown apart; no human action = waiting.
+- [x] **P77 Bench status accounting (A25).** (PR #5) Declared expected gate/status/exit per case; env exit 5 never "killed";
   unmutated control first; first try and recheck kept as separate rows.
-- [ ] **P78 Seat obstruction, rotated slab (A6/A8 rest).** Obstruction at the seat shrinks the inferred bore width;
+- [ ] **P78 Seat obstruction, rotated slab (A6/A8 rest).** -> Rust (scad-check). A reproduced false PASS for an obstructed seat or a plain slab may qualify for a Python bug fix. Obstruction at the seat shrinks the inferred bore width;
   a rotated plain slab reads as a feature.
-- [ ] **P79 Bevel undercut warning (P32 rest).** z/cosγ < 2/sin²α.
+- [ ] **P79 Bevel undercut warning (P32 rest).** -> Rust (scad-check). z/cosγ < 2/sin²α.
 - [ ] **P80 Vents under 3.5 mm (P38 rest).** A cavity vented only by a small hole passes today.
 - [ ] **P81 Nut against the parts (P41 rest).** Nut inside material or without a seat.
-- [ ] **P82 Examples vs the joint-overlap rule.** Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
+- [ ] **P82 Examples vs the joint-overlap rule.** -> Rust (scad-check). Since A14 a solid pin needs `max_overlap_mm3` with a derivation;
   re-validate every example.
 - [ ] **P83 Hint wording (P39).** Fixtures check hints for part name and numbers, not only presence.
+- [ ] **P84 Safe render caching with BOSL2.** -> Rust (scad-check). Preserve cache invalidation for reachable external inputs.

@@ -5,6 +5,8 @@ description: 'Use for complex, multi-part parametric OpenSCAD mechanical assembl
 
 # SCAD Modeler — Multi-Part Mechanical Assemblies
 
+**Python freeze:** The existing checkers are the reference for `scad-check`. See [FREEZE.md](../FREEZE.md).
+
 For assemblies where parts must fit together (gear meshes, bearing fits, shaft
 alignment). A single self-contained part: use `openscad-cad`. Which skill or file
 holds a fact: `../references/retrieval.md`.
