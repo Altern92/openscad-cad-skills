@@ -223,7 +223,7 @@ def run_suite(args):
             "XDG_CONFIG_HOME": str(work / "xdg-config"),
             "TMP": str(work),
             "TEMP": str(work),
-            "TMPDIR": shell_path(bash, work),
+            "TMPDIR": work.as_posix(),
         })
         # A synthetic key isolates fixtures that sign receipts from machine-local credentials.
         receipt = work / "receipt.key"

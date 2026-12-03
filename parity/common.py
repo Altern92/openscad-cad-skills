@@ -17,7 +17,7 @@ QUANTITY = re.compile(
 )
 TEXT_SUFFIXES = {".scad", ".json", ".lock", ".py", ".sh", ".yaml", ".yml", ".md"}
 IGNORED = {".git", "__pycache__", ".pytest_cache", ".venv", "venv"}
-LOCAL_ENV = {"SCAD_PYTHON", "SCAD_VENV", "SCAD_BASH", "SCAD_STEP_VENV", "SCAD_FEA_VENV",
+LOCAL_ENV = {"SCAD_PYTHON", "SCAD_PY", "SCAD_VENV", "SCAD_BASH", "SCAD_STEP_VENV", "SCAD_FEA_VENV",
              "SCAD_RECEIPT_KEY", "SCAD_VALIDATION_LOG", "SCAD_STOP_LOG"}
 
 
@@ -29,9 +29,19 @@ class Paths:
     markers = re.compile(r"@/(repo|work|lib\d+)(?=/|$)")
 
     def __init__(self, roots, aliases=None):
-        self.roots = {name: Path(path).resolve() for name, path in roots.items()}
-        pairs = [(str(path), name) for name, path in self.roots.items()]
-        pairs += [(path.as_posix(), name) for name, path in self.roots.items()]
+        self.original_roots = {name: Path(path).absolute() for name, path in roots.items()}
+        self.roots = {name: path.resolve() for name, path in self.original_roots.items()}
+        pairs = [
+            (spelling, name)
+            for name, original in roots.items()
+            for path in (Path(original), self.roots[name])
+            for spelling in (str(path), path.as_posix())
+        ]
+        if os.name == "nt":
+            pairs += [
+                ("/" + path[0].lower() + path[2:], name)
+                for path, name in pairs if re.match(r"^[A-Za-z]:/", path)
+            ]
         pairs += [(alias, name) for name, values in (aliases or {}).items() for alias in values]
         pairs += [(path.replace("\\", "\\\\"), name) for path, name in pairs if "\\" in path]
         self.aliases = {path.rstrip("/\\"): name for path, name in pairs if path}

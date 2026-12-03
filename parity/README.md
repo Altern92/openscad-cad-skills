@@ -39,4 +39,4 @@ Replay requires an exact exit code and an exact set of machine-readable `CHECK_R
 
 ## Artifacts
 
-The CI jobs stage each platform archive as one Actions artifact and report the invocation count, checker count, payload size and Python replay totals. For payloads larger than 50 MB, retain the archive as a release asset after the maintainer selects the release; only the checksummed manifest belongs in Git. Neither the workflow nor the recording tools create tags or releases.
+Run the workflow manually to generate full corpora. The CI jobs stage each platform archive as one Actions artifact and report the invocation count, checker count, payload size and Python replay totals. For payloads larger than 50 MB, retain the archive as a release asset after the maintainer selects the release; only the checksummed manifest belongs in Git. Neither the workflow nor the recording tools create tags or releases.

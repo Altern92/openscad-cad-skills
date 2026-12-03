@@ -1,11 +1,5 @@
 name: Python parity corpus
 on:
-  push:
-    branches: [agent/parity-corpus]
-    paths:
-      - parity/**
-      - scad-modeler/tests/fixtures/parity_selfcheck/**
-      - .github/workflows/parity.yml
   workflow_dispatch: {}
 permissions:
   contents: read

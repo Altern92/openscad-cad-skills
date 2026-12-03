@@ -38,7 +38,7 @@ def rust_argv(mapping, argv, paths):
     return subcommand + [replacements.get(word, word) for word in rewritten]
 
 
-def runtime_env(row, paths, bash):
+def runtime_env(row, paths, source_paths):
     env = os.environ.copy()
     for key in list(env):
         if key.startswith("SCAD_PARITY_") or (
@@ -49,26 +49,24 @@ def runtime_env(row, paths, bash):
     if env.get("PYTHONPATH"):
         env["PYTHONPATH"] = os.pathsep.join(
             part for part in env["PYTHONPATH"].split(os.pathsep) if Path(part).resolve() != HERE)
-    work = paths.roots["work"]
+    # Retain the drive spelling provided by tempfile. On Windows, converting
+    # it to an MSYS mount or resolving the short user path can hide the scratch dir.
+    work = paths.original_roots["work"]
     work.mkdir(parents=True, exist_ok=True)
-    env.update(TMP=str(work), TEMP=str(work), TMPDIR=str(work), SCAD_PYTHON=sys.executable,
+    env.update(TMP=str(work), TEMP=str(work), TMPDIR=work.as_posix(), SCAD_PYTHON=sys.executable,
                HOME=str(work / "home"), XDG_CONFIG_HOME=str(work / "xdg-config"), XDG_DATA_HOME=str(work / "xdg-data"))
     receipt = work / "receipt.key"
     receipt.write_text("parity-fixture-key", encoding="ascii")
     env["SCAD_RECEIPT_KEY"] = str(receipt)
     for key, value in row["env"].items():
         if isinstance(value, str):
-            env[key] = paths.decode(value)
+            env[key] = paths.decode(source_paths.encode(value))
         elif key == "OPENSCAD" and value.get("missing_executable"):
             env[key] = str(work / "missing-openscad")
         elif key == "PATH":
-            env["PATH"] = os.pathsep.join([*(paths.decode(part) for part in value), env.get("PATH", "")])
+            captured = [paths.decode(source_paths.encode(part)) for part in value]
+            env["PATH"] = os.pathsep.join([*captured, env.get("PATH", "")])
     Path(env["HOME"]).mkdir(parents=True, exist_ok=True)
-    if os.name == "nt":
-        env["TMPDIR"] = subprocess.check_output(
-            [bash, "-c", 'cygpath -ua "$1"', "parity", str(work)],
-            text=True, timeout=30
-        ).strip()
     return env
 
 
@@ -84,14 +82,14 @@ def run_case(row, options, info, source_paths, rust_map):
             ".git", "parity", "__pycache__", ".venv", "build", "node_modules", "bench", "tests"
         ))
         paths = Paths({"repo": repo, "work": sandbox / "work", **options.library_roots})
-        env = runtime_env(row, paths, options.bash)
+        env = runtime_env(row, paths, source_paths)
         for name, entry in row["inputs"].items():
             restore(options.corpus / "corpus", entry, paths.target(name), source_paths, paths)
         for name in row.get("fixture_venvs", []):
             venv.EnvBuilder(with_pip=False).create(paths.target(name))
         cwd = paths.target(row["cwd"])
         cwd.mkdir(parents=True, exist_ok=True)
-        args = [paths.decode(arg) for arg in row["argv"]]
+        args = [paths.decode(source_paths.encode(arg)) for arg in row["argv"]]
         if options.impl == "rust":
             cmd = [options.rust_bin, *rust_argv(mapping, args, paths)]
         else:
