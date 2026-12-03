@@ -166,8 +166,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $exe = python -m uv python find --managed-python $env:REFERENCE_PYTHON
           if ($LASTEXITCODE -ne 0 -or !$exe) { throw 'Pinned Python executable was not found' }
-          (Split-Path -Parent $exe) >> $env:GITHUB_PATH
-      - name: Install pinned mesh dependencies
+          $venv = Join-Path $env:RUNNER_TEMP 'scad-reference'
+          python -m uv venv --python $exe $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $scripts = Join-Path $venv 'Scripts'
+          python -m uv pip install --python (Join-Path $scripts 'python.exe') -r bench/requirements-toolchain-reference.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $scripts >> $env:GITHUB_PATH
+      - name: Install pinned mesh dependencies (Linux)
+        if: runner.os == 'Linux'
         run: python -m pip install -r bench/requirements-toolchain-reference.txt
       - name: Install pinned OpenSCAD (Linux)
         if: runner.os == 'Linux'
