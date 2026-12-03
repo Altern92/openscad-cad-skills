@@ -148,11 +148,13 @@ def file_entry(path, store):
             "mtime_ns": info.st_mtime_ns}
 
 
-def files_under(path):
+def files_under(path, directories=None):
     if path.is_file() and not path.is_symlink():
         yield path
     elif path.is_dir() and not path.is_symlink():
         for directory, dirs, names in os.walk(path):
+            if directories is not None:
+                directories.add(directory)
             dirs[:] = [name for name in dirs if name not in IGNORED and not (Path(directory) / name).is_symlink()]
             for name in names:
                 file = Path(directory) / name

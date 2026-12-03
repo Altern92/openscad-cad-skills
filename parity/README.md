@@ -17,11 +17,11 @@ The recorder runs `scad-modeler/tests/run_all.sh` in an isolated copy. The Pytho
 Each platform directory contains:
 
 - `env.json` records OpenSCAD, backend, Python, trimesh, source revision, suite result and capture counts.
-- `records.jsonl` contains checker argv, working directory, environment, file digests, exit code, verdict lines and measurements.
+- `records.jsonl` contains checker argv, working directory, environment, directory paths, file digests, exit code, verdict lines and measurements.
 - `corpus/<sha256>` holds deduplicated input bytes. `manifest.json` lists the blob sizes and hashes and the records hash.
 - `suite.log` records the suite result. `report.json` records the replay comparison.
 
-Replay creates a clean case workspace and restores captured inputs. Existing STL inputs are copied from the blobs. The validation front end can render when that is itself part of the recorded command. A corpus is tied to its source revision and platform. Use `--corpus` to select an extracted artifact and `--repo` to select the corresponding source checkout. Use `--records` only for testing an alternative oracle.
+Each call snapshots the project directories and files visible before it runs, including empty directories and build outputs. Replay creates a clean case workspace and restores that call's snapshot. Existing STL inputs are copied from the blobs. The validation front end can render when that is itself part of the recorded command. A corpus is tied to its source revision and platform. Use `--corpus` to select an extracted artifact and `--repo` to select the corresponding source checkout. Use `--records` only for testing an alternative oracle.
 
 Absolute paths inside the recorder's repository, working tree and library roots are encoded as corpus-relative `@/repo`, `@/work`, and `@/libN` paths. Existing relative argv paths remain relative to the recorded cwd. Replay restores the path layout and rebases references in text files. Interpreter overrides and machine-local credential paths are represented without exporting their values.
 

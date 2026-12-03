@@ -91,6 +91,8 @@ def run_case(row, options, info, source_paths, rust_map):
         env = runtime_env(row, paths, source_paths)
         for key in row.get("optional_venvs", []):
             env[key] = options.solver_venvs[key]
+        for directory in row.get("directories", []):
+            paths.target(directory).mkdir(parents=True, exist_ok=True)
         for name, entry in row["inputs"].items():
             restore(options.corpus / "corpus", entry, paths.target(name), source_paths, paths)
         for name in row.get("fixture_venvs", []):

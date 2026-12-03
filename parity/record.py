@@ -78,6 +78,7 @@ def inputs(cwd, argv, script, paths, store, environment, solver_fixtures):
                     candidates.append(Path(paths.decode(item)))
     candidates.extend(solver_fixtures)
     snapshot = {}
+    directories = set()
     seen = set()
     for location in candidates:
         location = location.resolve()
@@ -87,7 +88,7 @@ def inputs(cwd, argv, script, paths, store, environment, solver_fixtures):
         relative = paths.relative(location)
         if relative is None or relative in ("repo", "work"):
             continue
-        for path in files_under(location):
+        for path in files_under(location, directories):
             name = paths.relative(path)
             if name is None or name in snapshot:
                 continue
@@ -103,7 +104,7 @@ def inputs(cwd, argv, script, paths, store, environment, solver_fixtures):
                 # A nested concurrent render can replace its file between discovery and read.
                 if path.exists():
                     raise
-    return snapshot
+    return snapshot, sorted(name for directory in directories if (name := paths.relative(directory)))
 
 
 def current_env(paths):
@@ -174,7 +175,7 @@ def capture(kind, argv):
         if name and name.startswith("work/") and (root / "pyvenv.cfg").is_file():
             fixture_venvs.add(name)
     optional_venvs, solver_fixtures = solver_environments(script, paths, cwd, environment)
-    snapshot = inputs(cwd, argv[1:], script, paths, output / "corpus", environment, solver_fixtures)
+    snapshot, directories = inputs(cwd, argv[1:], script, paths, output / "corpus", environment, solver_fixtures)
     py_path = paths.encode(sys.executable) if kind == "python" else None
     env = os.environ.copy()
     env["SCAD_PARITY_SKIP_" + kind.upper()] = "1"
@@ -202,6 +203,7 @@ def capture(kind, argv):
         "optional_venvs": optional_venvs,
         "python": py_path if py_path and py_path.startswith("@/") else None,
         "inputs": snapshot,
+        "directories": directories,
         "behavior_cache": behavior_cache,
         "exit_code": proc.returncode,
         **observed(proc.stdout, proc.stderr, paths),
