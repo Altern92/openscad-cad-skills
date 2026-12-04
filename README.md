@@ -1,5 +1,12 @@
 # openscad-cad-skills
 
+> **Frozen. Use [scad-rust](https://github.com/Altern92/scad-rust) instead.**
+> This Python version is no longer developed. It is frozen at commit `01c0132` and kept only as
+> the functional reference for the Rust port. [scad-rust](https://github.com/Altern92/scad-rust)
+> has the same three skills and the same checks as one native `scad-check` binary, with no
+> Python environment (macOS and Linux). Its README carries the install steps, the check list and
+> the limits that used to live here. New issues and changes go there.
+
 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills for parametric OpenSCAD
 design, from a single part to a multi-part mechanical assembly. The model is checked
 automatically before export: dimensions, holes, collisions, screws and full motion sweeps.
