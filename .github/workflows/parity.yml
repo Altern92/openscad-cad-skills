@@ -1,0 +1,178 @@
+name: Python parity corpus
+on:
+  push:
+    branches: [agent/parity-corpus-run]
+    paths: [parity/reference-sha.txt]
+  workflow_dispatch:
+    inputs:
+      reference_sha:
+        description: Maintainer-approved Python reference commit (full SHA)
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: parity-corpus-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  corpus:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            platform: linux
+          - runner: windows-latest
+            platform: windows
+    name: Corpus (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      PYTHONUTF8: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the reference SHA
+        id: reference
+        shell: bash
+        env:
+          REFERENCE_SHA: ${{ inputs.reference_sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            REFERENCE_SHA=$(<parity/reference-sha.txt)
+          fi
+          [[ "$REFERENCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$REFERENCE_SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.reference.outputs.sha }}
+          path: reference
+      - name: Install reference Python and dependencies
+        shell: bash
+        run: |
+          set -e
+          version=$(python -c 'import json; print(json.load(open("parity/toolchain.json"))["python"])')
+          uv_version=$(python -c 'import json; print(json.load(open("parity/toolchain.json"))["uv"])')
+          python -m pip install "uv==$uv_version"
+          python -m uv python install "$version"
+          base=$(python -m uv python find --managed-python "$version")
+          python -m uv venv --python "$base" "$RUNNER_TEMP/parity-venv"
+          if [ "$RUNNER_OS" = Windows ]; then
+              echo 'SCAD_BASH=C:/Program Files/Git/bin/bash.exe' >> "$GITHUB_ENV"
+              bin="$RUNNER_TEMP/parity-venv/Scripts"
+              executable="$bin/python.exe"
+          else
+              bin="$RUNNER_TEMP/parity-venv/bin"
+              executable="$bin/python"
+          fi
+          python -m uv pip install --python "$executable" -r reference/requirements.txt ezdxf==1.4.5 "uv==$uv_version"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Install Linux rendering libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libegl1 libgl1 libglvnd0 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libglu1-mesa
+      - name: Install and verify FEA and STEP environments
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SCAD_FEA_VENV="$RUNNER_TEMP/parity-fea"
+          export SCAD_STEP_VENV="$RUNNER_TEMP/parity-step"
+          for solver in "$SCAD_FEA_VENV" "$SCAD_STEP_VENV"; do
+            python -m venv --without-pip "$solver"
+            if [ "$RUNNER_OS" = Windows ]; then
+              # The reference checkers resolve <venv>/bin/python on both platforms.
+              mkdir -p "$solver/bin"
+              cp "$solver/Scripts/python.exe" "$solver/bin/python.exe"
+              cp "$solver/bin/python.exe" "$solver/bin/python"
+            fi
+          done
+          bash reference/scad-modeler/scripts/setup_env.sh --fea
+          bash reference/scad-modeler/scripts/setup_env.sh --step
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          for key, imports in (("SCAD_FEA_VENV", "gmsh, skfem, pyamg"), ("SCAD_STEP_VENV", "build123d")):
+              root = Path(os.environ[key]).resolve()
+              interpreter = root / "bin" / "python"
+              if not os.access(interpreter, os.X_OK):
+                  raise SystemExit(f"{key} interpreter is not executable: {interpreter}")
+              subprocess.run(
+                  [str(interpreter), "-c",
+                   f"import sys; from pathlib import Path; import {imports}; "
+                   "assert Path(sys.prefix).samefile(sys.argv[1])", str(root)],
+                  check=True,
+              )
+          PY
+          {
+            echo "SCAD_FEA_VENV=$SCAD_FEA_VENV"
+            echo "SCAD_STEP_VENV=$SCAD_STEP_VENV"
+          } >> "$GITHUB_ENV"
+      - name: Install OpenSCAD and reference libraries
+        shell: bash
+        run: python parity/bootstrap.py "$RUNNER_TEMP/parity-toolchain"
+      - name: Run parity_selfcheck
+        shell: bash
+        run: |
+          set -e
+          export SCAD_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export SCAD_MODELER_SCRIPTS="$PWD/scad-modeler/scripts"
+          . "$SCAD_MODELER_SCRIPTS/resolve_python.sh"
+          fx=scad-modeler/tests/fixtures/parity_selfcheck/run_test.sh
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a bash "$fx"; else bash "$fx"; fi
+      - name: Record reference suite
+        shell: bash
+        run: |
+          set -e
+          if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); else prefix=(); fi
+          "${prefix[@]}" python parity/record.py --repo reference --output "parity/corpus-$PLATFORM"
+      - name: Replay Python reference
+        shell: bash
+        run: |
+          set -e
+          if [ "$RUNNER_OS" = Linux ]; then prefix=(xvfb-run -a); jobs=4; else prefix=(); jobs=2; fi
+          corpus="parity/corpus-$PLATFORM"
+          "${prefix[@]}" python parity/replay.py --repo reference --impl python --jobs "$jobs" \
+            --fea-venv "$SCAD_FEA_VENV" --step-venv "$SCAD_STEP_VENV" \
+            --corpus "$corpus" --report "$corpus/report.json"
+      - name: Publish platform totals
+        if: always()
+        shell: bash
+        run: |
+          set -e
+          python - "parity/corpus-$PLATFORM" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          folder = Path(sys.argv[1])
+          reference, report = folder / "env.json", folder / "report.json"
+          evidence = {"platform": os.environ["PLATFORM"]}
+          if reference.is_file():
+              recorded = json.loads(reference.read_text(encoding="utf-8"))
+              for name in ("source_revision", "suite_exit_code", "invocations", "checkers",
+                           "corpus_bytes", "capture_errors"):
+                  evidence[name] = recorded[name]
+          counts = json.loads(report.read_text(encoding="utf-8"))["totals"] if report.is_file() else None
+          evidence["totals"] = counts
+          evidence["ENV-SKIP"] = counts["env_skip"] if counts else None
+          summary = json.dumps(evidence, indent=2)
+          print(summary)
+          fence = chr(96) * 3
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+              file.write(f"## Python parity ({evidence['platform']})\n\n{fence}json\n{summary}\n{fence}\n")
+          if counts is None or counts["env_skip"]:
+              raise SystemExit("Python replay must run with zero ENV-SKIP")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corpus-${{ matrix.platform }}
+          if-no-files-found: warn
+          path: parity/corpus-${{ matrix.platform }}/
